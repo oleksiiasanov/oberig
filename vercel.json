@@ -22,6 +22,14 @@
     {
       "source": "/service",
       "destination": "/"
+    },
+    {
+      "source": "/news",
+      "destination": "/news/index.html"
+    },
+    {
+      "source": "/news/:slug",
+      "destination": "/news/:slug/index.html"
     }
   ],
   "headers": [

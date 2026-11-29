@@ -46,7 +46,7 @@ Keep this managed block so 'openspec update' can refresh the instructions.
 
 ## 5. D·Vision Landing Visual Guardrails
 - Build mobile-first: base CSS must work at 360-430px before tablet and desktop overrides.
-- Use the D·Vision focus accent `rgb(162, 251, 10)` / `#a2fb0a` for primary highlights, buttons, glows, active states, and derived accent surfaces.
+- Use the calm green accent `rgb(156, 194, 94)` / `#9cc25e` (`--accent`) for primary highlights, buttons, glows, active states, and derived accent surfaces. The neon brand green `rgb(162, 251, 10)` / `#a2fb0a` (`--brand-neon`) is reserved for the logo.
 - Keep the hero hierarchy strict: H1 is the brand or a short offer, while long Ukrainian value propositions belong in the subhead/body copy.
 - Avoid poster-scale text blocks. Hero copy should stay readable, balanced, and normally no more than two lines per text role on desktop.
 - Product visuals must support the message, not dominate it. If real device media is unavailable, use restrained placeholders with clear labels and modest scale.
