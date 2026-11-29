@@ -39,6 +39,9 @@ export function parseInline(text) {
   return parts;
 }
 
+// A body entry { video: true } places the post's video at that point; without one it goes after the text.
+export const hasInlineVideo = (body) => body.some((block) => block?.video === true);
+
 export const isExternalHref = (href) => /^https?:\/\//.test(href);
 
 // "video" in news.js: a YouTube link (watch, youtu.be, shorts, embed) or a file path in public/.

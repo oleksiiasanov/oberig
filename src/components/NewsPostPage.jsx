@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { FinalCTA } from "./FinalCTA.jsx";
 import { PostLink, PostMeta } from "./NewsPage.jsx";
-import { applyHeadMeta, getSortedPosts, isExternalHref, parseInline, postMeta } from "../lib/newsMeta.js";
+import { applyHeadMeta, getSortedPosts, hasInlineVideo, isExternalHref, parseInline, postMeta } from "../lib/newsMeta.js";
 
 const MORE_NEWS_COUNT = 3;
 
@@ -53,15 +53,18 @@ function BodyList({ items }) {
   );
 }
 
-// Body entries: a string is a paragraph; { list: [...] } is a bullet list (items may nest: { text, list }).
-function PostBody({ body }) {
+// Body entries: a string is a paragraph; { list: [...] } is a bullet list (items may nest: { text, list });
+// { video: true } places the post's video there.
+function PostBody({ post }) {
   return (
     <div className="news-post-body">
-      {body.map((block, index) =>
+      {post.body.map((block, index) =>
         typeof block === "string" ? (
           <p key={index}>
             <InlineText text={block} />
           </p>
+        ) : block.video ? (
+          post.video ? <PostVideo video={post.video} title={post.title} key={index} /> : null
         ) : (
           <BodyList items={block.list} key={index} />
         ),
@@ -128,8 +131,8 @@ export function NewsPostPage({ content, language, postId, onNavigate }) {
         <h1>{post.title}</h1>
         <p className="news-post-lead">{post.summary}</p>
         {post.image ? <img className="news-post-image" src={post.image} alt={post.title} /> : null}
-        <PostBody body={post.body} />
-        {post.video ? <PostVideo video={post.video} title={post.title} /> : null}
+        <PostBody post={post} />
+        {post.video && !hasInlineVideo(post.body) ? <PostVideo video={post.video} title={post.title} /> : null}
       </motion.article>
 
       {others.length ? (
