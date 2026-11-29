@@ -13,6 +13,9 @@ import { CartPage } from "./components/CartPage.jsx";
 import { OrderPage } from "./components/OrderPage.jsx";
 import { ServicePage } from "./components/ServicePage.jsx";
 import { PaymentDeliveryPage } from "./components/PaymentDeliveryPage.jsx";
+import { NewsPage } from "./components/NewsPage.jsx";
+import { NewsPostPage } from "./components/NewsPostPage.jsx";
+import { getPostIdFromPath, getSortedPosts } from "./lib/newsMeta.js";
 import { landingContent, LANGUAGES, SELECTABLE_LANGUAGE_CODES } from "./data/content.js";
 
 const STORAGE_KEY = "dvision-language";
@@ -41,6 +44,8 @@ function getPageFromLocation() {
   if (path === "/cart") return "cart";
   if (path === "/service") return "service";
   if (path === "/payment-and-delivery") return "payment-and-delivery";
+  if (path === "/news") return "news";
+  if (getPostIdFromPath(path)) return "news-post";
   return "landing";
 }
 
@@ -56,6 +61,7 @@ export default function App() {
     return isSupportedLogoVariant(stored) ? stored : DEFAULT_LOGO_VARIANT;
   });
   const [page, setPage] = useState(getPageFromLocation);
+  const [newsPostId, setNewsPostId] = useState(() => (typeof window === "undefined" ? null : getPostIdFromPath(window.location.pathname)));
   const [cartSearch, setCartSearch] = useState(() => (typeof window === "undefined" ? "" : window.location.search));
   const catalog = useCatalog();
   const content = useMemo(() => {const base=landingContent[language] || landingContent.en;return {...base,order:{...base.order,additionalProductsTitle:language==='uk'?'Комплектуючі':'Accessories',items:catalogItems(catalog.data,language)}};}, [language,catalog.data]);
@@ -85,6 +91,7 @@ export default function App() {
   useEffect(() => {
     const handlePopState = () => {
       setPage(getPageFromLocation());
+      setNewsPostId(getPostIdFromPath(window.location.pathname));
       setCartSearch(window.location.search);
     };
 
@@ -93,14 +100,36 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (page !== "order" || typeof window === "undefined" || !window.location.hash) return;
+    if ((page !== "order" && page !== "manual") || typeof window === "undefined" || !window.location.hash) return;
 
-    const hash = window.location.hash;
+    // getElementById, not querySelector: manual section ids are Notion ids that can start with a digit,
+    // which is not a valid CSS selector.
+    const target = () => document.getElementById(decodeURIComponent(window.location.hash.slice(1)));
+    const isManual = page === "manual";
     const timer = window.setTimeout(() => {
-      document.querySelector(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      target()?.scrollIntoView({ behavior: isManual ? "instant" : "smooth", block: "start" });
     }, 60);
+    if (!isManual) return () => window.clearTimeout(timer);
 
-    return () => window.clearTimeout(timer);
+    // Manual images load lazily and push the section down after the jump: keep it in view until they
+    // settle, the visitor scrolls, or 5 seconds pass.
+    const keepInView = (event) => {
+      if (event.target?.tagName === "IMG") target()?.scrollIntoView({ behavior: "instant", block: "start" });
+    };
+    const stopEvents = ["wheel", "touchstart", "keydown", "pointerdown"];
+    const stop = () => {
+      document.removeEventListener("load", keepInView, true);
+      stopEvents.forEach((name) => window.removeEventListener(name, stop));
+    };
+    document.addEventListener("load", keepInView, true);
+    stopEvents.forEach((name) => window.addEventListener(name, stop, { passive: true }));
+    const limit = window.setTimeout(stop, 5000);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(limit);
+      stop();
+    };
   }, [page]);
 
   // The order page is taller than the cart: a smooth scroll started before the page swap ends up at the bottom.
@@ -121,9 +150,13 @@ export default function App() {
               ? content.service.navLabel
               : page === "payment-and-delivery"
                 ? content.paymentDelivery.navLabel
-                : null;
+                : page === "news"
+                  ? content.news.navLabel
+                  : page === "news-post"
+                    ? getSortedPosts(language).find((post) => post.id === newsPostId)?.title || content.news.notFoundTitle
+                    : null;
     document.title = pageLabel ? `${pageLabel} | D·Vision SDR` : baseTitle;
-  }, [content.manual.navLabel, content.order.navLabel, content.cart.navLabel, content.service.navLabel, content.paymentDelivery.navLabel, page]);
+  }, [content.manual.navLabel, content.order.navLabel, content.cart.navLabel, content.service.navLabel, content.paymentDelivery.navLabel, content.news.navLabel, content.news.notFoundTitle, language, newsPostId, page]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.gtag !== "function") return;
@@ -132,7 +165,7 @@ export default function App() {
       page_location: window.location.href,
       page_path: window.location.pathname + window.location.search,
     });
-  }, [page, cartSearch]);
+  }, [page, cartSearch, newsPostId]);
 
   const handleNavigate = (href) => {
     if (href === "/manual") {
@@ -177,6 +210,21 @@ export default function App() {
     if (href === "/payment-and-delivery") {
       window.history.pushState({}, "", "/payment-and-delivery");
       setPage("payment-and-delivery");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (getPostIdFromPath(href)) {
+      window.history.pushState({}, "", href);
+      setNewsPostId(getPostIdFromPath(href));
+      setPage("news-post");
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+
+    if (href === "/news") {
+      window.history.pushState({}, "", "/news");
+      setPage("news");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -232,6 +280,10 @@ export default function App() {
         <ServicePage content={content} />
       ) : page === "payment-and-delivery" ? (
         <PaymentDeliveryPage content={content} />
+      ) : page === "news" ? (
+        <NewsPage content={content} language={language} onNavigate={handleNavigate} />
+      ) : page === "news-post" ? (
+        <NewsPostPage content={content} language={language} postId={newsPostId} onNavigate={handleNavigate} />
       ) : (
         <main>
           <Hero content={content} />
