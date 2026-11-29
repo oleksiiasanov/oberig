@@ -58,7 +58,7 @@ export const newsPosts = [
         },
         { video: true },
         "Окрім трансляції відеопотоку в реальному часі, можна передавати відеозаписи зі збереженої SD-картки — наприклад, коли потрібно показати обстановку за певний проміжок часу.",
-        "Детальніше про налаштування стрімінгу — у відео вище.",
+        "Детальніше про налаштування стрімінгу — дивіться у відео вище.",
       ],
     },
     en: {
@@ -84,7 +84,7 @@ export const newsPosts = [
         },
         { video: true },
         "Besides live streaming, you can also send video recordings saved on the SD card, for example when you need to show the situation over a certain period of time.",
-        "More on setting up streaming in the video above.",
+        "For more on setting up streaming, see the video above.",
       ],
     },
   },
