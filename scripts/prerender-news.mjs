@@ -10,6 +10,7 @@ import {
   SITE_URL,
   absoluteUrl,
   getSortedPosts,
+  hasInlineVideo,
   isExternalHref,
   newsPostPath,
   parseInline,
@@ -88,8 +89,10 @@ function listHtml(items) {
     .join("")}</ul>`;
 }
 
-function bodyBlockHtml(block) {
-  return typeof block === "string" ? `<p>${inlineHtml(block)}</p>` : listHtml(block.list);
+function bodyBlockHtml(block, post) {
+  if (typeof block === "string") return `<p>${inlineHtml(block)}</p>`;
+  if (block.video) return post.video ? videoHtml(post) : "";
+  return listHtml(block.list);
 }
 
 function videoHtml(post) {
@@ -148,8 +151,8 @@ export function prerenderNews(outDir) {
       `<h1>${escapeHtml(post.title)}</h1>`,
       `<p class="news-post-lead">${escapeHtml(post.summary)}</p>`,
       post.image ? `<img class="news-post-image" src="${escapeHtml(post.image)}" alt="${escapeHtml(post.title)}" />` : "",
-      `<div class="news-post-body">${post.body.map(bodyBlockHtml).join("")}</div>`,
-      post.video ? videoHtml(post) : "",
+      `<div class="news-post-body">${post.body.map((block) => bodyBlockHtml(block, post)).join("")}</div>`,
+      post.video && !hasInlineVideo(post.body) ? videoHtml(post) : "",
       `</article>`,
       others.length
         ? `<section class="section news-more"><h2>${escapeHtml(news.moreNews)}</h2><ul class="news-more-list">${others.map(postCard).join("")}</ul></section>`

@@ -16,6 +16,7 @@
 //              "text"                  a paragraph
 //              { list: ["a", "b"] }    a bullet list; an item can nest a list: { text: "a", list: [...] }
 //              [label](url)            a link inside any text, e.g. "[Інструкція](/manual)"
+//              { video: true }         puts the post's video at this point (otherwise it goes after the text)
 //
 // Each post gets its own page and is added to the sitemap at build time, so search engines can index it.
 // `npm test` checks the entries (ids, dates, both languages, links, video).
@@ -23,8 +24,8 @@
 const MANUAL_PC_CONNECTION = "/manual#374874c8-aa8d-80e2-9935-dca5efdcd5af";
 const SOCIAL_VIDEO = {
   instagram: "https://www.instagram.com/reel/DdEP-BOq180/",
-  facebook: "https://www.facebook.com/share/r/196iFJdKFF/",
-  tiktok: "https://vt.tiktok.com/ZSsPh279k/",
+  facebook: "https://www.facebook.com/share/r/14zkTSvyTG5/",
+  tiktok: "https://vt.tiktok.com/ZSsPSh1UA/",
 };
 
 export const newsPosts = [
@@ -55,8 +56,9 @@ export const newsPosts = [
             "Після підключення відкривається можливість транслювати сигнал на потрібний сервіс або платформу. Детальніше — у відео.",
           ],
         },
+        { video: true },
         "Окрім трансляції відеопотоку в реальному часі, можна передавати відеозаписи зі збереженої SD-картки — наприклад, коли потрібно показати обстановку за певний проміжок часу.",
-        "Детальніше про налаштування стрімінгу — у відео нижче.",
+        "Детальніше про налаштування стрімінгу — дивіться у відео вище.",
       ],
     },
     en: {
@@ -80,8 +82,9 @@ export const newsPosts = [
             "Once connected, you can stream the signal to the service or platform you need. See the video for details.",
           ],
         },
+        { video: true },
         "Besides live streaming, you can also send video recordings saved on the SD card, for example when you need to show the situation over a certain period of time.",
-        "More on setting up streaming in the video below.",
+        "For more on setting up streaming, see the video above.",
       ],
     },
   },

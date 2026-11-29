@@ -4385,7 +4385,7 @@ img.tool-media {
 }
 
 .news-post-body a {
-  color: var(--text);
+  color: inherit;
   text-decoration: underline;
   text-decoration-color: var(--accent-line);
   text-underline-offset: 3px;

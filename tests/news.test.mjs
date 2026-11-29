@@ -9,7 +9,7 @@ import { getPostIdFromPath, parseInline, parseVideo } from "../src/lib/newsMeta.
 // Every text string in a post body: paragraphs, list items and nested list items.
 function bodyTexts(body) {
   const fromList = (items) => items.flatMap((item) => (typeof item === "string" ? [item] : [item.text, ...fromList(item.list || [])]));
-  return body.flatMap((block) => (typeof block === "string" ? [block] : fromList(block.list || [])));
+  return body.flatMap((block) => (typeof block === "string" ? [block] : block.video ? [] : fromList(block.list || [])));
 }
 import { prerenderNews } from "../scripts/prerender-news.mjs";
 
@@ -27,7 +27,10 @@ test("news posts are valid: unique URL-safe ids, real dates, UA and EN text", ()
       assert.ok(text?.title && text.summary, `${post.id}: ${language} title and summary are required`);
       assert.ok(Array.isArray(text.body) && text.body.length, `${post.id}: ${language} body must be a non-empty list`);
       for (const block of text.body) {
-        assert.ok(typeof block === "string" || Array.isArray(block.list), `${post.id}: body entries are text or { list: [...] }`);
+        assert.ok(
+          typeof block === "string" || Array.isArray(block.list) || (block.video === true && post.video),
+          `${post.id}: body entries are text, { list: [...] } or { video: true } (only when the post has a video)`,
+        );
       }
       for (const part of bodyTexts(text.body).flatMap(parseInline)) {
         if (part.href) assert.match(part.href, /^(\/|https:\/\/)/, `${post.id}: link must start with / or https:// (${part.href})`);
