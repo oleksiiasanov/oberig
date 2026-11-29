@@ -131,8 +131,12 @@ if (css.includes("#000000")) {
   failures.push("Avoid pure #000000 in the visual system.");
 }
 
-if (!css.includes("--accent-rgb: 162, 251, 10")) {
-  failures.push("Design system must use green as the default focus accent rgb(162, 251, 10).");
+if (!css.includes("--accent-rgb: 156, 194, 94")) {
+  failures.push("Design system must use the calm green accent rgb(156, 194, 94) (#9cc25e).");
+}
+
+if (!css.includes("--brand-neon-rgb: 162, 251, 10")) {
+  failures.push("The logo keeps the neon brand green rgb(162, 251, 10) via --brand-neon-rgb.");
 }
 
 if (css.includes('data-theme="bronze"') || css.includes("--accent-rgb: 195, 141, 24")) {

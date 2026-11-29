@@ -6,10 +6,14 @@
   --surface-strong: rgba(22, 32, 44, 0.92);
   --surface-soft: rgba(255, 255, 255, 0.035);
   --line: rgba(255, 255, 255, 0.1);
-  --accent-rgb: 162, 251, 10;
+  /* Calm green accent for the whole site. The neon brand green is kept only for the logo. */
+  --accent-rgb: 156, 194, 94;
   --accent: rgb(var(--accent-rgb));
-  --accent-soft: #d7ff7a;
-  --accent-muted: #6fae05;
+  --accent-soft: #b4d585;
+  --accent-muted: #6f8f3e;
+  --brand-neon-rgb: 162, 251, 10;
+  --brand-neon: rgb(var(--brand-neon-rgb));
+  --brand-neon-soft: #d7ff7a;
   --accent-surface: rgba(var(--accent-rgb), 0.1);
   --accent-line: rgba(var(--accent-rgb), 0.34);
   --line-strong: var(--accent-line);
@@ -340,7 +344,7 @@ main {
 }
 
 .brand-wordmark::first-letter {
-  color: var(--accent-soft);
+  color: var(--brand-neon-soft);
 }
 
 .brand-wordmark strong {
@@ -349,7 +353,7 @@ main {
   align-items: center;
   padding: 4px 8px;
   border-radius: 6px;
-  background: var(--accent);
+  background: var(--brand-neon);
   color: var(--bg);
   font-size: 0.62em;
   letter-spacing: 0.03em;
@@ -4119,12 +4123,11 @@ img.tool-media {
   font-size: 0.82rem;
 }
 
-/* a calm green, not the neon accent */
 .news-read-more {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #9cc25e;
+  color: var(--accent);
   transition: color 180ms ease;
   font-size: 0.88rem;
   font-weight: 750;
@@ -4143,7 +4146,7 @@ img.tool-media {
 
 .news-card-button:hover .news-read-more,
 .news-roadmap-card:hover .news-read-more {
-  color: #b4d585;
+  color: var(--accent-soft);
 }
 
 .news-roadmap {
@@ -4378,7 +4381,7 @@ img.tool-media {
 }
 
 .news-post-body li::marker {
-  color: #9cc25e;
+  color: var(--accent);
 }
 
 .news-post-body a {
