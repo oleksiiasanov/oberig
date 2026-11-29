@@ -23,8 +23,8 @@
 const MANUAL_PC_CONNECTION = "/manual#374874c8-aa8d-80e2-9935-dca5efdcd5af";
 const SOCIAL_VIDEO = {
   instagram: "https://www.instagram.com/reel/DdEP-BOq180/",
-  facebook: "https://www.facebook.com/share/r/196iFJdKFF/",
-  tiktok: "https://vt.tiktok.com/ZSsPh279k/",
+  facebook: "https://www.facebook.com/share/r/14zkTSvyTG5/",
+  tiktok: "https://vt.tiktok.com/ZSsPSh1UA/",
 };
 
 export const newsPosts = [
