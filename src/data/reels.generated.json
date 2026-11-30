@@ -3,8 +3,21 @@
   "channelId": "UC61jQoJOY_oYMvudg1mR42w",
   "channelTitle": "D·Vision SDR",
   "handle": "@D·VisionSDR",
-  "syncedAt": "2026-11-29T10:54:32.725Z",
+  "syncedAt": "2026-11-30T12:11:06.513Z",
   "items": [
+    {
+      "id": "plkz5ZSje4k",
+      "title": "Огляд роботи детектора D·Vision SDR.",
+      "publishedAt": "2026-11-30T11:49:13Z",
+      "url": "https://www.youtube.com/shorts/plkz5ZSje4k",
+      "thumbnail": "https://i.ytimg.com/vi/plkz5ZSje4k/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/plkz5ZSje4k/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/plkz5ZSje4k/hq720.jpg",
+        "https://i.ytimg.com/vi/plkz5ZSje4k/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/plkz5ZSje4k"
+    },
     {
       "id": "-YnShCvqfG0",
       "title": "Функція оцінки дистанції до загрози",
@@ -147,19 +160,6 @@
         "https://i.ytimg.com/vi/7kp2EcHZkUU/hqdefault.jpg"
       ],
       "embedUrl": "https://www.youtube-nocookie.com/embed/7kp2EcHZkUU"
-    },
-    {
-      "id": "MTV1BMS2tQc",
-      "title": "Віддалене керування з телефону",
-      "publishedAt": "2026-09-12T12:54:25Z",
-      "url": "https://www.youtube.com/shorts/MTV1BMS2tQc",
-      "thumbnail": "https://i.ytimg.com/vi/MTV1BMS2tQc/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/MTV1BMS2tQc/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/MTV1BMS2tQc/hq720.jpg",
-        "https://i.ytimg.com/vi/MTV1BMS2tQc/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/MTV1BMS2tQc"
     }
   ]
 }
