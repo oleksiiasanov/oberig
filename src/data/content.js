@@ -45,6 +45,8 @@ export const landingContent = {
       title: "Каталог виробів D·Vision SDR",
       photoPendingLabel: "Фото додається",
       priceLabel: "Ціна",
+      futurePriceLabel: "при оплаті з 1 січня 2027",
+      futurePriceNote: "Щоб зберегти поточну ціну, замовте виріб із повною оплатою до 31 грудня 2026 року.",
       modelLabel: "Модель",
       descriptionLabel: "Опис",
       quickNav: [
@@ -156,6 +158,7 @@ export const landingContent = {
         "При замовленні від 2од. необхідно внести передплату 50% від суми замовлення.",
         "Повна оплата здійснюється перед відправленням замовлення на розрахунковий рахунок. Післяплата наразі недоступна.",
       ],
+      termsPriceNotice: "Щоб зафіксувати поточну ціну на детектор та обладнання, внесіть повну оплату за замовлення до 31 грудня 2026 року. Ви також можете замовити 1 детектор без передоплати — у такому випадку при оплаті перед відправкою в новому році діятиме оновлена ціна. Актуальні ціни дивіться в каталозі.",
       consent: "Оформлюючи замовлення, я надаю згоду на отримання сповіщень щодо статусу замовлення, оновлень та спілкування з представником D·Vision SDR у WhatsApp на вказаний номер.",
     },
     service: {
@@ -448,6 +451,8 @@ export const landingContent = {
       title: "D·Vision SDR Product Catalog",
       photoPendingLabel: "Photo coming soon",
       priceLabel: "Price",
+      futurePriceLabel: "if paid from January 1, 2027",
+      futurePriceNote: "To keep the current price, order with full payment by December 31, 2026.",
       modelLabel: "Model",
       descriptionLabel: "Description",
       quickNav: [
@@ -556,6 +561,7 @@ export const landingContent = {
         "For orders of 2 or more units, a 50% prepayment of the order total is required.",
         "Full payment is made to our bank account before the order is shipped. Cash on delivery is not available at the moment.",
       ],
+      termsPriceNotice: "To lock in the current price of the detector and equipment, pay for your order in full by December 31, 2026. You can also order 1 detector without prepayment — in that case, the updated price applies when you pay before shipping in the new year. See the catalog for current prices.",
       consent: "By placing this order, I agree to receive notifications about the order status and updates, and to communicate with a D·Vision SDR representative on WhatsApp at the number provided.",
     },
     service: {

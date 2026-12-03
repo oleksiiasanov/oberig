@@ -8,6 +8,7 @@ import {
   FunctionalityGrid,
   ItemModel,
   ItemNotice,
+  FuturePriceBox,
   ItemPhoto,
   PART_CATEGORY,
   PriceBlock,
@@ -16,6 +17,7 @@ import { createCheckoutReporter, checkoutFailure, emitCheckout } from '../lib/ch
 import { CheckoutChallenge } from "./CheckoutChallenge.jsx";
 import { clearAttempt, readAttempt, saveAttempt, orderAttempt, submitVerifiedCrm, submitCheckout } from "../lib/checkout.js";
 import { itemPrice, checkCart } from "../lib/liveCatalog.js";
+import { beforeNewPrices } from "../data/prices2027.js";
 import { FinalCTA } from "./FinalCTA.jsx";
 import { submitOrder, submitSurvey } from "../lib/submitOrder.js";
 import { lineKey, useCart } from "../lib/cartStore.js";
@@ -214,7 +216,7 @@ function ProductPreview({ item, order, cart, onClose }) {
             ))}
           </div>
         ) : null}
-        {item.price ? <PriceBlock label={order.priceLabel} price={item.price} /> : null}
+        {item.price ? <PriceBlock label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} /> : null}
       </div>
     </div>
   );
@@ -327,14 +329,25 @@ export function CartPage({ content, search, onNavigate }) {
   const total = orderLines.reduce((sum, line) => sum + line.quantity * Math.round(line.unitPrice * 100), 0) / 100;
   const formatMoney = (value) =>
     `${cart.moneyPrefix}${value.toLocaleString(content.meta.lang === "uk" ? "uk-UA" : "en-US")}${cart.moneySuffix}`;
-  const renderPrice = (item) =>
-    typeof item.price === "string" ? (
-      <span className="cart-row-price">
-        {order.priceLabel}: <strong>{formatMoney(snapshots[lineKey(item)]?.unitPrice ?? itemPrice(item))}</strong>
-      </span>
-    ) : null;
+  // New 2027 price per cable length ("5 м" -> "15 840 грн"), or the single new price.
+  const futureTiers = (item) => (order.futurePriceLabel && Array.isArray(item.futurePrice) ? Object.fromEntries(item.futurePrice) : {});
+  const futureTierLabel = (length) => `${length} ${cart.lengthUnit}`;
+  const renderPrice = (item) => {
+    if (typeof item.price !== "string") return null;
+    const future = order.futurePriceLabel && typeof item.futurePrice === "string" ? item.futurePrice : null;
+    return (
+      <>
+        <span className="cart-row-price">
+          {order.priceLabel}: <strong>{formatMoney(snapshots[lineKey(item)]?.unitPrice ?? itemPrice(item))}</strong>
+        </span>
+        {future ? <FuturePriceBox lines={[[null, future]]} label={order.futurePriceLabel} /> : null}
+      </>
+    );
+  };
   const renderLengths = (item) => {
     if (!item.cableLengths?.length) return null;
+    const tiers = futureTiers(item);
+    const futureLines = item.cableLengths.map(futureTierLabel).filter((label) => tiers[label]).map((label) => [label, tiers[label]]);
     return (
       <div className="cart-lengths">
         <span className="cart-lengths-title">{cart.lengthLabel}</span>
@@ -362,6 +375,7 @@ export function CartPage({ content, search, onNavigate }) {
             </div>
           );
         })}
+        {futureLines.length ? <FuturePriceBox lines={futureLines} label={order.futurePriceLabel} /> : null}
       </div>
     );
   };
@@ -615,6 +629,9 @@ export function CartPage({ content, search, onNavigate }) {
                 <li key={term}>{term}</li>
               ))}
             </ul>
+            {cart.termsPriceNotice && beforeNewPrices() ? (
+              <p className="order-price-future cart-terms-notice" role="note">{cart.termsPriceNotice}</p>
+            ) : null}
           </div>
           <label className="cart-consent">
             <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
