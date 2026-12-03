@@ -2499,6 +2499,50 @@ img.tool-media {
   padding-top: 0;
 }
 
+.order-price-future {
+  display: grid;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(188, 153, 16, 0.45);
+  border-radius: var(--radius);
+  background: rgba(188, 153, 16, 0.1);
+  color: #bc9910;
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.order-price-future > span,
+.order-price-future strong {
+  color: #bc9910;
+}
+
+.order-price-future strong {
+  font-weight: 700;
+}
+
+.order-price-future .order-price-note {
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.cart-row-text .order-price-future,
+.cart-lengths .order-price-future {
+  font-size: 0.9rem;
+}
+
+.cart-row-text .order-price-future strong,
+.cart-lengths .order-price-future strong {
+  color: #bc9910;
+  font-size: inherit;
+}
+
+.cart-row-text .order-price-future .order-price-note,
+.cart-lengths .order-price-future .order-price-note {
+  font-size: 0.8rem;
+}
+
 .order-part-cta {
   width: 100%;
 }
@@ -3745,6 +3789,14 @@ img.tool-media {
 
 .cart-terms {
   margin-top: 28px;
+}
+
+.cart-terms .cart-terms-notice {
+  display: block;
+  margin: 14px 0 0;
+  color: #bc9910;
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 

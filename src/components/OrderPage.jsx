@@ -131,8 +131,27 @@ export function ExtrasList({ title, items }) {
   );
 }
 
-export function PriceBlock({ label, price }) {
+// Current price with an asterisk, then a yellow box under it:
+// "27 000 грн з 1 січня 2027" and "* Щоб зберегти поточну ціну…".
+// Built from spans so it can also sit inside the cart's clickable product rows.
+export function FuturePriceBox({ lines, label, note }) {
+  return (
+    <span className="order-price-future" role="note">
+      {lines.map(([tierLabel, value]) => (
+        <span className="order-price-future-line" key={tierLabel || "price"}>
+          {tierLabel ? `${tierLabel}: ` : ""}
+          <strong>{value}</strong> {label}
+        </span>
+      ))}
+      {note ? <span className="order-price-note">* {note}</span> : null}
+    </span>
+  );
+}
+
+export function PriceBlock({ label, price, futureLabel, futurePrice, futureNote }) {
   if (Array.isArray(price)) {
+    const futureTiers = futureLabel && Array.isArray(futurePrice) ? Object.fromEntries(futurePrice) : {};
+    const futureLines = price.filter(([tierLabel]) => futureTiers[tierLabel]).map(([tierLabel]) => [tierLabel, futureTiers[tierLabel]]);
     return (
       <div className="order-price order-price-tiers">
         <span className="order-price-label">{label}</span>
@@ -140,17 +159,28 @@ export function PriceBlock({ label, price }) {
           {price.map(([tierLabel, tierValue]) => (
             <li key={tierLabel}>
               {tierLabel}: <strong>{tierValue}</strong>
+              {futureTiers[tierLabel] && futureNote ? "*" : null}
             </li>
           ))}
         </ul>
+        {futureLines.length ? <FuturePriceBox lines={futureLines} label={futureLabel} note={futureNote} /> : null}
       </div>
     );
   }
 
-  return (
+  const single = futureLabel && typeof futurePrice === "string" ? futurePrice : undefined;
+  const line = (
     <p className="order-price">
       {label}: <strong>{price}</strong>
+      {single && futureNote ? "*" : null}
     </p>
+  );
+  if (!single) return line;
+  return (
+    <div className="order-price-group">
+      {line}
+      <FuturePriceBox lines={[[null, single]]} label={futureLabel} note={futureNote} />
+    </div>
   );
 }
 
@@ -203,7 +233,7 @@ function OrderItem({ item, order, orderLabel, onNavigate }) {
         </div>
       ) : null}
 
-      {item.price ? <PriceBlock label={order.priceLabel} price={item.price} /> : null}
+      {item.price ? <PriceBlock label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} futureNote={order.futurePriceNote} /> : null}
 
       <a className="btn btn-primary order-item-cta" href={cartHref} onClick={goToCart}>
         <span>{item.available === false ? (order.unavailableLabel || "Недоступний для замовлення") : orderLabel}</span>
@@ -237,7 +267,7 @@ function PartItem({ item, order, orderLabel, onNavigate }) {
       <div className="order-part-details">
         <DescriptionScroll label={item.descriptionLabel || order.descriptionLabel} paragraphs={item.description} />
         <div className="order-part-buy">
-          {item.price ? <PriceBlock label={order.priceLabel} price={item.price} /> : null}
+          {item.price ? <PriceBlock label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} futureNote={order.futurePriceNote} /> : null}
           <a className="btn btn-primary order-part-cta" href={cartHref} onClick={goToCart}>
             <span>{item.available === false ? (order.unavailableLabel || "Недоступний для замовлення") : orderLabel}</span>
           </a>
