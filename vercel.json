@@ -12,6 +12,10 @@
       "destination": "/"
     },
     {
+      "source": "/manual/:section",
+      "destination": "/"
+    },
+    {
       "source": "/order",
       "destination": "/"
     },

@@ -21,7 +21,7 @@
 // Each post gets its own page and is added to the sitemap at build time, so search engines can index it.
 // `npm test` checks the entries (ids, dates, both languages, links, video).
 
-const MANUAL_PC_CONNECTION = "/manual#374874c8-aa8d-80e2-9935-dca5efdcd5af";
+const MANUAL_PC_CONNECTION = "/manual/remote-control";
 const SOCIAL_VIDEO = {
   instagram: "https://www.instagram.com/reel/DdEP-BOq180/",
   facebook: "https://www.facebook.com/share/r/14zkTSvyTG5/",
