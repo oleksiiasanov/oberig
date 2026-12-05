@@ -900,7 +900,7 @@
     }
   ],
   "трансляція екрана пристрою;": "a live view of the device screen;",
-  "дистанційне керування кнопками ↑ / ↓ / ← / →": [
+  "дистанційне керування кнопками ↑ / ↓ / ← / →.": [
     {
       "text": "remote control with the "
     },
@@ -909,7 +909,7 @@
       "bold": true
     },
     {
-      "text": " buttons"
+      "text": " buttons."
     }
   ],
   "Важливо для Android: для коректної роботи на Android-смартфонах і планшетах потрібна Android 14 або новіша версія. Під час підключення до D·Vision SDR необхідно вимкнути Wi-Fi та мобільну мережу на смартфоні або планшеті.": [
@@ -1213,8 +1213,8 @@
     }
   ],
   "Після першого ввімкнення цих параметрів натисніть кнопку “Зберегти + перезапуск”. Детектор перезапуститься.": "After turning these parameters on for the first time, press the \"Save + restart\" button. The detector will restart.",
-  "Перейти на ваш ПК та запустити програму “Мережевий міст SDR”. Натиснути кнопку “Почати”.": "Go to your PC and launch the \"SDR Network Bridge\" app. Press the \"Start\" button.",
-  "Коли з’явиться познкачка “DHCP: адресу підтверджено”, натиснути кнопку “Екран пристрою”.": "When the \"DHCP: address confirmed\" mark appears, press the \"Device screen\" button.",
+  "Перейдіть на ваш ПК та запустіть програму “Мережевий міст SDR”. Натисніть кнопку “Почати”.": "Go to your PC and launch the \"SDR Network Bridge\" app. Press the \"Start\" button.",
+  "Коли з’явиться позначка “DHCP: адресу підтверджено”, натисніть кнопку “Екран пристрою”.": "When the \"DHCP: address confirmed\" mark appears, press the \"Device screen\" button.",
   "В браузері відкриється вікно входу. Введіть “admin” як ім’я користувача та пароль з вашого детектора. Пароль - це набір символів після знаку “=” в адресній строці https://192.168.xxx.xxx/?k=XXXXXXXXXX": [
     {
       "text": "A sign-in window will open in the browser. Enter \"admin\" as the user name and the password from your detector. The password is the characters after the \"=\" sign in the address "
