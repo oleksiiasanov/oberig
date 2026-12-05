@@ -180,6 +180,8 @@ function convertPublicBlock(block, blocks) {
       return { ...common, type: "heading_2" };
     case "sub_sub_header":
       return { ...common, type: "heading_3" };
+    case "header_4":
+      return { ...common, type: "heading_4" };
     case "bulleted_list":
       return { ...common, type: "bulleted_list_item" };
     case "numbered_list":
@@ -283,6 +285,7 @@ async function convertApiBlock(block) {
     case "heading_1":
     case "heading_2":
     case "heading_3":
+    case "heading_4":
     case "bulleted_list_item":
     case "numbered_list_item":
     case "quote":

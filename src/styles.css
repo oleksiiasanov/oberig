@@ -1771,6 +1771,424 @@ img.tool-media {
   padding-top: clamp(20px, 4vw, 40px);
 }
 
+/* Manual hub: a contents sidebar beside section cards (overview) or one section (reader). */
+.manual-page .manual-hub {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  padding-top: clamp(24px, 5vw, 56px);
+}
+
+.manual-hub-main {
+  min-width: 0;
+}
+
+.manual-sidebar {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(8, 15, 24, 0.58);
+}
+
+.manual-sidebar-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.manual-sidebar-toggle svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 180ms ease;
+}
+
+.manual-sidebar.is-open .manual-sidebar-toggle svg {
+  transform: rotate(180deg);
+}
+
+.manual-sidebar-body {
+  display: none;
+  padding: 0 8px 12px;
+}
+
+.manual-sidebar.is-open .manual-sidebar-body {
+  display: block;
+}
+
+.manual-sidebar-label {
+  display: none;
+}
+
+.manual-sidebar ol {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-sidebar a {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 560;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.manual-sidebar a svg {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  color: var(--dim);
+  transition: transform 160ms ease, color 160ms ease;
+}
+
+.manual-sidebar-spacer {
+  flex: 0 0 15px;
+}
+
+.manual-sidebar a:hover,
+.manual-sidebar a:focus-visible {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+  outline: none;
+}
+
+.manual-sidebar li.is-active > a {
+  color: var(--accent-soft);
+}
+
+.manual-sidebar li.is-active > a svg {
+  color: var(--accent);
+  transform: rotate(90deg);
+}
+
+.manual-sidebar li ol {
+  margin: 2px 0 6px 21px;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.manual-sidebar li ol a {
+  min-height: 34px;
+  font-size: 0.86rem;
+}
+
+.manual-sidebar li ol a.is-current {
+  color: var(--text);
+}
+
+.manual-hub-title {
+  max-width: none;
+  margin: 0;
+  color: #eef4f8;
+  font-size: clamp(1.6rem, 6vw, 3.6rem);
+  line-height: 1.02;
+  white-space: nowrap;
+}
+
+.manual-cards {
+  display: grid;
+  gap: 16px;
+  margin-top: clamp(24px, 4vw, 40px);
+}
+
+.manual-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 100%;
+  padding: 32px 20px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+}
+
+.manual-card:hover,
+.manual-card:focus-visible {
+  border-color: var(--accent-line);
+  background: var(--surface-strong);
+  outline: none;
+  transform: translateY(-2px);
+}
+
+/* Softer than pure white; brightens when the card is hovered. */
+.manual-card h2 {
+  margin: 0;
+  color: #c3cdd5;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  text-align: center;
+  transition: color 180ms ease;
+}
+
+.manual-card:hover h2,
+.manual-card:focus-visible h2 {
+  color: var(--text);
+}
+
+.manual-card-icon {
+  width: 34px;
+  height: 34px;
+  color: #c3cdd5;
+  transition: color 180ms ease;
+}
+
+.manual-card:hover .manual-card-icon,
+.manual-card:focus-visible .manual-card-icon {
+  color: var(--accent-soft);
+}
+
+.manual-breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.manual-reader a.manual-breadcrumb {
+  color: var(--muted);
+}
+
+.manual-breadcrumb svg {
+  width: 16px;
+  height: 16px;
+}
+
+.manual-breadcrumb:hover {
+  color: var(--text);
+}
+
+.manual-section-head {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.manual-section-head h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  line-height: 1.08;
+  scroll-margin-top: 110px;
+}
+
+/* Link icon at the end of the section title: copies a link to this section. */
+.manual-copy-link {
+  display: inline-flex;
+  width: 0.8em;
+  height: 0.8em;
+  margin-left: 0.25em;
+  padding: 0.12em;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.04em;
+  border: 0;
+  font-size: inherit;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dim);
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.manual-copy-link svg {
+  width: 100%;
+  height: 100%;
+}
+
+.manual-copy-link:hover,
+.manual-copy-link:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  outline: none;
+}
+
+.manual-copy-link.is-copied {
+  color: var(--accent-soft);
+}
+
+.manual-pager {
+  display: grid;
+  gap: 12px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.manual-reader .manual-pager a {
+  display: grid;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 180ms ease, background 180ms ease;
+}
+
+.manual-pager a.is-next {
+  text-align: right;
+}
+
+.manual-pager a:hover {
+  border-color: var(--accent-line);
+  background: var(--surface-soft);
+}
+
+.manual-pager small {
+  color: var(--dim);
+  font-size: 0.8rem;
+}
+
+.manual-pager a > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 750;
+}
+
+.manual-pager a.is-next > span {
+  justify-content: flex-end;
+}
+
+.manual-pager svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+.manual-section h2,
+.manual-section h3 {
+  scroll-margin-top: 110px;
+}
+
+@media (min-width: 700px) {
+  .manual-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .manual-pager {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Two cards per row on phones and tablets, three on desktop. */
+.manual-hub.is-overview .manual-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* Compact cards on phones; full size from 700px. */
+.manual-hub.is-overview .manual-card {
+  gap: 12px;
+  padding: 22px 10px;
+}
+
+.manual-hub.is-overview .manual-card h2 {
+  font-size: 0.95rem;
+}
+
+.manual-hub.is-overview .manual-card-icon {
+  width: 28px;
+  height: 28px;
+}
+
+@media (min-width: 700px) {
+  .manual-hub.is-overview .manual-cards {
+    gap: 16px;
+  }
+
+  .manual-hub.is-overview .manual-card {
+    gap: 16px;
+    padding: 32px 20px;
+  }
+
+  .manual-hub.is-overview .manual-card h2 {
+    font-size: 1.2rem;
+  }
+
+  .manual-hub.is-overview .manual-card-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (min-width: 860px) {
+  .manual-hub.is-overview .manual-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 700px) {
+  .manual-page .manual-hub {
+    grid-template-columns: clamp(200px, 24vw, 250px) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 56px);
+  }
+
+  .manual-page .manual-hub.is-overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .manual-sidebar {
+    position: sticky;
+    top: 96px;
+    max-height: calc(100vh - 116px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+    border: 0;
+    background: transparent;
+  }
+
+  .manual-sidebar-toggle {
+    display: none;
+  }
+
+  .manual-sidebar-body,
+  .manual-sidebar.is-open .manual-sidebar-body {
+    display: block;
+    padding: 0;
+  }
+
+  .manual-sidebar-label {
+    display: block;
+    margin: 0 0 10px 10px;
+    color: var(--dim);
+    font-size: 0.76rem;
+    font-weight: 850;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+}
+
 .manual-reader {
   width: min(100%, var(--max));
   margin: 0 auto;
@@ -1815,6 +2233,18 @@ img.tool-media {
 .manual-reader h4 {
   color: #dbe5ec;
   font-size: clamp(1.08rem, 4.5vw, 1.25rem);
+}
+
+/* Notion Heading 4: a bold lead-in one step below the sub-topic headings. */
+.manual-reader h5 {
+  width: min(100%, 920px);
+  margin: 28px 0 8px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 800;
+  line-height: 1.2;
+  scroll-margin-top: 96px;
 }
 
 .manual-reader p,
@@ -1880,7 +2310,6 @@ img.tool-media {
 
 .manual-table {
   width: 100%;
-  min-width: 560px;
   border-collapse: collapse;
 }
 
@@ -1893,6 +2322,8 @@ img.tool-media {
   line-height: 1.38;
   text-align: left;
   vertical-align: top;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .manual-table th:last-child,
@@ -1914,6 +2345,42 @@ img.tool-media {
   width: 34%;
   color: #eef4f8;
   font-weight: 800;
+}
+
+/* Tables fit the phone screen: tighter cells and a narrower first column; roomier from 700px. */
+.manual-table th,
+.manual-table td {
+  padding: 10px;
+  font-size: 0.88rem;
+}
+
+.manual-table td:first-child {
+  width: 30%;
+}
+
+/* Wide tables (4+ columns) on phones: even tighter, first column sized by its content. */
+.manual-table:has(td:nth-child(4)) th,
+.manual-table:has(td:nth-child(4)) td {
+  padding: 8px 4px;
+  font-size: 0.74rem;
+}
+
+.manual-table:has(td:nth-child(4)) td:first-child {
+  width: auto;
+}
+
+@media (min-width: 700px) {
+  .manual-table th,
+  .manual-table td,
+  .manual-table:has(td:nth-child(4)) th,
+  .manual-table:has(td:nth-child(4)) td {
+    padding: 14px 16px;
+    font-size: inherit;
+  }
+
+  .manual-table td:first-child {
+    width: 34%;
+  }
 }
 
 .manual-list {
@@ -2008,12 +2475,12 @@ img.tool-media {
   margin: 24px 0;
 }
 
+/* No frame: many manual images are device renders with transparent edges. */
 .manual-reader figure img {
+  display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--line);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
 }
 
 .manual-reader figcaption {
