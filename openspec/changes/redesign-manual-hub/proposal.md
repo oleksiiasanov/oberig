@@ -5,7 +5,7 @@ The manual was one long page with a table of contents on top. It was hard to sca
 
 ## What Changes
 - `/manual` opens an overview: the "Посібник користувача" title on one line and one card per manual section (icon and title, centered). Cards sit 3 per row on desktop and 2 per row on tablets and phones.
-- Each section opens on its own URL (`/manual#<section-id>`) with:
+- Each section opens on its own readable URL (`/manual/<section-name>`, with `#<sub-topic-name>` for sub-topics; old `/manual#<notion-id>` links redirect) with:
   - a breadcrumb back to all sections;
   - a link icon next to the title that copies the section URL;
   - a sticky table of contents on the left (a "Зміст" dropdown on phones) that expands only the active section's sub-topics;
@@ -16,4 +16,4 @@ The manual was one long page with a table of contents on top. It was hard to sca
 
 ## Impact
 - Affected specs: `fpv-detector-landing` (user manual)
-- Affected code: `src/components/ManualPage.jsx`, `src/styles.css`, `src/data/content.js`, `scripts/sync-notion-manual.mjs`, `src/data/manual.generated.json`, `src/data/manual.en.json`
+- Affected code: `src/App.jsx`, `vercel.json`, `src/data/news.js`, `src/components/ManualPage.jsx`, `src/styles.css`, `src/data/content.js`, `scripts/sync-notion-manual.mjs`, `src/data/manual.generated.json`, `src/data/manual.en.json`

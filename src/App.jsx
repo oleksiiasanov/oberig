@@ -39,7 +39,7 @@ function isSupportedLogoVariant(variant) {
 function getPageFromLocation() {
   if (typeof window === "undefined") return "landing";
   const path = window.location.pathname.replace(/\/$/, "");
-  if (path === "/manual") return "manual";
+  if (path === "/manual" || path.startsWith("/manual/")) return "manual";
   if (path === "/order") return "order";
   if (path === "/cart") return "cart";
   if (path === "/service") return "service";
@@ -170,6 +170,8 @@ export default function App() {
   const handleNavigate = (href) => {
     if (href === "/manual") {
       window.history.pushState({}, "", "/manual");
+      // An open manual section listens to popstate to go back to the overview.
+      window.dispatchEvent(new PopStateEvent("popstate"));
       setPage("manual");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;

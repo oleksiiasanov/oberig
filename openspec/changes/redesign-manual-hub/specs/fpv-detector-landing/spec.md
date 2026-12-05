@@ -9,11 +9,17 @@ The manual page SHALL present the manual as an overview of section cards, and SH
 - **AND** cards sit 3 per row on desktop and 2 per row on tablets and phones.
 
 #### Scenario: Visitor opens a section
-- **WHEN** a visitor selects a section card or opens `/manual#<section-id>`
+- **WHEN** a visitor selects a section card or opens `/manual/<section-name>` (for example `/manual/technical-specifications`)
 - **THEN** only that section's content is shown
 - **AND** a table of contents of all sections is shown on the left on tablets and desktop, and as a "Зміст" dropdown on phones
 - **AND** only the active section's sub-topics are expanded in the table of contents
 - **AND** links to the previous and next sections are shown at the bottom.
+
+#### Scenario: Visitor follows a readable or old manual link
+- **WHEN** a visitor opens `/manual/<section-name>#<sub-topic-name>`
+- **THEN** the section opens at that sub-topic
+- **AND** an old link of the form `/manual#<notion-id>` is redirected to the readable address
+- **AND** an unknown section name shows the overview at `/manual`.
 
 #### Scenario: Visitor shares a section
 - **WHEN** a visitor activates the link icon next to the section title
