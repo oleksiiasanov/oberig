@@ -2392,8 +2392,8 @@ img.tool-media {
 }
 
 .manual-list li::marker {
-  color: var(--accent);
-  font-weight: 900;
+  color: inherit;
+  font-weight: inherit;
 }
 
 .manual-reader blockquote {
