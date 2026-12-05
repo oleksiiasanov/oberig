@@ -1154,5 +1154,73 @@
   "4.2 Налаштування": "4.2 Settings",
   "MESH-радіостанції": "MESH radios",
   "Додаткова інформація по виносним антенам": "More about external antennas",
-  "D·Vision SDR + Raspberry Pi: встановлення з Windows": "D·Vision SDR + Raspberry Pi: installing from Windows"
+  "D·Vision SDR + Raspberry Pi: встановлення з Windows": "D·Vision SDR + Raspberry Pi: installing from Windows",
+  "Важливо: Інструкція нижче працює повноцінно для користувачів Windows 11.": [
+    {
+      "text": "Important: the instructions below work fully for"
+    },
+    {
+      "text": " Windows 11",
+      "bold": true
+    },
+    {
+      "text": " users. "
+    }
+  ],
+  "Якщо у вас Windows 10, вам потрібно додатково встановити драйвера з сайту zadig.akeo.ie": [
+    {
+      "text": "If you have "
+    },
+    {
+      "text": "Windows 10",
+      "bold": true
+    },
+    {
+      "text": ", you also need to install drivers from "
+    },
+    {
+      "text": "zadig.akeo.ie",
+      "href": "https://zadig.akeo.ie/#"
+    }
+  ],
+  "6. Віддалене керування": "6. Remote control",
+  "Ваш D·Vision SDR має функцію підключення до ПК (Windows), смартфонів та планшетів на системі Android. Завдяки цій функції ви можете вести віддалений моніторинг, підключивши ваш детектор через USB кабель до необхідного пристрою.": "Your D·Vision SDR can connect to a PC (Windows) and to Android smartphones and tablets. This lets you monitor remotely by connecting the detector to the device you need with a USB cable.",
+  "Віддалене керування на ПК": "Remote control on a PC",
+  "На пристрої відкрийте MENU → Налаштування → Віддалений доступ.": [
+    {
+      "text": "On the device, open "
+    },
+    {
+      "text": "MENU → Settings → Remote access",
+      "bold": true
+    },
+    {
+      "text": "."
+    }
+  ],
+  "Увімкніть наступні секції:": "Turn on the following sections:",
+  "На екрані детектора з’явиться локальна HTTPS-адреса з індивідуальним ключем доступу у форматі https://192.168.xxx.xxx/?k=XXXXXXXXXX та QR-код для відкриття адреси з мобільного телефону чи планшету.": [
+    {
+      "text": "The detector screen will show a local HTTPS address with an individual access key in the format "
+    },
+    {
+      "text": "https://192.168.xxx.xxx/?k=XXXXXXXXXX",
+      "code": true
+    },
+    {
+      "text": ", and a QR code for opening the address on a mobile phone or tablet."
+    }
+  ],
+  "Після першого ввімкнення цих параметрів натисніть кнопку “Зберегти + перезапуск”. Детектор перезапуститься.": "After turning these parameters on for the first time, press the \"Save + restart\" button. The detector will restart.",
+  "Перейти на ваш ПК та запустити програму “Мережевий міст SDR”. Натиснути кнопку “Почати”.": "Go to your PC and launch the \"SDR Network Bridge\" app. Press the \"Start\" button.",
+  "Коли з’явиться познкачка “DHCP: адресу підтверджено”, натиснути кнопку “Екран пристрою”.": "When the \"DHCP: address confirmed\" mark appears, press the \"Device screen\" button.",
+  "В браузері відкриється вікно входу. Введіть “admin” як ім’я користувача та пароль з вашого детектора. Пароль - це набір символів після знаку “=” в адресній строці https://192.168.xxx.xxx/?k=XXXXXXXXXX": [
+    {
+      "text": "A sign-in window will open in the browser. Enter \"admin\" as the user name and the password from your detector. The password is the characters after the \"=\" sign in the address "
+    },
+    {
+      "text": "https://192.168.xxx.xxx/?k=XXXXXXXXXX",
+      "code": true
+    }
+  ]
 }
