@@ -1154,6 +1154,7 @@
   "4.2 Налаштування": "4.2 Settings",
   "MESH-радіостанції": "MESH radios",
   "Додаткова інформація по виносним антенам": "More about external antennas",
+  "Інформація по виносним антенам": "About external antennas",
   "D·Vision SDR + Raspberry Pi: встановлення з Windows": "D·Vision SDR + Raspberry Pi: installing from Windows",
   "Важливо: Інструкція нижче працює повноцінно для користувачів Windows 11.": [
     {
@@ -1222,5 +1223,107 @@
       "text": "https://192.168.xxx.xxx/?k=XXXXXXXXXX",
       "code": true
     }
-  ]
+  ],
+  "Технічні характеристики": "Technical specifications",
+  "Комплектація": "Package contents",
+  "Підготовка до роботи": "Getting started",
+  "Керування пристроєм": "Device controls",
+  "Додаткові інструменти": "Additional tools",
+  "Оновлення прошивки (SDR-Network-Bridge)": [
+    {
+      "text": "Firmware update ("
+    },
+    {
+      "text": "SDR-Network-Bridge)",
+      "bold": true
+    }
+  ],
+  "Віддалене керування": "Remote control",
+  "Пристрій і система": "Device and system",
+  "Сканування і виявлення": "Scanning and detection",
+  "Запис і сценарій": "Recording and scenario",
+  "USB-підключення": "USB connection",
+  "Утиліти": "Utilities",
+  "Якщо вам потрібна підказка по встановленню антен, зайдіть в Меню >> Довідка. На екрані ви побачите інструкцію, як правильно встановити антени.": [
+    {
+      "text": "If you need a hint on installing the antennas, go to "
+    },
+    {
+      "text": "Menu ",
+      "bold": true
+    },
+    {
+      "text": ">> "
+    },
+    {
+      "text": "Help",
+      "bold": true
+    },
+    {
+      "text": ". The screen will show instructions on how to install the antennas correctly."
+    }
+  ],
+  "Розділ Налаштування складається з семи основних категорій.": [
+    {
+      "text": "The "
+    },
+    {
+      "text": "Settings",
+      "bold": true
+    },
+    {
+      "text": " section consists of seven main categories."
+    }
+  ],
+  "Секція містить основні системні параметри D·Vision SDR:": "This section contains the main system parameters of the D·Vision SDR:",
+  "Нічний режим — увімкнення нічного режиму зі зниженими яскравістю та гучністю.": [
+    {
+      "text": "Night mode ",
+      "bold": true
+    },
+    {
+      "text": "— turns on night mode with reduced brightness and volume."
+    }
+  ],
+  "Секція використовується для налаштування діапазону сканування та типів сигналів, які необхідно виявляти.": "This section is used to set the scanning range and the types of signals to detect.",
+  "Доступний діапазон сканування D·Vision SDR — 500–8700 МГц. Зменшення діапазону дозволяє обмежити сканування лише необхідною частиною спектра.": [
+    {
+      "text": "The available scanning range of the D·Vision SDR is "
+    },
+    {
+      "text": "500–8700 MHz",
+      "bold": true
+    },
+    {
+      "text": ". Narrowing the range limits scanning to just the part of the spectrum you need."
+    }
+  ],
+  "Секція визначає поведінку D·Vision SDR під час виявлення сигналу та роботу функцій запису.": "This section defines how the D·Vision SDR behaves when it detects a signal, and how the recording functions work.",
+  "Формат дампу I/Q - визначає формат дампу.": [
+    {
+      "text": "I/Q dump format",
+      "bold": true
+    },
+    {
+      "text": " - sets the dump format."
+    }
+  ],
+  "лог детекції у форматі .csv.": "a detection log in .csv format.",
+  "Секція має налаштування дати і часу. Ці параметри використовуються у назвах збережених файлів (запис фото на відео).": "This section has the date and time settings. They are used in the names of saved files (photo and video recordings).",
+  "У поточній ревізії плати дата й час скидаються після кожного вимкнення пристрою. Якщо коректні часові позначки важливі, встановлюйте дату й час після ввімкнення. Це буде виправлено в наступній ревізії плати.": "In the current board revision the date and time are reset every time the device is turned off. If correct timestamps matter, set the date and time after turning the device on. This will be fixed in the next board revision.",
+  "Секція містить параметри USB та веб-доступу.": "This section contains the USB and web access parameters.",
+  "Віддалений доступ": "Remote access",
+  "Секція дозволяє приєднатись до ПК (Windows), та смартфону або планшету на Android (14+).": "This section lets you connect to a PC (Windows) and to an Android (14+) smartphone or tablet.",
+  "Секція містить функції обслуговування та керування програмним забезпеченням пристрою.": "This section contains maintenance functions and management of the device software.",
+  "Серійний номер - індивідуальний номер вашого пристрою.": [
+    {
+      "text": "Serial number",
+      "bold": true
+    },
+    {
+      "text": " - your device's individual number."
+    }
+  ],
+  "Оновлення програмного забезпечення": "Software update",
+  "Аналогове відео: приймання та перегляд зображення у діапазоні 540–6000 МГц — близько 5 км; вище 6000 МГц — 3,5–5 км. \n\nЦифровий сигнал (DJI Mavic) — до 2,5 км. \n\n⚠️ Значення наведені для штатних антен і сприятливих умов на відкритій місцевості та не є гарантованими для будь-якого сценарію. На фактичну дальність впливають потужність і висота передавача, частота, рельєф, забудова, рослинність, радіозавади та положення пристрою.": "Analog video: receiving and viewing the picture in the 540–6000 MHz range — about 5 km; above 6000 MHz — 3.5–5 km. \n\nDigital signal (DJI Mavic) — up to 2.5 km. \n\n⚠️ These values apply to the stock antennas in favorable open-terrain conditions and are not guaranteed for every scenario. Actual range depends on transmitter power and height, frequency, terrain, buildings, vegetation, radio interference and the position of the device."
 }
