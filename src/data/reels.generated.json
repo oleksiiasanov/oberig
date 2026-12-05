@@ -3,8 +3,21 @@
   "channelId": "UC61jQoJOY_oYMvudg1mR42w",
   "channelTitle": "D·Vision SDR",
   "handle": "@D·VisionSDR",
-  "syncedAt": "2026-12-04T03:31:13.042Z",
+  "syncedAt": "2026-12-05T11:05:44.894Z",
   "items": [
+    {
+      "id": "cyhHEf3G04A",
+      "title": "Оновлення прошивки за допомогою смартфона Android",
+      "publishedAt": "2026-12-05T10:33:56Z",
+      "url": "https://www.youtube.com/shorts/cyhHEf3G04A",
+      "thumbnail": "https://i.ytimg.com/vi/cyhHEf3G04A/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/cyhHEf3G04A/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/cyhHEf3G04A/hq720.jpg",
+        "https://i.ytimg.com/vi/cyhHEf3G04A/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/cyhHEf3G04A"
+    },
     {
       "id": "plkz5ZSje4k",
       "title": "Огляд роботи детектора D·Vision SDR.",
@@ -147,19 +160,6 @@
         "https://i.ytimg.com/vi/4XQrcEzfMow/hqdefault.jpg"
       ],
       "embedUrl": "https://www.youtube-nocookie.com/embed/4XQrcEzfMow"
-    },
-    {
-      "id": "7kp2EcHZkUU",
-      "title": "Демонструємо оновлений процес заряджання детектора D·Vision SDR.",
-      "publishedAt": "2026-09-18T13:18:34Z",
-      "url": "https://www.youtube.com/shorts/7kp2EcHZkUU",
-      "thumbnail": "https://i.ytimg.com/vi/7kp2EcHZkUU/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/7kp2EcHZkUU/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/7kp2EcHZkUU/hq720.jpg",
-        "https://i.ytimg.com/vi/7kp2EcHZkUU/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/7kp2EcHZkUU"
     }
   ]
 }
