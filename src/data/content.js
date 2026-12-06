@@ -165,6 +165,8 @@ export const landingContent = {
       navLabel: "Гарантія та сервіс",
       title: "Гарантійне обслуговування\nта підтримка",
       lead: "Ми гарантуємо надійність нашої продукції та забезпечуємо повний супровід обладнання на всіх етапах його експлуатації.",
+      repairAction: "Залишити заявку на ремонт",
+      repairFormUrl: "https://forms.gle/5886Ub7Z6pp9Effj9",
       sections: [
         {
           icon: "check",
@@ -574,6 +576,8 @@ export const landingContent = {
       navLabel: "Service & Warranty",
       title: "Service & Warranty",
       lead: "We stand behind the reliability of our products and provide full support throughout the equipment's service life.",
+      repairAction: "Request a repair",
+      repairFormUrl: "https://forms.gle/5886Ub7Z6pp9Effj9",
       sections: [
         {
           icon: "check",
