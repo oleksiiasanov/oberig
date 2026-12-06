@@ -3072,6 +3072,10 @@ img.tool-media {
   font-size: 1rem;
 }
 
+.service-repair-cta {
+  margin: 28px 0 0;
+}
+
 .service-page .service-list-section {
   padding-top: clamp(20px, 4vw, 40px);
 }

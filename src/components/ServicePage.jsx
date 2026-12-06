@@ -45,6 +45,11 @@ export function ServicePage({ content }) {
         <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, type: "spring", stiffness: 90, damping: 18 }}>
           <h1>{service.title}</h1>
           <p className="service-lead">{service.lead}</p>
+          <div className="cta-row service-repair-cta">
+            <a className="btn btn-primary" href={service.repairFormUrl} target="_blank" rel="noreferrer">
+              <span>{service.repairAction}</span>
+            </a>
+          </div>
         </motion.div>
       </section>
 
