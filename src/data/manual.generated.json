@@ -3,8 +3,8 @@
   "sourceUrl": "https://righteous-inch-4a5.notion.site/SDR-374874c8aa8d80d9a786f2adfeb50383",
   "pageId": "374874c8-aa8d-80d9-a786-f2adfeb50383",
   "title": "Посібник користувача D·Vision SDR",
-  "syncedAt": "2026-12-06T10:18:19.866Z",
-  "lastEditedAt": "2026-12-05T22:32:05.073Z",
+  "syncedAt": "2026-12-06T20:37:46.455Z",
+  "lastEditedAt": "2026-12-06T20:36:28.542Z",
   "blocks": [
     {
       "id": "3a3874c8-aa8d-80df-ba6d-ccda1514121b",
@@ -2485,10 +2485,24 @@
       "id": "6baf7c53-1c1a-4752-8b09-551813fee25e",
       "richText": [
         {
-          "text": "Перейдіть на ваш ПК та запустіть програму “Мережевий міст SDR”. Натисніть кнопку “Почати”."
+          "text": "Перейдіть на ваш ПК та запустіть застосунок“Мережевий міст SDR”. Натисніть кнопку “Почати”. Скачати застосунок можна за посиланням "
+        },
+        {
+          "text": "SDR-Network-Bridge",
+          "href": "https://dvision.com.ua/app-update",
+          "bold": true
         }
       ],
-      "children": [],
+      "children": [
+        {
+          "id": "42e874c8-aa8d-808f-9356-f1a2133ca96b",
+          "type": "image",
+          "src": "https://righteous-inch-4a5.notion.site/image/attachment%3A81fac81e-77c9-4a77-8ad5-534a4fc247ce%3Aimage.png?table=block&id=42e874c8-aa8d-808f-9356-f1a2133ca96b&spaceId=3db874c8-aa8d-81f7-9925-0003cfdc2c16&width=2000&userId=&cache=v2",
+          "caption": [],
+          "richText": [],
+          "children": []
+        }
+      ],
       "type": "numbered_list_item"
     },
     {

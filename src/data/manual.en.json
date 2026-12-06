@@ -1213,7 +1213,16 @@
     }
   ],
   "Після першого ввімкнення цих параметрів натисніть кнопку “Зберегти + перезапуск”. Детектор перезапуститься.": "After turning these parameters on for the first time, press the \"Save + restart\" button. The detector will restart.",
-  "Перейдіть на ваш ПК та запустіть програму “Мережевий міст SDR”. Натисніть кнопку “Почати”.": "Go to your PC and launch the \"SDR Network Bridge\" app. Press the \"Start\" button.",
+  "Перейдіть на ваш ПК та запустіть застосунок“Мережевий міст SDR”. Натисніть кнопку “Почати”. Скачати застосунок можна за посиланням SDR-Network-Bridge": [
+    {
+      "text": "Go to your PC and launch the \"SDR Network Bridge\" app. Press the \"Start\" button. You can download the app here: "
+    },
+    {
+      "text": "SDR-Network-Bridge",
+      "href": "https://dvision.com.ua/app-update",
+      "bold": true
+    }
+  ],
   "Коли з’явиться позначка “DHCP: адресу підтверджено”, натисніть кнопку “Екран пристрою”.": "When the \"DHCP: address confirmed\" mark appears, press the \"Device screen\" button.",
   "В браузері відкриється вікно входу. Введіть “admin” як ім’я користувача та пароль з вашого детектора. Пароль - це набір символів після знаку “=” в адресній строці https://192.168.xxx.xxx/?k=XXXXXXXXXX": [
     {
