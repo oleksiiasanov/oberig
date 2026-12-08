@@ -44,7 +44,7 @@ export const landingContent = {
       navLabel: "Замовлення",
       title: "Каталог виробів D·Vision SDR",
       photoPendingLabel: "Фото додається",
-      priceLabel: "Ціна",
+      priceLabel: "Вартість",
       futurePriceLabel: "при оплаті з 1 січня 2027",
       futurePriceNote: "Щоб зберегти поточну ціну, замовте виріб із повною оплатою до 31 грудня 2026 року.",
       modelLabel: "Модель",

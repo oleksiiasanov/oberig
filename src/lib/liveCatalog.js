@@ -22,7 +22,10 @@ export function catalogItems(data, language='uk') {
     const content=language==='en' && en?.name ? {...uk,...en} : uk;
     const variants=item.variants;
     const variable=variants.some(v=>v.cableLengthM!==undefined);
-    return {...content,id:item.id,displayGroup:item.displayGroup === 'ADDITIONAL' ? 'ADDITIONAL' : 'MAIN',available:item.available,variants,photo:item.imageId?`${CATALOG_API}/catalog/images/${item.imageId}`:null,futurePrice:futurePrice(item.id,variants,format,language),
+    const netPrices = Object.fromEntries(variants.filter(v => v.netPriceMinor > 0).map(v => [
+      v.cableLengthM === undefined ? "single" : `${v.cableLengthM} ${language === "uk" ? "м" : "m"}`, format(v.netPriceMinor)
+    ]));
+    return {...content,netPrices,language,id:item.id,displayGroup:item.displayGroup === 'ADDITIONAL' ? 'ADDITIONAL' : 'MAIN',available:item.available,variants,photo:item.imageId?`${CATALOG_API}/catalog/images/${item.imageId}`:null,futurePrice:futurePrice(item.id,variants,format,language),
       ...(variable ? {cableLengths:variants.map(v=>v.cableLengthM),price:variants.map(v=>[`${v.cableLengthM} ${language==='uk'?'м':'m'}`,format(v.priceMinor)])} : {price:format(variants[0].priceMinor)})};
   });
 }

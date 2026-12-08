@@ -2980,6 +2980,9 @@ img.tool-media {
   text-align: left;
 }
 
+.order-price-group { min-width: 0; }
+.order-price-future-line { overflow-wrap: anywhere; }
+
 .order-price-future > span,
 .order-price-future strong {
   color: #bc9910;
@@ -5041,3 +5044,10 @@ img.tool-media {
     transform: none;
   }
 }
+
+.vat-prices { display: inline-grid; gap: .25rem; vertical-align: top; }
+.vat-prices > span { display: flex; flex-wrap: wrap; gap: .4em; align-items: baseline; }
+.vat-request { min-width: 0; margin: 1.5rem 0; padding: 1rem; border: 1px solid currentColor; border-radius: .5rem; }
+.vat-request legend { padding-inline: .35rem; }
+.vat-help { margin-block: .75rem; padding: 0; color: inherit; background: transparent; border: 0; text-decoration: underline; cursor: pointer; }
+.vat-request [role="tooltip"] { max-width: 60ch; }

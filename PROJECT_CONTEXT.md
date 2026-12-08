@@ -158,3 +158,6 @@ no production orders submitted. Full local129 unit+199 integration tests and11 l
 tests passed; synthetic browser also covered price consent, removal, fast quantities,
 lost-ack replay without duplicates and admin position displacement. Independent code
 and release-helper review passed. See the CRM repository docs/WEBSITE-CATALOG.md for operation and limits.
+
+### VAT prices and invoice requests
+The existing single price is the base price without VAT, displayed simply as the price. A manager may configure a VAT-inclusive amount per SKU. When configured, the catalog displays the base amount first and the inclusive amount second. Checkout and new order lines use the inclusive amount when configured, otherwise the base. Historical orders and issued documents retain their stored amounts. The buyer can request invoice review with the final recipient and contact. A manager records the decision in the retail order and issues any agreed invoice separately. Checkout, retries, and Sheets recovery preserve the sale total.

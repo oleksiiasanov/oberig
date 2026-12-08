@@ -75,9 +75,15 @@ function directCanonical(raw) {
   const items=Object.values(merged).sort((a,b)=>a.id.localeCompare(b.id)||(a.cableLengthM||0)-(b.cableLengthM||0));
   const minor=items.reduce((sum,i)=>sum+i.quantity*Math.round(i.unitPrice*100),0);
   if(!Number.isSafeInteger(minor)||minor>9000000000000||raw.total!==minor/100)throw new Error('invalid_payload');
-  return {clientOrderId:raw.clientOrderId,items,total:minor/100,name,phone,comment,whatsappConsent:raw.whatsappConsent,language:raw.language,submittedAt:raw.submittedAt};
+  let vatInvoiceRequest;
+  if (raw.vatInvoiceRequest !== undefined) {
+    const v = raw.vatInvoiceRequest;
+    if (!v || ![v.recipient,v.contact].every(s => typeof s === 'string' && s.trim() && s.trim().length <= 200)) throw new Error('invalid_payload');
+    vatInvoiceRequest = {recipient:v.recipient.trim(),contact:v.contact.trim()};
+  }
+  return {clientOrderId:raw.clientOrderId,items,total:minor/100,name,phone,comment,...(vatInvoiceRequest && {vatInvoiceRequest}),whatsappConsent:raw.whatsappConsent,language:raw.language,submittedAt:raw.submittedAt};
 }
-function directBusiness(o) { return JSON.stringify({items:o.items,total:o.total,name:o.name,phone:o.phone,comment:o.comment}); }
+function directBusiness(o) { return JSON.stringify({items:o.items,total:o.total,name:o.name,phone:o.phone,comment:o.comment,vatInvoiceRequest:o.vatInvoiceRequest}); }
 function directText(value) { const s=String(value||''); return /^[=+\-@]/.test(s)?"'"+s:s; }
 function directItemName(i) { return DIRECT_NAMES[i.id+(i.cableLengthM?':'+i.cableLengthM:'')]||DIRECT_NAMES[i.id]||i.id+(i.cableLengthM?', '+i.cableLengthM+'м':''); }
 function directDate(iso) {

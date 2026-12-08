@@ -18,7 +18,7 @@ export function clearAttempt(storage) {
 }
 export function orderAttempt(previous, data, now = Date.now()) {
   const normalized = { ...data, items: [...data.items].sort((a, b) => a.id.localeCompare(b.id) || (a.cableLengthM ?? 0) - (b.cableLengthM ?? 0)) };
-  const business = value => JSON.stringify({items:value.items.map(({id,cableLengthM,quantity,unitPrice})=>({id,...(cableLengthM===undefined?{}:{cableLengthM}),quantity,unitPrice})).sort((a,b)=>a.id.localeCompare(b.id)||(a.cableLengthM??0)-(b.cableLengthM??0)),total:value.total,name:value.name,phone:value.phone,comment:value.comment,whatsappConsent:value.whatsappConsent});
+  const business = value => JSON.stringify({items:value.items.map(({id,cableLengthM,quantity,unitPrice})=>({id,...(cableLengthM===undefined?{}:{cableLengthM}),quantity,unitPrice})).sort((a,b)=>a.id.localeCompare(b.id)||(a.cableLengthM??0)-(b.cableLengthM??0)),total:value.total,name:value.name,phone:value.phone,comment:value.comment,vatInvoiceRequest:value.vatInvoiceRequest,whatsappConsent:value.whatsappConsent});
   const fingerprint = business(normalized);
   if (previous?.payload && business(previous.payload) === fingerprint) return previous;
   return { fingerprint, savedAt: now, payload: { ...normalized, clientOrderId: crypto.randomUUID(), submittedAt: new Date(now).toISOString() } };

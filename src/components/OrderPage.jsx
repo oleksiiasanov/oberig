@@ -148,7 +148,15 @@ export function FuturePriceBox({ lines, label, note }) {
   );
 }
 
-export function PriceBlock({ label, price, futureLabel, futurePrice, futureNote }) {
+export function VatPrice({net, gross, language}) {
+  const uk = language !== "en";
+  return <span className="vat-prices">
+    <span>{uk ? "Вартість без ПДВ" : "Price excluding VAT"} <strong>{net}</strong></span>
+    <span>{uk ? "Вартість з ПДВ" : "Price including VAT"} <strong>{gross}</strong></span>
+  </span>;
+}
+
+export function PriceBlock({ label, price, netPrices = {}, language, futureLabel, futurePrice, futureNote }) {
   if (Array.isArray(price)) {
     const futureTiers = futureLabel && Array.isArray(futurePrice) ? Object.fromEntries(futurePrice) : {};
     const futureLines = price.filter(([tierLabel]) => futureTiers[tierLabel]).map(([tierLabel]) => [tierLabel, futureTiers[tierLabel]]);
@@ -158,7 +166,7 @@ export function PriceBlock({ label, price, futureLabel, futurePrice, futureNote 
         <ul>
           {price.map(([tierLabel, tierValue]) => (
             <li key={tierLabel}>
-              {tierLabel}: <strong>{tierValue}</strong>
+              {tierLabel}: {netPrices[tierLabel] ? <VatPrice net={netPrices[tierLabel]} gross={tierValue} language={language} /> : <strong>{tierValue}</strong>}
               {futureTiers[tierLabel] && futureNote ? "*" : null}
             </li>
           ))}
@@ -171,7 +179,7 @@ export function PriceBlock({ label, price, futureLabel, futurePrice, futureNote 
   const single = futureLabel && typeof futurePrice === "string" ? futurePrice : undefined;
   const line = (
     <p className="order-price">
-      {label}: <strong>{price}</strong>
+      {netPrices.single ? <VatPrice net={netPrices.single} gross={price} language={language} /> : <>{label}: <strong>{price}</strong></>}
       {single && futureNote ? "*" : null}
     </p>
   );
@@ -233,7 +241,7 @@ function OrderItem({ item, order, orderLabel, onNavigate }) {
         </div>
       ) : null}
 
-      {item.price ? <PriceBlock label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} futureNote={order.futurePriceNote} /> : null}
+      {item.price ? <PriceBlock netPrices={item.netPrices} language={item.language} label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} futureNote={order.futurePriceNote} /> : null}
 
       <a className="btn btn-primary order-item-cta" href={cartHref} onClick={goToCart}>
         <span>{item.available === false ? (order.unavailableLabel || "Недоступний для замовлення") : orderLabel}</span>
@@ -267,7 +275,7 @@ function PartItem({ item, order, orderLabel, onNavigate }) {
       <div className="order-part-details">
         <DescriptionScroll label={item.descriptionLabel || order.descriptionLabel} paragraphs={item.description} />
         <div className="order-part-buy">
-          {item.price ? <PriceBlock label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} futureNote={order.futurePriceNote} /> : null}
+          {item.price ? <PriceBlock netPrices={item.netPrices} language={item.language} label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} futureNote={order.futurePriceNote} /> : null}
           <a className="btn btn-primary order-part-cta" href={cartHref} onClick={goToCart}>
             <span>{item.available === false ? (order.unavailableLabel || "Недоступний для замовлення") : orderLabel}</span>
           </a>

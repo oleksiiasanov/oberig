@@ -14,3 +14,14 @@ test('fresh checks send only public line inputs and surface availability/price c
  }),changes);
  await assert.rejects(loadCatalog(async()=>({ok:false})),/catalog_unavailable/);
 });
+
+test('single-price and mixed VAT variants keep their payable price in both languages',()=>{
+  const variants=[{cableLengthM:5, priceMinor:12000, netPriceMinor:10000},{cableLengthM:10,priceMinor:15000}];
+  for(const [language,key] of [['uk','5 м'],['en','5 m']]){
+    const [item]=catalogItems({items:[{id:'cable',content:{uk:{name:'Cable'}},variants}]},language);
+    assert.deepEqual(Object.keys(item.netPrices),[key]);
+    assert.match(item.netPrices[key],/100/);
+    assert.equal(itemPrice(item,5),120);
+    assert.equal(itemPrice(item,10),150);
+  }
+});
