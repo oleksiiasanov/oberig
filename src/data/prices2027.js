@@ -9,7 +9,7 @@ export const PRICES_2027 = {
   detector: 27000,
   "car-antenna": 8400,
   "car-antenna-amp": { 5: 15840, 10: 17040 },
-  "bunker-antenna": { 14: 18720, 20: 19200 },
+  "bunker-antenna": { 14: 18720 },
   "molle-mount": 600,
   "antenna-high": 240,
   "antenna-low": 300,

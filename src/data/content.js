@@ -421,7 +421,7 @@ export const landingContent = {
               "для винесення точки прийому на дах авто, щоб усунути екранування кузовом під час руху.",
             ],
             [
-              "Бліндажні / стаціонарні антени (кабель 14–20 м)",
+              "Бліндажні / стаціонарні антени (кабель 14 м)",
               "для винесення антен із підсилювачами на щоглу або відкриту місцевість.",
             ],
           ],
@@ -832,7 +832,7 @@ export const landingContent = {
               "for moving the receiving point to the car roof, to remove the body's shielding effect while driving.",
             ],
             [
-              "Bunker / stationary antennas (14-20 m cable)",
+              "Bunker / stationary antennas (14 m cable)",
               "for moving amplified antennas to a mast or open ground.",
             ],
           ],
