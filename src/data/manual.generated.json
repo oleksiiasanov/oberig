@@ -3,8 +3,8 @@
   "sourceUrl": "https://righteous-inch-4a5.notion.site/SDR-374874c8aa8d80d9a786f2adfeb50383",
   "pageId": "374874c8-aa8d-80d9-a786-f2adfeb50383",
   "title": "Посібник користувача D·Vision SDR",
-  "syncedAt": "2026-12-08T13:09:25.237Z",
-  "lastEditedAt": "2026-12-06T20:36:28.542Z",
+  "syncedAt": "2026-12-08T18:45:47.826Z",
+  "lastEditedAt": "2026-12-08T18:43:02.842Z",
   "blocks": [
     {
       "id": "3a3874c8-aa8d-80df-ba6d-ccda1514121b",
@@ -2655,38 +2655,6 @@
           ]
         },
         {
-          "id": "3c1874c8-aa8d-8085-ab51-fd82c8ed51cb",
-          "cells": [
-            [
-              {
-                "text": "Авто 10 м",
-                "bold": true
-              }
-            ],
-            [
-              {
-                "text": "RG58"
-              }
-            ],
-            [
-              {
-                "text": "−16.9 dB"
-              }
-            ],
-            [
-              {
-                "text": "+20 dB"
-              }
-            ],
-            [
-              {
-                "text": "+3.1 dB",
-                "bold": true
-              }
-            ]
-          ]
-        },
-        {
           "id": "3c1874c8-aa8d-807b-8c83-c963afe3b24a",
           "cells": [
             [
@@ -2720,6 +2688,38 @@
           ]
         },
         {
+          "id": "3c1874c8-aa8d-8085-ab51-fd82c8ed51cb",
+          "cells": [
+            [
+              {
+                "text": "Авто 10 м",
+                "bold": true
+              }
+            ],
+            [
+              {
+                "text": "RG58"
+              }
+            ],
+            [
+              {
+                "text": "−16.9 dB"
+              }
+            ],
+            [
+              {
+                "text": "+20 dB"
+              }
+            ],
+            [
+              {
+                "text": "+3.1 dB",
+                "bold": true
+              }
+            ]
+          ]
+        },
+        {
           "id": "3c1874c8-aa8d-8067-9a91-da3033521a0b",
           "cells": [
             [
@@ -2746,38 +2746,6 @@
             [
               {
                 "text": "+12.4 dB",
-                "bold": true
-              }
-            ]
-          ]
-        },
-        {
-          "id": "3c1874c8-aa8d-809d-b519-d18a9fe697cd",
-          "cells": [
-            [
-              {
-                "text": "Бліндаж 20 м",
-                "bold": true
-              }
-            ],
-            [
-              {
-                "text": "SLL300"
-              }
-            ],
-            [
-              {
-                "text": "−10.9 dB"
-              }
-            ],
-            [
-              {
-                "text": "+20 dB"
-              }
-            ],
-            [
-              {
-                "text": "+9.1 dB",
                 "bold": true
               }
             ]
