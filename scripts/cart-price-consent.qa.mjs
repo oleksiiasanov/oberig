@@ -6,7 +6,7 @@ import {createServer} from 'vite';
 import react from '@vitejs/plugin-react';
 const {chromium}=await import(process.env.OMS_BROWSER_MODULE || 'playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
-const catalog={version:2,currency:'UAH',items:Array.from({length:8},(_,i)=>({id:i===0?'molle-mount':`product-${i}`,available:true,content:{uk:{name:i===0?'Кріплення на бронежилет (MOLLE)':`Тестовий товар ${i}`,short:'Опис товару для перевірки оформлення замовлення.',category:'accessory'},en:{name:`Test product ${i}`,category:'accessory'}},variants:[{sku:`QA-${i}`,priceMinor:i===0?50000:10000,available:true}]}))};
+const catalog={version:2,currency:'UAH',items:Array.from({length:8},(_,i)=>({id:i===0?'molle-mount':`product-${i}`,available:true,content:{uk:{name:i===0?'Кріплення на бронежилет (MOLLE)':`Тестовий товар ${i}`,short:'Опис товару для перевірки оформлення замовлення.',category:'accessory'},en:{name:`Test product ${i}`,category:'accessory'}},variants:[{sku:`QA-${i}`,priceMinor:i===0?50000:10000,...(i===0 && {netPriceMinor:40000}),available:true}]}))};
 const output=root+'artifacts/cart-price-consent';fs.mkdirSync(output,{recursive:true});
 const server=await createServer({root,configFile:false,plugins:[react()],define:{'import.meta.env.VITE_TURNSTILE_SITEKEY':JSON.stringify('synthetic-public-key')},server:{host:'127.0.0.1',port:5317,strictPort:true}});await server.listen();
 const browser=await chromium.launch({headless:true});
@@ -17,9 +17,9 @@ try{
   await page.addInitScript(({items})=>{localStorage.setItem('dvision-language','uk');if(!sessionStorage.getItem('qa-initialized')){sessionStorage.setItem('qa-initialized','1');sessionStorage.setItem('dvision-cart',JSON.stringify(Object.fromEntries(items.map(i=>[i.id,1]))));sessionStorage.setItem('dvision-cart-prices',JSON.stringify(Object.fromEntries(items.map(i=>[i.id,{id:i.id,name:i.content.uk.name,unitPrice:i.id==='molle-mount'?300:100}]))));}},catalog);
   await page.route('https://ipapi.co/**',r=>r.fulfill({json:{country_code:'UA'}}));
   await page.route('https://script.google.com/**',r=>r.fulfill({json:{ok:true,orderNumber:'SYNTHETIC'}}));
-  await page.route('https://challenges.cloudflare.com/**',r=>r.fulfill({contentType:'application/javascript',body:'window.turnstile={render(el,o){this.o=o;return 1},reset(){},remove(){},execute(){this.o.callback("synthetic-token")}}'}));
+  await page.route('https://challenges.cloudflare.com/**',r=>r.fulfill({contentType:'application/javascript',body:'window.turnstile={widgets:[],render(el,o){return this.widgets.push(o)-1},reset(){},remove(){},execute(id){this.widgets[id].callback("synthetic-token")}}'}));
   await page.route('https://api.dvision.com.ua/**',async r=>{
-   const path=new URL(r.request().url()).pathname;if(path==='/catalog')return r.fulfill({json:catalog});
+   const url=new URL(r.request().url());if(url.searchParams.has('diagnostic'))return r.fulfill({json:{ok:true}});const path=url.pathname;if(path==='/catalog')return r.fulfill({json:catalog});
    const body=r.request().postDataJSON();
    if(path==='/cart/check'){
     if(failCheck)return r.fulfill({status:503,json:{error:'busy'}});
@@ -32,6 +32,15 @@ try{
    throw new Error(`Unexpected API path ${path}`);
   });
   await page.goto('http://127.0.0.1:5317/cart');await page.locator('input[name="name"]').fill('Synthetic buyer');await page.locator('input[type="tel"]').fill('+380000000093');await page.locator('textarea[name="comment"]').fill('Synthetic comment');
+  const prices = page.locator('.cart-row-price .vat-prices').first();
+  assert.match(await prices.innerText(), /Вартість без ПДВ.*400.*Вартість з ПДВ.*500/s);
+  const requestBox = page.getByRole('checkbox',{name:'Запросити рахунок без ПДВ'});
+  await requestBox.check();
+  const help = page.getByRole('button',{name:'Як я можу придбати без ПДВ?'});
+  await help.click();
+  assert.equal(await page.getByRole('tooltip').isVisible(),true);
+  await page.getByLabel('Назва кінцевого отримувача').fill('Synthetic recipient');
+  await page.getByLabel('Контакт для зв’язку').fill('Synthetic contact');
   const submit=page.locator('.cart-submit-btn');await submit.click();const confirm=page.getByRole('button',{name:'Підтвердити нову ціну',exact:true});await confirm.waitFor();
   const inView=()=>confirm.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;});
   if(process.env.QA_EXPECT_HIDDEN==='true'){assert.equal(await inView(),false);assert.equal(await submit.isDisabled(),true);console.log(`REPRODUCED ${width}: price consent above viewport while submit is disabled`);await context.close();continue;}
@@ -49,6 +58,7 @@ try{
   // A final atomic checkout conflict must reveal the same visible flow.
   race=true;await submit.click();await confirm.waitFor();assert.equal(await inView(),true);assert.match(await page.locator('.cart-change-notice').innerText(),/650 грн.*700 грн/s);
   await confirm.click();await page.getByText(/Ціни оновлено/).waitFor();await submit.click();await page.locator('.cart-success').waitFor();assert.equal(submitted.length,1);assert.equal(submitted[0].items.find(i=>i.id==='molle-mount').unitPrice,700);assert.equal(submitted[0].total,1400);
+  assert.deepEqual(submitted[0].vatInvoiceRequest,{recipient:'Synthetic recipient',contact:'Synthetic contact'});
   // Adding a product also reveals consent; cancellation and unavailable-only updates remain clear.
   await page.goto('http://127.0.0.1:5317/cart?item=molle-mount');await confirm.waitFor();assert.equal(await inView(),true);
   await page.getByRole('button',{name:'Скасувати',exact:true}).click();assert.equal(await page.locator('#cart-qty-molle-mount').inputValue(),'0');

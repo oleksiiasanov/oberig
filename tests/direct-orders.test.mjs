@@ -208,3 +208,13 @@ test('legacy verification conflict is retried and synced without falsifying its 
  assert.equal(s.value(o.clientOrderId,'№ замовлення'),403);assert.equal(s.value(o.clientOrderId,'_crm_sync'),'SYNCED');
  assert.equal(s.value(o.clientOrderId,'_crm_verified'),'false');assert.equal(s.rows.length,3);assert.equal(s.mail.length,0);
 });
+
+test('VAT review details survive Sheets recovery and participate in conflict detection',()=>{
+  const s=sandbox(), vatInvoiceRequest={recipient:'Recipient',contact:'Contact'};
+  const o=order({vatInvoiceRequest});
+  s.context.directWrite(o,true);
+  const recovered=JSON.parse(s.value(o.clientOrderId,'_crm_payload'));
+  assert.deepEqual(recovered.vatInvoiceRequest,vatInvoiceRequest);
+  assert.equal(recovered.total,o.total);
+  assert.throws(()=>s.context.directWrite({...o,vatInvoiceRequest:{...vatInvoiceRequest,recipient:'Other'}},true),/payload_conflict/);
+});

@@ -12,6 +12,7 @@ import {
   ItemPhoto,
   PART_CATEGORY,
   PriceBlock,
+  VatPrice,
 } from "./OrderPage.jsx";
 import { createCheckoutReporter, checkoutFailure, emitCheckout } from '../lib/checkout-diagnostics.js';
 import { CheckoutChallenge } from "./CheckoutChallenge.jsx";
@@ -216,7 +217,7 @@ function ProductPreview({ item, order, cart, onClose }) {
             ))}
           </div>
         ) : null}
-        {item.price ? <PriceBlock label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} /> : null}
+        {item.price ? <PriceBlock netPrices={item.netPrices} language={item.language} label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} /> : null}
       </div>
     </div>
   );
@@ -240,6 +241,11 @@ export function CartPage({ content, search, onNavigate }) {
   const submittingRef = useRef(false);
   const submittedIdRef = useRef(null);
   const [comment, setComment] = useState(restored?.payload.comment || "");
+  const uk = content.meta.lang === "uk";
+  const [vatRequested, setVatRequested] = useState(!!restored?.payload.vatInvoiceRequest);
+  const [recipient, setRecipient] = useState(restored?.payload.vatInvoiceRequest?.recipient || "");
+  const [vatContact, setVatContact] = useState(restored?.payload.vatInvoiceRequest?.contact || "");
+  const [showVatHelp, setShowVatHelp] = useState(false);
   const [consent, setConsent] = useState(restored?.payload.whatsappConsent ?? true);
   const [previewId, setPreviewId] = useState(null);
   const [contact, setContact] = useState({ name: restored?.payload.name || "", phone: restored?.payload.phone || DEFAULT_PHONE });
@@ -338,7 +344,8 @@ export function CartPage({ content, search, onNavigate }) {
     return (
       <>
         <span className="cart-row-price">
-          {order.priceLabel}: <strong>{formatMoney(snapshots[lineKey(item)]?.unitPrice ?? itemPrice(item))}</strong>
+          {item.netPrices?.single ? <VatPrice net={item.netPrices.single} gross={formatMoney(itemPrice(item))} language={item.language} />
+            : <>{order.priceLabel}: <strong>{formatMoney(snapshots[lineKey(item)]?.unitPrice ?? itemPrice(item))}</strong></>}
         </span>
         {future ? <FuturePriceBox lines={[[null, future]]} label={order.futurePriceLabel} /> : null}
       </>
@@ -359,7 +366,9 @@ export function CartPage({ content, search, onNavigate }) {
               <span className="cart-length-name">
                 {length} {cart.lengthUnit}
               </span>
-              <span className="cart-length-price">{formatMoney(snapshots[lineKey(item,length)]?.unitPrice ?? itemPrice(item,length))}</span>
+              <span className="cart-length-price">{item.netPrices?.[futureTierLabel(length)]
+                ? <VatPrice net={item.netPrices[futureTierLabel(length)]} gross={formatMoney(itemPrice(item,length))} language={item.language} />
+                : formatMoney(snapshots[lineKey(item,length)]?.unitPrice ?? itemPrice(item,length))}</span>
               <div className="cart-length-qty">
                 <span className="sr-only">{`${cart.quantityLabel}, ${length} ${cart.lengthUnit}`}</span>
                 <QuantityInput
@@ -426,6 +435,7 @@ export function CartPage({ content, search, onNavigate }) {
     submittingRef.current = true;
     setStatus("sending");
     const data = { items: orderLines, total, name: contact.name.trim(), phone: contact.phone.trim(),
+      ...(vatRequested && {vatInvoiceRequest:{recipient:recipient.trim(), contact:vatContact.trim()}}),
       comment: comment.trim(), whatsappConsent: consent, language: content.meta.lang };
     try {
       const attempt = orderAttempt(attemptRef.current, data);
@@ -500,6 +510,7 @@ export function CartPage({ content, search, onNavigate }) {
           <div className="cart-success" role="status" ref={successRef}>
             <CircleCheck aria-hidden="true" />
             <p>{cart.success}</p>
+            {vatRequested && <p>{uk ? "Запит на рахунок без ПДВ передано на перевірку." : "Your VAT invoice request has been submitted for review."}</p>}
             <a
               className="btn btn-secondary"
               href="/order"
@@ -586,6 +597,26 @@ export function CartPage({ content, search, onNavigate }) {
             <textarea name="comment" rows={3} maxLength={1000} value={comment} onChange={(event) => setComment(event.target.value)} />
           </label>
 
+          <fieldset className="vat-request">
+            <legend>{uk ? "Рахунок" : "Invoice"}</legend>
+            <label><input type="checkbox" checked={vatRequested} onChange={e => setVatRequested(e.target.checked)} /> {uk ? "Запросити рахунок без ПДВ" : "Request an invoice without VAT"}</label>
+            <div onMouseEnter={() => setShowVatHelp(true)} onMouseLeave={() => setShowVatHelp(false)}>
+              <button type="button" className="vat-help" aria-expanded={showVatHelp} aria-controls="vat-help-text"
+                onFocus={() => setShowVatHelp(true)} onBlur={() => setShowVatHelp(false)} onClick={() => setShowVatHelp(true)}
+                onKeyDown={e => {if (e.key === "Escape") setShowVatHelp(false);}}>
+                {uk ? "Як я можу придбати без ПДВ?" : "How can I purchase without VAT?"}
+              </button>
+              <div id="vat-help-text" role="tooltip" hidden={!showVatHelp}>
+                <p>{uk ? "Якщо ви купуєте для військової частини або іншої організації, яка має право отримати товар без ПДВ, оберіть цю опцію. Заявку можна подати й тоді, коли замовлення оплачує благодійний фонд або інша особа, а товар призначений для передачі такій організації." : "Select this option if the goods are for a military unit or another organization eligible to receive them without VAT. A charity or another person may pay for goods intended for transfer to that organization."}</p>
+                <p>{uk ? "Вкажіть назву кінцевого отримувача та контакт для зв’язку. Ми уточнимо, як оформити документи, і після підтвердження підстав виставимо рахунок без ПДВ." : "Enter the final recipient and a contact. We will clarify the documents and issue an invoice without VAT once eligibility is confirmed."}</p>
+              </div>
+            </div>
+            {vatRequested && <div className="cart-fields">
+              <label>{uk ? "Назва кінцевого отримувача" : "Final recipient name"}<input required maxLength={200} pattern=".*\S.*" value={recipient} onChange={e => setRecipient(e.target.value)} /></label>
+              <label>{uk ? "Контакт для зв’язку" : "Contact details"}<input required maxLength={200} pattern=".*\S.*" value={vatContact} onChange={e => setVatContact(e.target.value)} /></label>
+              <p>{uk ? "Сума кошика залишається тією самою. Менеджер перевірить заявку та зв’яжеться з вами." : "Your cart total stays the same. A manager will review your request and contact you."}</p>
+            </div>}
+          </fieldset>
           <h2 className="cart-subtitle">{cart.contactTitle}</h2>
           <div className="cart-fields">
             <label>
