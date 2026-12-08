@@ -218,3 +218,12 @@ test('VAT review details survive Sheets recovery and participate in conflict det
   assert.equal(recovered.total,o.total);
   assert.throws(()=>s.context.directWrite({...o,vatInvoiceRequest:{...vatInvoiceRequest,recipient:'Other'}},true),/payload_conflict/);
 });
+
+test('visible VAT column shows a request before review and then the CRM decision',()=>{
+  const s=sandbox(),o=order({vatInvoiceRequest:{recipient:'Recipient',contact:'Contact'}});
+  s.context.directWrite(o,true);
+  assert.equal(s.value(o.clientOrderId,'ПДВ'),'Запит без ПДВ — перевірити');
+  s.context.directNumber(o.clientOrderId,'OMS-403',o,state({vat:'Без ПДВ — погоджено'}));
+  assert.equal(s.value(o.clientOrderId,'ПДВ'),'Без ПДВ — погоджено');
+  assert.equal(s.value(o.clientOrderId,'Сума замовлення'),o.total);
+});

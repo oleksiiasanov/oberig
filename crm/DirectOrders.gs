@@ -1,6 +1,7 @@
 /** Direct Orders intake. Standalone project alongside Code.gs; activate only after the CRM bridge is ready. */
 const DIRECT_HEADERS = ['№ замовлення','Дата заявки','ПІБ','Телефон','Кількість детекторів','Ціна детектора','Ціна кріплення на бронежилет','Додаткове обладнання','Статус','Сума замовлення','Коментар','Опитування'];
 const DIRECT_TECH = ['clientOrderId','_crm_payload','_crm_received_at','_crm_sync','_crm_error','_crm_verified'];
+const DIRECT_VAT_HEADER = 'ПДВ';
 const DIRECT_STATE_REVISION = '_crm_state_revision';
 const DIRECT_STATE_COLUMNS = {status:'Статус',payment:'Статус оплати',prepayment:'Передплата',received:'Отримано',problem:'Проблемні'};
 const DIRECT_NAMES = {
@@ -47,6 +48,13 @@ function directLayout(sheet, install) {
     sheet.getRange(1,first).setValue(DIRECT_STATE_REVISION);sheet.hideColumns(first,1);
     headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0].map(String);
   }
+  if (!headers.some(h=>norm(h)===norm(DIRECT_VAT_HEADER))) {
+    const column=sheet.getMaxColumns()+1;
+    sheet.insertColumnsAfter(column-1,1);
+    sheet.getRange(1,column).setValue(DIRECT_VAT_HEADER);
+    headers=sheet.getRange(1,1,1,sheet.getLastColumn()).getValues()[0].map(String);
+  }
+  if(headers.filter(h=>norm(h)===norm(DIRECT_VAT_HEADER)).length!==1)throw new Error('sheet_schema');
   return {headers, col:h=>headers.findIndex(x=>norm(x)===norm(h))+1};
 }
 function directFind(sheet, layout, key) {
@@ -110,6 +118,7 @@ function directWrite(raw, verified) {
     set('Кількість детекторів',detector.reduce((s,i)=>s+i.quantity,0)||'');
     set('Ціна детектора',detector[0]?.unitPrice||'');set('Ціна кріплення на бронежилет',mount?.unitPrice||'');
     set('Додаткове обладнання',order.items.filter(i=>i.id!=='detector').map(i=>directItemName(i)+' x'+i.quantity).join('\n'));
+    if(order.vatInvoiceRequest)set(DIRECT_VAT_HEADER,'Запит без ПДВ — перевірити');
     set('Сума замовлення',order.total);set('Коментар',directText(order.comment));
     set('clientOrderId',order.clientOrderId);set('_crm_payload',JSON.stringify(order));
     set('_crm_received_at',new Date().toISOString());set('_crm_sync','PENDING');set('_crm_verified',verified?'true':'false');
@@ -179,6 +188,12 @@ function directStateCells(sheet,layout,row,state) {
   if(saved!=='' && (!Number.isSafeInteger(Number(saved))||Number(saved)<1))throw new Error('sheet_schema');
   if(Number(saved)>state.revision)throw new Error('stale_state');
   const cells=Object.entries(DIRECT_STATE_COLUMNS).map(([key,header])=>({range:sheet.getRange(row,layout.col(header)),value:state[key]}));
+  if(state.vat !== undefined) {
+    const labels=['','З ПДВ','Без ПДВ','Змішано — за позиціями','Запит без ПДВ — перевірити','Без ПДВ — погоджено',
+      ...['З ПДВ','Без ПДВ','Змішано — за позиціями','звірити ціну'].map(label=>'Запит відхилено — '+label)];
+    if(!labels.includes(state.vat))throw new Error('invalid_state');
+    cells.push({range:sheet.getRange(row,layout.col(DIRECT_VAT_HEADER)),value:state.vat});
+  }
   cells.push({range:revision,value:state.revision});
   if(cells.some(c=>c.range.getFormula()))throw new Error('managed_field_formula');
   // The legacy payment dropdown has no partial-payment option. Extend only the owned cell's list.
