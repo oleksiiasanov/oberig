@@ -3,13 +3,16 @@
 //
 // Columns written from the website (everything else is filled by hand):
 //   A number  B date  C first name  D surname  E WhatsApp  F problem description  G return address
-// Column K (Запчастини) gets a multi-select dropdown, see setupSparePartsDropdown().
+// Columns K (Брак, factory-defect parts replaced free) and L (Запчастини, parts the customer pays for)
+// are multi-select dropdowns of the same parts list, see setupSparePartsDropdown().
 // The newest request goes on top, right under the header.
 
 const SPREADSHEET_ID = '15b_zMxDEgqDXBBXEC2YLATddXEynHFWCMYu-KAMjPEs';
 const SHEET_GID = 567467737;
 const HEADER_ROWS = 1;
-const SPARE_PARTS_COLUMN = 11; // K
+const DEFECTS_COLUMN = 11; // K
+const SPARE_PARTS_COLUMN = 12; // L
+const PARTS_COLUMNS = [DEFECTS_COLUMN, SPARE_PARTS_COLUMN];
 const SPARE_PARTS = [
   'Дисплей',
   'Акумулятор',
@@ -83,15 +86,17 @@ function addRequest(request) {
     // format and validation changes one column at a time.
     sheet.insertRowBefore(row);
     if (hasRowBelow) {
-      // Keep the K dropdown and the checkboxes of the existing rows. copyTo keeps the dropdown's
+      // Keep the K and L dropdowns and the checkboxes of the existing rows. copyTo keeps the dropdown's
       // chip style and multiple selection, which getDataValidation/setDataValidation would drop.
       for (let column = 1; column <= sheet.getMaxColumns(); column += 1) {
         sheet.getRange(row + 1, column)
           .copyTo(sheet.getRange(row, column), SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
       }
-      // Spare parts chips stack one per line in a small font: keep K's wrapping and font size.
-      sheet.getRange(row + 1, SPARE_PARTS_COLUMN)
-        .copyTo(sheet.getRange(row, SPARE_PARTS_COLUMN), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+      // Parts chips stack one per line in a small font: keep K's and L's wrapping and font size.
+      for (const column of PARTS_COLUMNS) {
+        sheet.getRange(row + 1, column)
+          .copyTo(sheet.getRange(row, column), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+      }
     }
 
     // Text columns are stored as plain text: "+380…" must not turn into a number or a formula.
@@ -131,8 +136,8 @@ function reply(body) {
   return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Run once from the editor: puts the spare parts list on column K for every request row.
-// Then in Sheets: Data → Data validation → the K rule → Advanced options → Display style "Chip",
+// Run once from the editor: puts the spare parts list on column L for every request row.
+// Then in Sheets: Data → Data validation → the L rule → Advanced options → Display style "Chip",
 // then tick "Allow multiple selections" (Apps Script cannot switch that option on).
 function setupSparePartsDropdown() {
   const sheet = repairSheet();
@@ -142,4 +147,16 @@ function setupSparePartsDropdown() {
     .setAllowInvalid(false)
     .build();
   sheet.getRange(HEADER_ROWS + 1, SPARE_PARTS_COLUMN, rows, 1).setDataValidation(rule);
+}
+
+// Run once from the editor after L is set up: gives column K (Брак) the same dropdown, chip style,
+// multiple selection, wrapping, font size and width as L. copyTo keeps the chip options.
+function setupDefectsColumn() {
+  const sheet = repairSheet();
+  const rows = sheet.getMaxRows() - HEADER_ROWS;
+  const source = sheet.getRange(HEADER_ROWS + 1, SPARE_PARTS_COLUMN, rows, 1);
+  const target = sheet.getRange(HEADER_ROWS + 1, DEFECTS_COLUMN, rows, 1);
+  source.copyTo(target, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
+  source.copyTo(target, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  sheet.setColumnWidth(DEFECTS_COLUMN, sheet.getColumnWidth(SPARE_PARTS_COLUMN));
 }
