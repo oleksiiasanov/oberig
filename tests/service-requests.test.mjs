@@ -75,8 +75,17 @@ function fakeSheet(rows, rowRules = rows.map(() => [])) {
   return sheet;
 }
 
-function load(sheet) {
+function load(sheet, { notifyEmails = "", mailFails = false } = {}) {
+  const sent = [];
   const context = vm.createContext({
+    sent,
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (key) => (key === "NOTIFY_EMAILS" ? notifyEmails : null) }) },
+    MailApp: {
+      sendEmail(message) {
+        if (mailFails) throw new Error("quota");
+        sent.push(message);
+      },
+    },
     console: { error() {} },
     Date, Math, JSON, Object, Array, Number, String, Error,
     SpreadsheetApp: {
@@ -196,4 +205,34 @@ test("defects column K gets L's dropdown, look and width", () => {
   assert.equal(sheet.rowRules[2][10], "parts");
   assert.deepEqual(sheet.formatCopies.map((copy) => ({ ...copy })), [{ from: [2, 12], to: [2, 11] }]);
   assert.equal(sheet.widths[11], 145);
+});
+
+test("a new request is emailed with name, WhatsApp, problem and the sheet link", () => {
+  const sheet = fakeSheet([["№"], [3]]);
+  const context = load(sheet, { notifyEmails: "owner@example.com, helper@example.com" });
+  assert.deepEqual(post(context, valid), { ok: true, requestNumber: 4 });
+  assert.equal(context.sent.length, 1);
+  const [mail] = context.sent;
+  assert.equal(mail.to, "owner@example.com,helper@example.com");
+  assert.match(mail.subject, /№4/);
+  assert.match(mail.subject, /Іван Петренко/);
+  assert.match(mail.body, /WhatsApp: \+380501234567/);
+  assert.match(mail.body, /Не вмикається/);
+  assert.match(mail.body, /Київ, НП 12/);
+  assert.match(mail.body, /docs\.google\.com\/spreadsheets\/d\/15b_zMxDEgqDXBBXEC2YLATddXEynHFWCMYu-KAMjPEs\/edit#gid=567467737/);
+});
+
+test("no email without NOTIFY_EMAILS, for bots or for invalid requests; a mail failure keeps the request", () => {
+  const quiet = load(fakeSheet([["№"], [3]]));
+  post(quiet, valid);
+  assert.equal(quiet.sent.length, 0);
+
+  const watched = load(fakeSheet([["№"], [3]]), { notifyEmails: "owner@example.com" });
+  post(watched, { ...valid, website: "spam.example" });
+  post(watched, { ...valid, consent: false });
+  assert.equal(watched.sent.length, 0);
+
+  const sheet = fakeSheet([["№"], [3]]);
+  assert.deepEqual(post(load(sheet, { notifyEmails: "owner@example.com", mailFails: true }), valid), { ok: true, requestNumber: 4 });
+  assert.equal(sheet.rows[1][0], 4);
 });

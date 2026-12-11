@@ -29,8 +29,11 @@ validation changes one column at a time, so the script never touches several at 
    name fits. Then run `setupDefectsColumn` to give K (Брак: factory-defect parts,
    replaced free) the same dropdown and look. New rows from the website copy K's and
    L's look from the row below.
-5. Deploy → New deployment → Web app, execute as **Me**, access **Anyone** → Deploy.
-6. The live `/exec` URL is the default in `src/lib/submitServiceRequest.js`; if the
+5. Project settings → Script properties → add `NOTIFY_EMAILS` with the address(es) that
+   should get an email for every new request (comma-separated). Then run `testNotifyEmail`
+   once from the editor and allow sending email.
+6. Deploy → New deployment → Web app, execute as **Me**, access **Anyone** → Deploy.
+7. The live `/exec` URL is the default in `src/lib/submitServiceRequest.js`; if the
    deployment ever changes, update it there. `VITE_SERVICE_REQUEST_WEBHOOK_URL`
    (Vercel or local `.env`) overrides it, e.g. to test against a copy of the script.
 

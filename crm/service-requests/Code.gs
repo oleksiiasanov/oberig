@@ -6,6 +6,7 @@
 // Columns K (Брак, factory-defect parts replaced free) and L (Запчастини, parts the customer pays for)
 // are multi-select dropdowns of the same parts list, see setupSparePartsDropdown().
 // The newest request goes on top, right under the header.
+// Each new request is emailed to the addresses in the script property NOTIFY_EMAILS (comma-separated).
 
 const SPREADSHEET_ID = '15b_zMxDEgqDXBBXEC2YLATddXEynHFWCMYu-KAMjPEs';
 const SHEET_GID = 567467737;
@@ -32,6 +33,7 @@ function doPost(e) {
     // A filled hidden field means a bot: answer "ok" so it doesn't retry, write nothing.
     if (request.website) return reply({ ok: true });
     const number = addRequest(request);
+    notify(request, number);
     return reply({ ok: true, requestNumber: number });
   } catch (error) {
     console.error(JSON.stringify({ event: 'service_request_failed', message: String(error && error.message || error) }));
@@ -117,6 +119,38 @@ function addRequest(request) {
   }
 }
 
+// Emails the new request. The row is already saved, so a mail failure is only logged.
+function notify(request, number) {
+  try {
+    const recipients = (PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAILS') || '')
+      .split(',')
+      .map((email) => email.trim())
+      .filter(Boolean);
+    if (!recipients.length) return;
+    const fullName = request.name + ' ' + request.surname;
+    const body = [
+      'Нова заявка на ремонт на dvision.com.ua',
+      'Номер заявки: ' + number,
+      '',
+      'Імʼя: ' + fullName,
+      'WhatsApp: ' + request.whatsapp,
+      'Зворотна адреса: ' + request.city + ', НП ' + request.branch,
+      '',
+      'Опис проблеми:',
+      request.issue,
+      '',
+      'Таблиця: https://docs.google.com/spreadsheets/d/' + SPREADSHEET_ID + '/edit#gid=' + SHEET_GID,
+    ].join('\n');
+    MailApp.sendEmail({
+      to: recipients.join(','),
+      subject: 'Нова заявка на ремонт №' + number + ' D·Vision SDR — ' + fullName,
+      body: body,
+    });
+  } catch (error) {
+    console.error(JSON.stringify({ event: 'service_request_email_failed', message: String(error && error.message || error) }));
+  }
+}
+
 function nextRequestNumber(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= HEADER_ROWS) return 1;
@@ -159,4 +193,16 @@ function setupDefectsColumn() {
   source.copyTo(target, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
   source.copyTo(target, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
   sheet.setColumnWidth(DEFECTS_COLUMN, sheet.getColumnWidth(SPARE_PARTS_COLUMN));
+}
+
+// Run once from the editor: asks for permission to send email and sends a sample alert.
+function testNotifyEmail() {
+  notify({
+    name: 'Тест',
+    surname: 'Сповіщення',
+    whatsapp: '+380000000000',
+    city: 'Київ',
+    branch: '1',
+    issue: 'Перевірка листа про нову заявку на ремонт.',
+  }, 0);
 }
