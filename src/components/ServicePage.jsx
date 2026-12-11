@@ -36,7 +36,7 @@ function ServiceSection({ section }) {
   );
 }
 
-export function ServicePage({ content }) {
+export function ServicePage({ content, onNavigate }) {
   const { service } = content;
 
   return (
@@ -46,7 +46,14 @@ export function ServicePage({ content }) {
           <h1>{service.title}</h1>
           <p className="service-lead">{service.lead}</p>
           <div className="cta-row service-repair-cta">
-            <a className="btn btn-primary" href={service.repairFormUrl} target="_blank" rel="noreferrer">
+            <a
+              className="btn btn-primary"
+              href="/service-request"
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate("/service-request");
+              }}
+            >
               <span>{service.repairAction}</span>
             </a>
           </div>

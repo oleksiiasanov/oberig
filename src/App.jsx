@@ -12,6 +12,7 @@ import { ManualPage } from "./components/ManualPage.jsx";
 import { CartPage } from "./components/CartPage.jsx";
 import { OrderPage } from "./components/OrderPage.jsx";
 import { ServicePage } from "./components/ServicePage.jsx";
+import { ServiceRequestPage } from "./components/ServiceRequestPage.jsx";
 import { PaymentDeliveryPage } from "./components/PaymentDeliveryPage.jsx";
 import { NewsPage } from "./components/NewsPage.jsx";
 import { NewsPostPage } from "./components/NewsPostPage.jsx";
@@ -43,6 +44,7 @@ function getPageFromLocation() {
   if (path === "/order") return "order";
   if (path === "/cart") return "cart";
   if (path === "/service") return "service";
+  if (path === "/service-request") return "service-request";
   if (path === "/payment-and-delivery") return "payment-and-delivery";
   if (path === "/news") return "news";
   if (getPostIdFromPath(path)) return "news-post";
@@ -148,6 +150,8 @@ export default function App() {
             ? content.cart.navLabel
             : page === "service"
               ? content.service.navLabel
+              : page === "service-request"
+              ? content.serviceRequest.navLabel
               : page === "payment-and-delivery"
                 ? content.paymentDelivery.navLabel
                 : page === "news"
@@ -156,7 +160,7 @@ export default function App() {
                     ? getSortedPosts(language).find((post) => post.id === newsPostId)?.title || content.news.notFoundTitle
                     : null;
     document.title = pageLabel ? `${pageLabel} | D·Vision SDR` : baseTitle;
-  }, [content.manual.navLabel, content.order.navLabel, content.cart.navLabel, content.service.navLabel, content.paymentDelivery.navLabel, content.news.navLabel, content.news.notFoundTitle, language, newsPostId, page]);
+  }, [content.manual.navLabel, content.order.navLabel, content.cart.navLabel, content.service.navLabel, content.serviceRequest.navLabel, content.paymentDelivery.navLabel, content.news.navLabel, content.news.notFoundTitle, language, newsPostId, page]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.gtag !== "function") return;
@@ -206,6 +210,13 @@ export default function App() {
       window.history.pushState({}, "", "/service");
       setPage("service");
       window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (href === "/service-request") {
+      window.history.pushState({}, "", "/service-request");
+      setPage("service-request");
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
 
@@ -279,7 +290,9 @@ export default function App() {
       ) : page === "cart" ? (
         <CartPage content={content} search={cartSearch} onNavigate={handleNavigate} />
       ) : page === "service" ? (
-        <ServicePage content={content} />
+        <ServicePage content={content} onNavigate={handleNavigate} />
+      ) : page === "service-request" ? (
+        <ServiceRequestPage content={content} onNavigate={handleNavigate} />
       ) : page === "payment-and-delivery" ? (
         <PaymentDeliveryPage content={content} />
       ) : page === "news" ? (
