@@ -107,7 +107,7 @@ export function ServiceRequestPage({ content, onNavigate }) {
 
   const field = (name, label, input) => (
     <label>
-      <span>{label} {t.requiredLabel}</span>
+      <span>{label}<span className="service-request-asterisk" aria-hidden="true">*</span></span>
       {input}
       {errors[name] ? <span className="cart-error" role="alert">{t[`${name}Error`]}</span> : null}
     </label>
@@ -136,35 +136,47 @@ export function ServiceRequestPage({ content, onNavigate }) {
           </div>
         ) : (
           <form className="cart-submit service-request-form" onSubmit={handleSubmit} noValidate>
-            <h2 className="cart-subtitle">{t.contactTitle}</h2>
-            <div className="cart-fields service-request-contact">
-              {field("name", t.nameLabel,
-                <input type="text" name="name" maxLength={100} autoComplete="given-name" aria-invalid={errors.name || undefined} value={form.name} onChange={update("name")} />)}
-              {field("surname", t.surnameLabel,
-                <input type="text" name="surname" maxLength={100} autoComplete="family-name" aria-invalid={errors.surname || undefined} value={form.surname} onChange={update("surname")} />)}
-              {field("whatsapp", t.whatsappLabel,
-                <input type="tel" name="whatsapp" inputMode="tel" autoComplete="tel" maxLength={16} aria-invalid={errors.whatsapp || undefined} value={form.whatsapp} onChange={update("whatsapp")} onBlur={checkWhatsapp} />)}
-            </div>
+            {/* Wide screens: contacts, return address and issue in three columns. Tablet: two, issue below. Phone: one. */}
+            <div className="service-request-columns">
+              <div className="service-request-group">
+                <h2 className="cart-subtitle">{t.contactTitle}</h2>
+                <div className="cart-fields service-request-stack">
+                  {field("name", t.nameLabel,
+                    <input type="text" name="name" maxLength={100} autoComplete="given-name" aria-invalid={errors.name || undefined} value={form.name} onChange={update("name")} />)}
+                  {field("surname", t.surnameLabel,
+                    <input type="text" name="surname" maxLength={100} autoComplete="family-name" aria-invalid={errors.surname || undefined} value={form.surname} onChange={update("surname")} />)}
+                  {field("whatsapp", t.whatsappLabel,
+                    <input type="tel" name="whatsapp" inputMode="tel" autoComplete="tel" maxLength={16} aria-invalid={errors.whatsapp || undefined} value={form.whatsapp} onChange={update("whatsapp")} onBlur={checkWhatsapp} />)}
+                </div>
+              </div>
 
-            <h2 className="cart-subtitle">{t.issueTitle}</h2>
-            <div className="cart-fields service-request-single">
-              {field("issue", t.issueLabel,
-                <textarea name="issue" rows={5} maxLength={2000} placeholder={t.issuePlaceholder} aria-invalid={errors.issue || undefined} value={form.issue} onChange={update("issue")} />)}
-            </div>
+              <div className="service-request-group">
+                <h2 className="cart-subtitle">{t.deliveryTitle}</h2>
+                <div className="cart-fields service-request-stack">
+                  {field("city", t.cityLabel,
+                    <select name="city" aria-invalid={errors.city || undefined} value={form.city} onChange={update("city")}>
+                      <option value="" disabled>{t.cityPlaceholder}</option>
+                      {cities.map((city) => <option key={city} value={city}>{city}</option>)}
+                      <option value={OTHER_CITY}>{t.otherCity}</option>
+                    </select>)}
+                  {form.city === OTHER_CITY ? field("otherCity", t.otherCityLabel,
+                    <input type="text" name="otherCity" maxLength={100} autoComplete="address-level2" aria-invalid={errors.otherCity || undefined} value={form.otherCity} onChange={update("otherCity")} />) : null}
+                  {field("branch", t.branchLabel,
+                    <input type="text" name="branch" maxLength={20} inputMode="numeric" placeholder={t.branchPlaceholder} aria-invalid={errors.branch || undefined} value={form.branch} onChange={update("branch")} />)}
+                </div>
+              </div>
 
-            <h2 className="cart-subtitle">{t.deliveryTitle}</h2>
-            <div className="cart-fields">
-              {field("city", t.cityLabel,
-                <select name="city" aria-invalid={errors.city || undefined} value={form.city} onChange={update("city")}>
-                  <option value="" disabled>{t.cityPlaceholder}</option>
-                  {cities.map((city) => <option key={city} value={city}>{city}</option>)}
-                  <option value={OTHER_CITY}>{t.otherCity}</option>
-                </select>)}
-              {form.city === OTHER_CITY ? field("otherCity", t.otherCityLabel,
-                <input type="text" name="otherCity" maxLength={100} autoComplete="address-level2" aria-invalid={errors.otherCity || undefined} value={form.otherCity} onChange={update("otherCity")} />) : null}
-              {field("branch", t.branchLabel,
-                <input type="text" name="branch" maxLength={20} inputMode="numeric" placeholder={t.branchPlaceholder} aria-invalid={errors.branch || undefined} value={form.branch} onChange={update("branch")} />)}
+              <div className="service-request-group service-request-issue">
+                <h2 className="cart-subtitle">{t.issueTitle}</h2>
+                <div className="cart-fields service-request-stack">
+                  {field("issue", t.issueLabel,
+                    <textarea name="issue" rows={5} maxLength={2000} placeholder={t.issuePlaceholder} aria-invalid={errors.issue || undefined} value={form.issue} onChange={update("issue")} />)}
+                </div>
+              </div>
             </div>
+            <p className="service-request-required-note">
+              <span className="service-request-asterisk" aria-hidden="true">*</span> {t.requiredNote}
+            </p>
 
             <article className="service-section service-request-terms">
               <div className="service-section-head">

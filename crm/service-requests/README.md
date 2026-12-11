@@ -28,8 +28,9 @@ validation changes one column at a time, so the script never touches several at 
    column K **145 px** wide: the chips then stack one per line and the longest part
    name fits. New rows from the website copy K's look from the row below.
 5. Deploy → New deployment → Web app, execute as **Me**, access **Anyone** → Deploy.
-6. Put the `/exec` URL in `VITE_SERVICE_REQUEST_WEBHOOK_URL` (Vercel env and
-   local `.env`) and redeploy the website.
+6. The live `/exec` URL is the default in `src/lib/submitServiceRequest.js`; if the
+   deployment ever changes, update it there. `VITE_SERVICE_REQUEST_WEBHOOK_URL`
+   (Vercel or local `.env`) overrides it, e.g. to test against a copy of the script.
 
 After a change to `Code.gs`: Deploy → Manage deployments → edit → New version,
 so the URL stays the same.

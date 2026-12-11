@@ -5111,12 +5111,40 @@ img.tool-media {
   padding-top: 0;
 }
 
-.service-request-form .cart-subtitle {
-  margin-top: 16px;
+.service-request-form {
+  max-width: 1100px;
 }
 
-.service-request-form .cart-subtitle:first-child {
-  margin-top: 0;
+/* Phone: one column. Tablet: contacts | address, issue below. Wide screens: all three in a row. */
+.service-request-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px 32px;
+}
+
+/* Each group spans two rows (heading, fields) of the shared grid, so headings and fields
+   line up across columns even when one heading wraps. */
+.service-request-group {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: 16px;
+}
+
+/* Required-field marker: an asterisk on each label, explained once under the fields. */
+.service-request-asterisk {
+  margin-left: 2px;
+}
+
+.service-request-required-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Smaller than the page's section titles, so the three column headings fit one line each. */
+.service-request-form .cart-subtitle {
+  font-size: 1.25rem;
 }
 
 .service-request-form .cart-fields {
@@ -5150,7 +5178,67 @@ img.tool-media {
 }
 
 .service-request-form select option {
-  color: #111;
+  color: var(--text);
+  background: var(--bg-deep);
+}
+
+/* The open list is drawn by the browser, with the system's blue highlight. Browsers that let a
+   page style it (Chrome and Edge 135+) get the site's green instead; others keep their own list. */
+@supports (appearance: base-select) {
+  .service-request-form select,
+  .service-request-form select::picker(select) {
+    appearance: base-select;
+  }
+
+  .service-request-form select {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Always open downwards (the browser would flip it up when the field is low on screen);
+     when space below is short, the list gets shorter and scrolls instead. */
+  .service-request-form select::picker(select) {
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: none;
+    max-height: min(320px, calc(100% - 12px));
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid var(--accent-line);
+    border-radius: 8px;
+    color: var(--text);
+    background: var(--bg-deep);
+  }
+
+  .service-request-form select::picker-icon {
+    margin-left: auto;
+    color: var(--muted);
+  }
+
+  .service-request-form select option {
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: transparent;
+  }
+
+  .service-request-form select option::checkmark {
+    display: none;
+  }
+
+  .service-request-form select option:hover,
+  .service-request-form select option:focus-visible {
+    color: var(--text);
+    background: rgba(var(--accent-rgb), 0.22);
+    outline: none;
+  }
+
+  .service-request-form select option:checked {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .service-request-form select option:disabled {
+    color: var(--dim);
+  }
 }
 
 .service-request-form select[aria-invalid="true"],
@@ -5167,15 +5255,54 @@ img.tool-media {
 
 .service-request-form .cart-submit-btn {
   justify-self: start;
+  margin-top: 12px;
+}
+
+/* One field per line; the cart's own rule would put two side by side from 760px.
+   align-content keeps a shorter column (address) from spreading its fields to match a taller one. */
+.cart-fields.service-request-stack {
+  grid-template-columns: 1fr;
+  align-content: start;
 }
 
 @media (min-width: 760px) {
-  .cart-fields.service-request-single {
+  .cart-fields.service-request-stack {
     grid-template-columns: 1fr;
   }
+}
 
-  .cart-fields.service-request-contact {
+@media (min-width: 600px) {
+  .service-request-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .service-request-issue {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .service-request-columns {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .service-request-issue {
+    grid-column: auto;
+  }
+
+  /* The description box fills its column down to the last contact field. */
+  .service-request-issue .cart-fields {
+    align-items: stretch;
+    align-content: stretch;
+  }
+
+  .service-request-issue label {
+    grid-template-rows: auto 1fr auto;
+  }
+
+  .service-request-issue textarea {
+    height: 100%;
+    min-height: 140px;
   }
 }
 
@@ -5187,13 +5314,17 @@ img.tool-media {
 }
 
 .service-request-terms .service-section-head svg,
-.service-request-terms .service-section-head h2,
-.service-request-terms-group h3 {
+.service-request-terms .service-section-head h2 {
   color: #e2c043;
 }
 
+/* Group headings (Оплата, Доставка) in grey, so only the title and border carry the yellow. */
+.service-request-terms-group h3 {
+  color: var(--muted);
+}
+
 .service-request-terms li::marker {
-  color: #e2c043;
+  color: inherit;
 }
 
 .service-request-terms .service-note {
