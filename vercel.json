@@ -28,6 +28,10 @@
       "destination": "/"
     },
     {
+      "source": "/service-request",
+      "destination": "/"
+    },
+    {
       "source": "/news",
       "destination": "/news/index.html"
     },
