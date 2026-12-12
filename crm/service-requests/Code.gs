@@ -87,21 +87,17 @@ function addRequest(request) {
     const number = nextRequestNumber(sheet);
     const hasRowBelow = sheet.getLastRow() >= row;
 
-    // The sheet is a Google Sheets table: it styles the new row itself, and it only allows
-    // format and validation changes one column at a time.
+    // A row inserted under the header takes the header's look (purple, bold), so the new row copies
+    // the look, the K dropdown and the checkboxes of the request below it instead. copyTo keeps the
+    // dropdown's chip style and multiple selection, which getDataValidation/setDataValidation would
+    // drop. One column at a time, which also works if the sheet becomes a Google Sheets table again.
     sheet.insertRowBefore(row);
     if (hasRowBelow) {
-      // Keep the K dropdown and the checkboxes of the existing rows. copyTo keeps the dropdown's
-      // chip style and multiple selection, which getDataValidation/setDataValidation would drop.
       for (let column = 1; column <= sheet.getMaxColumns(); column += 1) {
-        sheet.getRange(row + 1, column)
-          .copyTo(sheet.getRange(row, column), SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
-      }
-      // Keep the look of the parts columns: K's chips stack one per line in a small font, and the
-      // quantity columns L–S are centred whole numbers.
-      for (const column of partsColumns()) {
-        sheet.getRange(row + 1, column)
-          .copyTo(sheet.getRange(row, column), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+        const from = sheet.getRange(row + 1, column);
+        const to = sheet.getRange(row, column);
+        from.copyTo(to, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+        from.copyTo(to, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
       }
     }
 
@@ -153,10 +149,6 @@ function notify(request, number) {
   } catch (error) {
     console.error(JSON.stringify({ event: 'service_request_email_failed', message: String(error && error.message || error) }));
   }
-}
-
-function partsColumns() {
-  return [DEFECTS_COLUMN, ...SPARE_PARTS.map((_, i) => FIRST_PART_COLUMN + i)];
 }
 
 function nextRequestNumber(sheet) {

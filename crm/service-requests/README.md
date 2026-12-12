@@ -16,9 +16,10 @@ factory-defect parts, replaced free) is a multi-select chip dropdown of the part
 L–S hold how many of each paid part was used, one number column per part in
 `SPARE_PARTS` order (Дисплей … SMA роз'єм), so several detectors in one request can
 use the same part more than once.
-The sheet is a Google Sheets table, which styles new rows itself; the new row copies
-the K dropdown, the checkboxes and the look of K–S from the row below it. Tables only accept format and
-validation changes one column at a time, so the script never touches several at once.
+The sheet is a plain range, not a Google Sheets table (a table puts a menu arrow on every
+header). A row inserted under the header would take the header's look, so the new row
+copies the look, the K dropdown and the checkboxes of the request below it, one column at
+a time (which would also work if the sheet became a table again).
 
 ## Setup (once)
 

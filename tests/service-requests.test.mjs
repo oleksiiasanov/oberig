@@ -166,8 +166,8 @@ test("new request goes on top with the next number, today's date and the NP addr
   assert.equal(sheet.rowRules[1][20], "checkbox", "new row keeps the checkboxes");
   assert.deepEqual(
     sheet.formatCopies.map((copy) => ({ ...copy })),
-    [11, 12, 13, 14, 15, 16, 17, 18, 19].map((column) => ({ from: [3, column], to: [2, column] })),
-    "only the look of K and the quantity columns L–S is copied",
+    Array.from({ length: 26 }, (_, i) => ({ from: [3, i + 1], to: [2, i + 1] })),
+    "the new row copies the look of the request below, not the header's",
   );
 });
 
