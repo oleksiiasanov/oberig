@@ -21,12 +21,13 @@ function fakeSheet(rows, rowRules = rows.map(() => [])) {
     getSheetId: () => 567467737,
     getLastRow: () => rows.length,
     getMaxRows: () => rows.length + 100,
-    getMaxColumns: () => 19,
-    widths: { 12: 145 },
-    getColumnWidth: (column) => sheet.widths[column] ?? 100,
-    setColumnWidth(column, width) { sheet.widths[column] = width; },
+    getMaxColumns: () => 26,
+    getLastColumn: () => Math.max(...rows.map((line) => line.length)),
+    conditionalRules: [],
+    getConditionalFormatRules: () => [...sheet.conditionalRules],
+    setConditionalFormatRules(rules) { sheet.conditionalRules = rules; },
     insertRowBefore(row) {
-      rows.splice(row - 1, 0, Array(19).fill(""));
+      rows.splice(row - 1, 0, Array(26).fill(""));
       rowRules.splice(row - 1, 0, []);
     },
     getRange(row, column, numRows = 1, numColumns = 1) {
@@ -48,6 +49,8 @@ function fakeSheet(rows, rowRules = rows.map(() => [])) {
           }
         },
         numColumns,
+        numRows,
+        getDisplayValues: () => range.getValues().map((line) => line.map(String)),
         getValues: () => Array.from({ length: numRows }, (_, r) => Array.from({ length: numColumns }, (_, c) => rows[row - 1 + r]?.[column - 1 + c] ?? "")),
         setValues(values) {
           values.forEach((line, r) => line.forEach((value, c) => { rows[row - 1 + r][column - 1 + c] = value; }));
@@ -75,14 +78,33 @@ function fakeSheet(rows, rowRules = rows.map(() => [])) {
   return sheet;
 }
 
-function load(sheet) {
+function load(sheet, { notifyEmails = "", mailFails = false } = {}) {
+  const sent = [];
   const context = vm.createContext({
+    sent,
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (key) => (key === "NOTIFY_EMAILS" ? notifyEmails : null) }) },
+    MailApp: {
+      sendEmail(message) {
+        if (mailFails) throw new Error("quota");
+        sent.push(message);
+      },
+    },
     console: { error() {} },
     Date, Math, JSON, Object, Array, Number, String, Error,
     SpreadsheetApp: {
       openById: () => ({ getSheets: () => [sheet] }),
       flush() {},
       CopyPasteType: { PASTE_DATA_VALIDATION: "validation", PASTE_FORMAT: "format" },
+      newConditionalFormatRule() {
+        const rule = {};
+        const builder = {
+          whenFormulaSatisfied(formula) { rule.formula = formula; return builder; },
+          setBackground(color) { rule.background = color; return builder; },
+          setRanges(ranges) { rule.ranges = ranges; return builder; },
+          build: () => ({ ...rule, getBooleanCondition: () => ({ getCriteriaValues: () => [rule.formula] }) }),
+        };
+        return builder;
+      },
       newDataValidation() {
         const rule = {};
         const builder = {
@@ -121,10 +143,10 @@ test("new request goes on top with the next number, today's date and the NP addr
   const sheet = fakeSheet(
     [
       ["№", "Дата", "Ім'я"],
-      [7, "", "Old", "", "", "", "", "", "", "", "Корпус", "Дисплей"],
+      [7, "", "Old", "", "", "", "", "", "", "", "Корпус", 2, 1],
       [6, "", "Older"],
     ],
-    [[], { 10: "defects", 11: "parts", 13: "checkbox" }, {}],
+    [[], { 10: "defects", 20: "checkbox" }, {}],
   );
   const context = load(sheet);
 
@@ -136,17 +158,16 @@ test("new request goes on top with the next number, today's date and the NP addr
   assert.equal(row[1].getDate(), 11);
   assert.deepEqual(row.slice(2, 7), ["Іван", "Петренко", "+380501234567", "Не вмикається", "Київ, НП 12"]);
   assert.equal(row[10], "", "defects stay empty");
-  assert.equal(row[11], "", "spare parts stay empty");
+  assert.deepEqual(row.slice(11, 19), Array(8).fill(""), "part quantities stay empty");
   assert.equal(sheet.rows[2][2], "Old");
   assert.equal(sheet.formats.get("2:2"), "dd/mm/yy");
   assert.equal(sheet.formats.get("2:5"), "@", "phone is stored as text");
   assert.equal(sheet.rowRules[1][10], "defects", "new row keeps the defects dropdown");
-  assert.equal(sheet.rowRules[1][11], "parts", "new row keeps the spare parts dropdown");
-  assert.equal(sheet.rowRules[1][13], "checkbox", "new row keeps the checkboxes");
+  assert.equal(sheet.rowRules[1][20], "checkbox", "new row keeps the checkboxes");
   assert.deepEqual(
     sheet.formatCopies.map((copy) => ({ ...copy })),
-    [{ from: [3, 11], to: [2, 11] }, { from: [3, 12], to: [2, 12] }],
-    "only K's and L's look is copied",
+    Array.from({ length: 26 }, (_, i) => ({ from: [3, i + 1], to: [2, i + 1] })),
+    "the new row copies the look of the request below, not the header's",
   );
 });
 
@@ -178,22 +199,57 @@ test("a filled hidden field is treated as a bot and dropped quietly", () => {
   assert.equal(sheet.rows.length, 2);
 });
 
-test("spare parts dropdown covers column L under the header", () => {
-  const sheet = fakeSheet([["№"], [1]]);
-  load(sheet).setupSparePartsDropdown();
-  const [{ row, column, rule }] = sheet.validations;
-  assert.equal(row, 2);
-  assert.equal(column, 12);
-  assert.equal(rule.dropdown, true);
-  assert.equal(rule.allowInvalid, false);
-  assert.deepEqual([...rule.list], ["Дисплей", "Акумулятор", "Корпус", "Кнопка силіконова", "Шлейф для АКБ", "Гвинт М2х20", "Гвинт М2х16", "SMA роз'єм"]);
+test("a new request is emailed with name, WhatsApp, problem and the sheet link", () => {
+  const sheet = fakeSheet([["№"], [3]]);
+  const context = load(sheet, { notifyEmails: "owner@example.com, helper@example.com" });
+  assert.deepEqual(post(context, valid), { ok: true, requestNumber: 4 });
+  assert.equal(context.sent.length, 1);
+  const [mail] = context.sent;
+  assert.equal(mail.to, "owner@example.com,helper@example.com");
+  assert.match(mail.subject, /№4/);
+  assert.match(mail.subject, /Іван Петренко/);
+  assert.match(mail.body, /WhatsApp: \+380501234567/);
+  assert.match(mail.body, /Не вмикається/);
+  assert.match(mail.body, /Київ, НП 12/);
+  assert.match(mail.body, /docs\.google\.com\/spreadsheets\/d\/15b_zMxDEgqDXBBXEC2YLATddXEynHFWCMYu-KAMjPEs\/edit#gid=567467737/);
 });
 
-test("defects column K gets L's dropdown, look and width", () => {
-  const sheet = fakeSheet([["№"], [2], [1]], [[], { 11: "parts" }, { 11: "parts" }]);
-  load(sheet).setupDefectsColumn();
-  assert.equal(sheet.rowRules[1][10], "parts");
-  assert.equal(sheet.rowRules[2][10], "parts");
-  assert.deepEqual(sheet.formatCopies.map((copy) => ({ ...copy })), [{ from: [2, 12], to: [2, 11] }]);
-  assert.equal(sheet.widths[11], 145);
+test("no email without NOTIFY_EMAILS, for bots or for invalid requests; a mail failure keeps the request", () => {
+  const quiet = load(fakeSheet([["№"], [3]]));
+  post(quiet, valid);
+  assert.equal(quiet.sent.length, 0);
+
+  const watched = load(fakeSheet([["№"], [3]]), { notifyEmails: "owner@example.com" });
+  post(watched, { ...valid, website: "spam.example" });
+  post(watched, { ...valid, consent: false });
+  assert.equal(watched.sent.length, 0);
+
+  const sheet = fakeSheet([["№"], [3]]);
+  assert.deepEqual(post(load(sheet, { notifyEmails: "owner@example.com", mailFails: true }), valid), { ok: true, requestNumber: 4 });
+  assert.equal(sheet.rows[1][0], 4);
+});
+
+test("a row turns grey once its return ТТН (not the incoming one) is filled in", () => {
+  const header = Array(26).fill("");
+  header[7] = "ТТН отримання";
+  header[25] = "ТТН";
+  const sheet = fakeSheet([header, [2], [1]]);
+  const other = { getBooleanCondition: () => ({ getCriteriaValues: () => ["=$A1>5"] }) };
+  sheet.conditionalRules = [other];
+  const context = load(sheet);
+
+  context.setupCompletedHighlight();
+  context.setupCompletedHighlight();
+  assert.equal(sheet.conditionalRules.length, 2, "running it again replaces the rule and keeps the others");
+  assert.equal(sheet.conditionalRules[0], other);
+  const rule = sheet.conditionalRules[1];
+  assert.equal(rule.formula, '=AND(ROW()>1,$Z1<>"")');
+  assert.equal(rule.background, "#d9d9d9");
+  const [range] = rule.ranges;
+  assert.deepEqual([range.row, range.column, range.numRows, range.numColumns], [1, 1, sheet.getMaxRows(), 26]);
+  assert.equal(context.columnLetter(28), "AB");
+});
+
+test("the grey-row setup refuses a sheet without a ТТН column", () => {
+  assert.throws(() => load(fakeSheet([["№", "ТТН отримання"]])).setupCompletedHighlight(), /ТТН/);
 });
