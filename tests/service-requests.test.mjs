@@ -5,7 +5,8 @@ import { readFileSync } from "node:fs";
 
 const code = readFileSync(new URL("../crm/service-requests/Code.gs", import.meta.url), "utf8");
 
-// A tiny in-memory sheet: rows[0] is the header, values are kept as written.
+// A tiny in-memory sheet: rows[0] groups the columns and rows[1] names them (a two-row header, like the real
+// sheet); values are kept as written.
 // Like a Google Sheets table, it refuses format and validation changes that span several columns.
 function fakeSheet(rows, rowRules = rows.map(() => [])) {
   const formats = new Map();
@@ -142,39 +143,41 @@ const post = (context, body) => context.doPost({ postData: { contents: JSON.stri
 test("new request goes on top with the next number, today's date and the NP address", () => {
   const sheet = fakeSheet(
     [
+      ["", "", "", "", "", "", "", "", "", "", "Використані запчастини"],
       ["№", "Дата", "Ім'я"],
       [7, "", "Old", "", "", "", "", "", "", "", "Корпус", 2, 1],
       [6, "", "Older"],
     ],
-    [[], { 10: "defects", 20: "checkbox" }, {}],
+    [[], [], { 10: "defects", 21: "checkbox" }, {}],
   );
   const context = load(sheet);
 
   assert.deepEqual(post(context, valid), { ok: true, requestNumber: 8 });
-  const row = sheet.rows[1];
+  assert.deepEqual(sheet.rows[1].slice(0, 3), ["№", "Дата", "Ім'я"], "both header rows stay on top");
+  const row = sheet.rows[2];
   assert.equal(row[0], 8);
   assert.equal(row[1].getFullYear(), 2026);
   assert.equal(row[1].getMonth(), 11);
   assert.equal(row[1].getDate(), 11);
   assert.deepEqual(row.slice(2, 7), ["Іван", "Петренко", "+380501234567", "Не вмикається", "Київ, НП 12"]);
   assert.equal(row[10], "", "defects stay empty");
-  assert.deepEqual(row.slice(11, 19), Array(8).fill(""), "part quantities stay empty");
-  assert.equal(sheet.rows[2][2], "Old");
-  assert.equal(sheet.formats.get("2:2"), "dd/mm/yy");
-  assert.equal(sheet.formats.get("2:5"), "@", "phone is stored as text");
-  assert.equal(sheet.rowRules[1][10], "defects", "new row keeps the defects dropdown");
-  assert.equal(sheet.rowRules[1][20], "checkbox", "new row keeps the checkboxes");
+  assert.deepEqual(row.slice(11, 20), Array(9).fill(""), "part quantities stay empty");
+  assert.equal(sheet.rows[3][2], "Old");
+  assert.equal(sheet.formats.get("3:2"), "dd/mm/yy");
+  assert.equal(sheet.formats.get("3:5"), "@", "phone is stored as text");
+  assert.equal(sheet.rowRules[2][10], "defects", "new row keeps the defects dropdown");
+  assert.equal(sheet.rowRules[2][21], "checkbox", "new row keeps the checkboxes");
   assert.deepEqual(
     sheet.formatCopies.map((copy) => ({ ...copy })),
-    Array.from({ length: 26 }, (_, i) => ({ from: [3, i + 1], to: [2, i + 1] })),
+    Array.from({ length: 26 }, (_, i) => ({ from: [4, i + 1], to: [3, i + 1] })),
     "the new row copies the look of the request below, not the header's",
   );
 });
 
 test("first request in an empty sheet gets number 1", () => {
-  const sheet = fakeSheet([["№"]]);
+  const sheet = fakeSheet([[""], ["№"]]);
   assert.deepEqual(post(load(sheet), valid), { ok: true, requestNumber: 1 });
-  assert.equal(sheet.rows[1][0], 1);
+  assert.equal(sheet.rows[2][0], 1);
 });
 
 test("invalid requests write nothing", () => {
@@ -186,21 +189,21 @@ test("invalid requests write nothing", () => {
     { ...valid, issue: "x".repeat(2001) },
   ];
   for (const body of bad) {
-    const sheet = fakeSheet([["№"], [3]]);
+    const sheet = fakeSheet([[""], ["№"], [3]]);
     const result = post(load(sheet), body);
     assert.equal(result.ok, false);
-    assert.equal(sheet.rows.length, 2);
+    assert.equal(sheet.rows.length, 3);
   }
 });
 
 test("a filled hidden field is treated as a bot and dropped quietly", () => {
-  const sheet = fakeSheet([["№"], [3]]);
+  const sheet = fakeSheet([[""], ["№"], [3]]);
   assert.deepEqual(post(load(sheet), { ...valid, website: "spam.example" }), { ok: true });
-  assert.equal(sheet.rows.length, 2);
+  assert.equal(sheet.rows.length, 3);
 });
 
 test("a new request is emailed with name, WhatsApp, problem and the sheet link", () => {
-  const sheet = fakeSheet([["№"], [3]]);
+  const sheet = fakeSheet([[""], ["№"], [3]]);
   const context = load(sheet, { notifyEmails: "owner@example.com, helper@example.com" });
   assert.deepEqual(post(context, valid), { ok: true, requestNumber: 4 });
   assert.equal(context.sent.length, 1);
@@ -215,25 +218,25 @@ test("a new request is emailed with name, WhatsApp, problem and the sheet link",
 });
 
 test("no email without NOTIFY_EMAILS, for bots or for invalid requests; a mail failure keeps the request", () => {
-  const quiet = load(fakeSheet([["№"], [3]]));
+  const quiet = load(fakeSheet([[""], ["№"], [3]]));
   post(quiet, valid);
   assert.equal(quiet.sent.length, 0);
 
-  const watched = load(fakeSheet([["№"], [3]]), { notifyEmails: "owner@example.com" });
+  const watched = load(fakeSheet([[""], ["№"], [3]]), { notifyEmails: "owner@example.com" });
   post(watched, { ...valid, website: "spam.example" });
   post(watched, { ...valid, consent: false });
   assert.equal(watched.sent.length, 0);
 
-  const sheet = fakeSheet([["№"], [3]]);
+  const sheet = fakeSheet([[""], ["№"], [3]]);
   assert.deepEqual(post(load(sheet, { notifyEmails: "owner@example.com", mailFails: true }), valid), { ok: true, requestNumber: 4 });
-  assert.equal(sheet.rows[1][0], 4);
+  assert.equal(sheet.rows[2][0], 4);
 });
 
 test("a row turns grey once its return ТТН (not the incoming one) is filled in", () => {
   const header = Array(26).fill("");
   header[7] = "ТТН отримання";
   header[25] = "ТТН";
-  const sheet = fakeSheet([header, [2], [1]]);
+  const sheet = fakeSheet([Array(26).fill(""), header, [2], [1]]);
   const other = { getBooleanCondition: () => ({ getCriteriaValues: () => ["=$A1>5"] }) };
   sheet.conditionalRules = [other];
   const context = load(sheet);
@@ -243,7 +246,7 @@ test("a row turns grey once its return ТТН (not the incoming one) is filled i
   assert.equal(sheet.conditionalRules.length, 2, "running it again replaces the rule and keeps the others");
   assert.equal(sheet.conditionalRules[0], other);
   const rule = sheet.conditionalRules[1];
-  assert.equal(rule.formula, '=AND(ROW()>1,$Z1<>"")');
+  assert.equal(rule.formula, '=AND(ROW()>2,$Z1<>"")', "both header rows stay as they are");
   assert.equal(rule.background, "#d9d9d9");
   const [range] = rule.ranges;
   assert.deepEqual([range.row, range.column, range.numRows, range.numColumns], [1, 1, sheet.getMaxRows(), 26]);
@@ -251,5 +254,5 @@ test("a row turns grey once its return ТТН (not the incoming one) is filled i
 });
 
 test("the grey-row setup refuses a sheet without a ТТН column", () => {
-  assert.throws(() => load(fakeSheet([["№", "ТТН отримання"]])).setupCompletedHighlight(), /ТТН/);
+  assert.throws(() => load(fakeSheet([["ТТН"], ["№", "ТТН отримання"]])).setupCompletedHighlight(), /ТТН/, "the names are read from row 2");
 });

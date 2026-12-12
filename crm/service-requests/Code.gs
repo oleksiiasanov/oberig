@@ -4,17 +4,18 @@
 // Columns written from the website (everything else is filled by hand):
 //   A number  B date  C first name  D surname  E WhatsApp  F problem description  G return address
 // Column K (Брак, factory-defect parts replaced free) is a multi-select dropdown of the parts list.
-// Columns L–S hold how many of each part the customer paid for (one column per part, in SPARE_PARTS order),
+// Columns L–T («Використані запчастини») hold how many of each part was used (one column per part, in SPARE_PARTS order),
 // so a request with several detectors can use a part more than once.
+// The header takes two rows: row 1 groups columns («Використані запчастини»), row 2 names them.
 // The newest request goes on top, right under the header.
 // Each new request is emailed to the addresses in the script property NOTIFY_EMAILS (comma-separated).
 // A row turns grey once its return ТТН is filled in: the repair is done (see setupCompletedHighlight()).
 
 const SPREADSHEET_ID = '15b_zMxDEgqDXBBXEC2YLATddXEynHFWCMYu-KAMjPEs';
 const SHEET_GID = 567467737;
-const HEADER_ROWS = 1;
+const HEADER_ROWS = 2;
 const DEFECTS_COLUMN = 11; // K
-const FIRST_PART_COLUMN = 12; // L, then one column per part up to S
+const FIRST_PART_COLUMN = 12; // L, then one column per part up to T
 const RETURN_TTN_HEADER = 'ТТН'; // the return shipment; «ТТН отримання» is the incoming one
 const COMPLETED_COLOR = '#d9d9d9';
 const SPARE_PARTS = [
@@ -26,6 +27,7 @@ const SPARE_PARTS = [
   'Гвинт М2х20',
   'Гвинт М2х16',
   "SMA роз'єм",
+  'Плата',
 ];
 
 const LIMITS = { name: 100, surname: 100, whatsapp: 16, issue: 2000, city: 100, branch: 20 };
@@ -176,11 +178,12 @@ function reply(body) {
 function setupCompletedHighlight() {
   const sheet = repairSheet();
   const lastColumn = sheet.getLastColumn();
-  const headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0].map((header) => String(header).trim());
+  const headers = sheet.getRange(HEADER_ROWS, 1, 1, lastColumn).getDisplayValues()[0].map((header) => String(header).trim());
   const ttnColumn = headers.indexOf(RETURN_TTN_HEADER) + 1;
   if (!ttnColumn) throw new Error('Column "' + RETURN_TTN_HEADER + '" not found');
-  // Anchored at row 1 so rows inserted under the header stay inside the range; ROW()>1 keeps the header as is.
-  const formula = '=AND(ROW()>1,$' + columnLetter(ttnColumn) + '1<>"")';
+  // Anchored at row 1 so rows inserted under the header stay inside the range; ROW()>HEADER_ROWS keeps the
+  // header rows as they are (the ТТН title itself sits in the header).
+  const formula = '=AND(ROW()>' + HEADER_ROWS + ',$' + columnLetter(ttnColumn) + '1<>"")';
   const rules = sheet.getConditionalFormatRules().filter((rule) => !isCompletedRule(rule));
   rules.push(SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied(formula)
@@ -193,7 +196,7 @@ function setupCompletedHighlight() {
 function isCompletedRule(rule) {
   const condition = rule.getBooleanCondition();
   const formula = condition && String(condition.getCriteriaValues()[0] || '');
-  return Boolean(formula && formula.startsWith('=AND(ROW()>1,$'));
+  return Boolean(formula && formula.startsWith('=AND(ROW()>'));
 }
 
 function columnLetter(column) {
