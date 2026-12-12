@@ -11,9 +11,13 @@ web app. The script adds it as the first row under the header of the repair shee
 | C first name, D surname, E WhatsApp, F problem description | from the form |
 | G Зворотня адреса | `Місто, НП 12` |
 
-Everything else (TTN, dates, repair notes, K Брак, L Запчастини…) is filled by hand.
+Everything else (TTN, dates, repair notes, parts…) is filled by hand. K (Брак:
+factory-defect parts, replaced free) is a multi-select chip dropdown of the parts list.
+L–S hold how many of each paid part was used, one number column per part in
+`SPARE_PARTS` order (Дисплей … SMA роз'єм), so several detectors in one request can
+use the same part more than once.
 The sheet is a Google Sheets table, which styles new rows itself; the new row copies
-the K and L dropdowns and the checkboxes of the row below it. Tables only accept format and
+the K dropdown, the checkboxes and the look of K–S from the row below it. Tables only accept format and
 validation changes one column at a time, so the script never touches several at once.
 
 ## Setup (once)
@@ -21,14 +25,12 @@ validation changes one column at a time, so the script never touches several at 
 1. Go to script.google.com → New project, signed in as the owner of the repair sheet.
 2. Replace `Code.gs` with this folder's `Code.gs`. In Project settings tick
    "Show appsscript.json" and replace it with this folder's `appsscript.json`.
-3. Run `setupSparePartsDropdown` once and allow access to the spreadsheet.
-4. In the sheet: Data → Data validation → the rule on column L (Запчастини) → Advanced
-   options → Display style **Chip**, then tick **Allow multiple selections** → Done.
-   Then select L2:L, set Format → Wrapping → **Wrap** and font size **8**, and make
-   column L **145 px** wide: the chips then stack one per line and the longest part
-   name fits. Then run `setupDefectsColumn` to give K (Брак: factory-defect parts,
-   replaced free) the same dropdown and look. New rows from the website copy K's and
-   L's look from the row below.
+3. In the sheet, K needs a dropdown of the parts list (Data → Data validation, Display
+   style **Chip**, **Allow multiple selections**), wrapping and font size **8**; L–S need
+   number format `0`, centred. New rows from the website copy this from the row below.
+4. Run `setupCompletedHighlight` once: a row turns grey (#d9d9d9) as soon as the return
+   **ТТН** (column Z, not «ТТН отримання») is filled in, which marks the repair as done.
+   It is a conditional format, so it needs no trigger; run it again if the ТТН column moves.
 5. Project settings → Script properties → add `NOTIFY_EMAILS` with the address(es) that
    should get an email for every new request (comma-separated). Then run `testNotifyEmail`
    once from the editor and allow sending email.
@@ -40,5 +42,5 @@ validation changes one column at a time, so the script never touches several at 
 After a change to `Code.gs`: Deploy → Manage deployments → edit → New version,
 so the URL stays the same.
 
-To add a spare part: edit `SPARE_PARTS`, run `setupSparePartsDropdown` again and
-switch on Chip and **Allow multiple selections** again.
+To add a spare part: insert a number column for it after S, add it to the end of
+`SPARE_PARTS`, add it to K's dropdown list, and publish a new version.

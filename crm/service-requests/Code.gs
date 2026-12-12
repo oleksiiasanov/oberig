@@ -3,17 +3,20 @@
 //
 // Columns written from the website (everything else is filled by hand):
 //   A number  B date  C first name  D surname  E WhatsApp  F problem description  G return address
-// Columns K (Брак, factory-defect parts replaced free) and L (Запчастини, parts the customer pays for)
-// are multi-select dropdowns of the same parts list, see setupSparePartsDropdown().
+// Column K (Брак, factory-defect parts replaced free) is a multi-select dropdown of the parts list.
+// Columns L–S hold how many of each part the customer paid for (one column per part, in SPARE_PARTS order),
+// so a request with several detectors can use a part more than once.
 // The newest request goes on top, right under the header.
 // Each new request is emailed to the addresses in the script property NOTIFY_EMAILS (comma-separated).
+// A row turns grey once its return ТТН is filled in: the repair is done (see setupCompletedHighlight()).
 
 const SPREADSHEET_ID = '15b_zMxDEgqDXBBXEC2YLATddXEynHFWCMYu-KAMjPEs';
 const SHEET_GID = 567467737;
 const HEADER_ROWS = 1;
 const DEFECTS_COLUMN = 11; // K
-const SPARE_PARTS_COLUMN = 12; // L
-const PARTS_COLUMNS = [DEFECTS_COLUMN, SPARE_PARTS_COLUMN];
+const FIRST_PART_COLUMN = 12; // L, then one column per part up to S
+const RETURN_TTN_HEADER = 'ТТН'; // the return shipment; «ТТН отримання» is the incoming one
+const COMPLETED_COLOR = '#d9d9d9';
 const SPARE_PARTS = [
   'Дисплей',
   'Акумулятор',
@@ -88,14 +91,15 @@ function addRequest(request) {
     // format and validation changes one column at a time.
     sheet.insertRowBefore(row);
     if (hasRowBelow) {
-      // Keep the K and L dropdowns and the checkboxes of the existing rows. copyTo keeps the dropdown's
+      // Keep the K dropdown and the checkboxes of the existing rows. copyTo keeps the dropdown's
       // chip style and multiple selection, which getDataValidation/setDataValidation would drop.
       for (let column = 1; column <= sheet.getMaxColumns(); column += 1) {
         sheet.getRange(row + 1, column)
           .copyTo(sheet.getRange(row, column), SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
       }
-      // Parts chips stack one per line in a small font: keep K's and L's wrapping and font size.
-      for (const column of PARTS_COLUMNS) {
+      // Keep the look of the parts columns: K's chips stack one per line in a small font, and the
+      // quantity columns L–S are centred whole numbers.
+      for (const column of partsColumns()) {
         sheet.getRange(row + 1, column)
           .copyTo(sheet.getRange(row, column), SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
       }
@@ -151,6 +155,10 @@ function notify(request, number) {
   }
 }
 
+function partsColumns() {
+  return [DEFECTS_COLUMN, ...SPARE_PARTS.map((_, i) => FIRST_PART_COLUMN + i)];
+}
+
 function nextRequestNumber(sheet) {
   const lastRow = sheet.getLastRow();
   if (lastRow <= HEADER_ROWS) return 1;
@@ -170,29 +178,36 @@ function reply(body) {
   return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// Run once from the editor: puts the spare parts list on column L for every request row.
-// Then in Sheets: Data → Data validation → the L rule → Advanced options → Display style "Chip",
-// then tick "Allow multiple selections" (Apps Script cannot switch that option on).
-function setupSparePartsDropdown() {
+// Run once from the editor: greys out every row whose return ТТН is filled in. It is a conditional
+// format over the whole table, so it reacts at once to manual edits and needs no trigger. Running it
+// again replaces the rule (e.g. after the ТТН column moves).
+function setupCompletedHighlight() {
   const sheet = repairSheet();
-  const rows = sheet.getMaxRows() - HEADER_ROWS;
-  const rule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(SPARE_PARTS, true)
-    .setAllowInvalid(false)
-    .build();
-  sheet.getRange(HEADER_ROWS + 1, SPARE_PARTS_COLUMN, rows, 1).setDataValidation(rule);
+  const lastColumn = sheet.getLastColumn();
+  const headers = sheet.getRange(1, 1, 1, lastColumn).getDisplayValues()[0].map((header) => String(header).trim());
+  const ttnColumn = headers.indexOf(RETURN_TTN_HEADER) + 1;
+  if (!ttnColumn) throw new Error('Column "' + RETURN_TTN_HEADER + '" not found');
+  // Anchored at row 1 so rows inserted under the header stay inside the range; ROW()>1 keeps the header as is.
+  const formula = '=AND(ROW()>1,$' + columnLetter(ttnColumn) + '1<>"")';
+  const rules = sheet.getConditionalFormatRules().filter((rule) => !isCompletedRule(rule));
+  rules.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied(formula)
+    .setBackground(COMPLETED_COLOR)
+    .setRanges([sheet.getRange(1, 1, sheet.getMaxRows(), lastColumn)])
+    .build());
+  sheet.setConditionalFormatRules(rules);
 }
 
-// Run once from the editor after L is set up: gives column K (Брак) the same dropdown, chip style,
-// multiple selection, wrapping, font size and width as L. copyTo keeps the chip options.
-function setupDefectsColumn() {
-  const sheet = repairSheet();
-  const rows = sheet.getMaxRows() - HEADER_ROWS;
-  const source = sheet.getRange(HEADER_ROWS + 1, SPARE_PARTS_COLUMN, rows, 1);
-  const target = sheet.getRange(HEADER_ROWS + 1, DEFECTS_COLUMN, rows, 1);
-  source.copyTo(target, SpreadsheetApp.CopyPasteType.PASTE_DATA_VALIDATION, false);
-  source.copyTo(target, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
-  sheet.setColumnWidth(DEFECTS_COLUMN, sheet.getColumnWidth(SPARE_PARTS_COLUMN));
+function isCompletedRule(rule) {
+  const condition = rule.getBooleanCondition();
+  const formula = condition && String(condition.getCriteriaValues()[0] || '');
+  return Boolean(formula && formula.startsWith('=AND(ROW()>1,$'));
+}
+
+function columnLetter(column) {
+  let letter = '';
+  for (let n = column; n > 0; n = Math.floor((n - 1) / 26)) letter = String.fromCharCode(65 + (n - 1) % 26) + letter;
+  return letter;
 }
 
 // Run once from the editor: asks for permission to send email and sends a sample alert.
