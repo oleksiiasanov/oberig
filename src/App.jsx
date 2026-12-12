@@ -2,12 +2,7 @@ import { useCatalog } from "./lib/useCatalog.js";
 import { catalogItems } from "./lib/liveCatalog.js";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Header } from "./components/Header.jsx";
-import { Hero } from "./components/Hero.jsx";
-import { ProductOverview } from "./components/ProductOverview.jsx";
-import { SocialReels } from "./components/SocialReels.jsx";
-import { Tools } from "./components/Tools.jsx";
-import { FAQ } from "./components/FAQ.jsx";
-import { FinalCTA } from "./components/FinalCTA.jsx";
+import { HomePage, SiteFooter } from "./components/home/HomePage.jsx";
 import { ManualPage } from "./components/ManualPage.jsx";
 import { CartPage } from "./components/CartPage.jsx";
 import { OrderPage } from "./components/OrderPage.jsx";
@@ -20,9 +15,8 @@ import { getPostIdFromPath, getSortedPosts } from "./lib/newsMeta.js";
 import { landingContent, LANGUAGES, SELECTABLE_LANGUAGE_CODES } from "./data/content.js";
 
 const STORAGE_KEY = "dvision-language";
-const LOGO_STORAGE_KEY = "dvision-logo-variant";
-const DEFAULT_LOGO_VARIANT = "sdr";
-const LOGO_VARIANTS = ["base", "sdr"];
+const THEME_STORAGE_KEY = "dvision-theme";
+const THEMES = ["dark", "light"];
 
 function getFallbackLanguage() {
   if (typeof navigator === "undefined") return "en";
@@ -33,8 +27,10 @@ function isSupportedLanguage(language) {
   return SELECTABLE_LANGUAGE_CODES.includes(language);
 }
 
-function isSupportedLogoVariant(variant) {
-  return LOGO_VARIANTS.includes(variant);
+function getStoredTheme() {
+  if (typeof window === "undefined") return "dark";
+  const stored = localStorage.getItem(THEME_STORAGE_KEY);
+  return THEMES.includes(stored) ? stored : "dark";
 }
 
 function getPageFromLocation() {
@@ -57,11 +53,8 @@ export default function App() {
     const stored = localStorage.getItem(STORAGE_KEY);
     return isSupportedLanguage(stored) ? stored : getFallbackLanguage();
   });
-  const [logoVariant, setLogoVariant] = useState(() => {
-    if (typeof window === "undefined") return DEFAULT_LOGO_VARIANT;
-    const stored = localStorage.getItem(LOGO_STORAGE_KEY);
-    return isSupportedLogoVariant(stored) ? stored : DEFAULT_LOGO_VARIANT;
-  });
+  // Dark is the default theme; the light theme is chosen from the header and remembered.
+  const [theme, setTheme] = useState(getStoredTheme);
   const [page, setPage] = useState(getPageFromLocation);
   const [newsPostId, setNewsPostId] = useState(() => (typeof window === "undefined" ? null : getPostIdFromPath(window.location.pathname)));
   const [cartSearch, setCartSearch] = useState(() => (typeof window === "undefined" ? "" : window.location.search));
@@ -89,6 +82,11 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = LANGUAGES[language].locale;
   }, [language]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "light" ? "#fcfdf9" : "#10150f");
+  }, [theme]);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -264,11 +262,11 @@ export default function App() {
     localStorage.setItem(STORAGE_KEY, nextLanguage);
   };
 
-  const handleLogoToggle = () => {
-    setLogoVariant((currentVariant) => {
-      const nextVariant = currentVariant === "sdr" ? "base" : "sdr";
-      localStorage.setItem(LOGO_STORAGE_KEY, nextVariant);
-      return nextVariant;
+  const handleThemeToggle = () => {
+    setTheme((current) => {
+      const next = current === "dark" ? "light" : "dark";
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      return next;
     });
   };
 
@@ -277,7 +275,8 @@ export default function App() {
       <Header
         content={content}
         language={language}
-        logoVariant={logoVariant}
+        theme={theme}
+        onThemeToggle={handleThemeToggle}
         onLanguageChange={handleLanguageChange}
         onNavigate={handleNavigate}
       />
@@ -300,15 +299,9 @@ export default function App() {
       ) : page === "news-post" ? (
         <NewsPostPage content={content} language={language} postId={newsPostId} onNavigate={handleNavigate} />
       ) : (
-        <main>
-          <Hero content={content} />
-          <ProductOverview content={content} onLogoToggle={handleLogoToggle} />
-          <SocialReels content={content} />
-          <Tools content={content} />
-          <FAQ content={content} />
-          <FinalCTA content={content} />
-        </main>
+        <HomePage language={language} onNavigate={handleNavigate} />
       )}
+      {page === "landing" ? <SiteFooter language={language} /> : null}
     </>
   );
 }

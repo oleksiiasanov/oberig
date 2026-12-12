@@ -1,16 +1,11 @@
-import { useEffect, useState } from "react";
+import { DesignSvg } from "./design/DesignSvg.jsx";
 
-export function Brand({ compact = false, href = "/", onNavigate, variant = "sdr" }) {
-  const [logoFailed, setLogoFailed] = useState(false);
-  const logoSrc = variant === "base" ? "/logo-default.png" : "/logo-exp.png";
-
-  useEffect(() => {
-    setLogoFailed(false);
-  }, [logoSrc]);
-
+// Logo from the Figma header: "D·VISION" wordmark plus the green "SDR" badge.
+// In the light theme the badge lettering uses the page text colour, as in the light Figma frame.
+export function Brand({ href = "/", onNavigate }) {
   return (
     <a
-      className={`brand ${compact ? "brand-compact" : ""}`}
+      className="ds-logo"
       href={href}
       aria-label="D·Vision SDR"
       onClick={(event) => {
@@ -19,14 +14,8 @@ export function Brand({ compact = false, href = "/", onNavigate, variant = "sdr"
         onNavigate(href);
       }}
     >
-      {logoFailed ? (
-        <span className="brand-wordmark">
-          D·Vision SDR
-          {variant === "sdr" ? <strong>SDR</strong> : null}
-        </span>
-      ) : (
-        <img className="brand-logo" src={logoSrc} alt="D·Vision SDR" onError={() => setLogoFailed(true)} />
-      )}
+      <DesignSvg name="icons/logo-wordmark" className="ds-logo-wordmark" />
+      <DesignSvg name="icons/logo-sdr" className="ds-logo-badge" overrides={{ "#10150F": "var(--logo-badge-ink)" }} />
     </a>
   );
 }

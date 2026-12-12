@@ -11,9 +11,6 @@
   --accent: rgb(var(--accent-rgb));
   --accent-soft: #b4d585;
   --accent-muted: #6f8f3e;
-  --brand-neon-rgb: 162, 251, 10;
-  --brand-neon: rgb(var(--brand-neon-rgb));
-  --brand-neon-soft: #d7ff7a;
   --accent-surface: rgba(var(--accent-rgb), 0.1);
   --accent-line: rgba(var(--accent-rgb), 0.34);
   --line-strong: var(--accent-line);
@@ -331,33 +328,6 @@ main {
   filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.08));
 }
 
-.brand-wordmark {
-  display: inline-flex;
-  min-height: 36px;
-  align-items: center;
-  gap: 10px;
-  color: var(--text);
-  font-size: clamp(1.25rem, 6vw, 2.15rem);
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  line-height: 1;
-}
-
-.brand-wordmark::first-letter {
-  color: var(--brand-neon-soft);
-}
-
-.brand-wordmark strong {
-  display: inline-flex;
-  min-height: 28px;
-  align-items: center;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--brand-neon);
-  color: var(--bg);
-  font-size: 0.62em;
-  letter-spacing: 0.03em;
-}
 
 .nav {
   display: flex;

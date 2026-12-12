@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, ShoppingCart, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { DesignSvg } from "./design/DesignSvg.jsx";
 import { Brand } from "./Brand.jsx";
 import { LANGUAGES, SELECTABLE_LANGUAGE_CODES } from "../data/content.js";
 import { SocialIcon } from "./SocialIcon.jsx";
@@ -19,7 +20,7 @@ function LanguageSwitcher({ language, onLanguageChange }) {
         onClick={() => setIsOpen((value) => !value)}
       >
         <span>{currentLanguage.label}</span>
-        <ChevronDown aria-hidden="true" />
+        <DesignSvg name="icons/dropdown-down" className="language-chevron" />
       </button>
       <div className="language-menu" role="menu">
         {SELECTABLE_LANGUAGE_CODES.map((code) => {
@@ -77,7 +78,7 @@ function CatalogDropdown({ href, label, items, onNavigate, closeMenu }) {
           aria-label={label}
           onClick={() => setIsOpen((value) => !value)}
         >
-          <ChevronDown aria-hidden="true" />
+          <DesignSvg name="icons/dropdown-down" className="nav-dropdown-chevron" />
         </button>
       </div>
       <div className="nav-dropdown-panel" role="menu">
@@ -98,7 +99,7 @@ function CatalogDropdown({ href, label, items, onNavigate, closeMenu }) {
   );
 }
 
-export function Header({ content, language, logoVariant, onLanguageChange, onNavigate }) {
+export function Header({ content, language, theme, onThemeToggle, onLanguageChange, onNavigate }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const scrollYRef = useRef(0);
 
@@ -160,8 +161,8 @@ export function Header({ content, language, logoVariant, onLanguageChange, onNav
   }, [isMenuOpen]);
 
   return (
-    <header className="site-header">
-      <Brand href="/" variant={logoVariant} onNavigate={onNavigate} />
+    <header className="site-header ds-header">
+      <Brand href="/" onNavigate={onNavigate} />
       <div className={`header-actions ${isMenuOpen ? "is-open" : ""}`} id="site-menu">
         <div className="drawer-head">
           <span>{content.meta.menuLabel}</span>
@@ -181,7 +182,13 @@ export function Header({ content, language, logoVariant, onLanguageChange, onNav
                 key={href}
               />
             ) : (
-              <a href={href} onClick={(event) => handleNavClick(event, href)} key={href}>
+              <a
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel={href.startsWith("http") ? "noreferrer" : undefined}
+                onClick={(event) => handleNavClick(event, href)}
+                key={href}
+              >
                 {label}
               </a>
             ),
@@ -197,16 +204,25 @@ export function Header({ content, language, logoVariant, onLanguageChange, onNav
         </div>
       </div>
       <div className="header-controls">
+        <LanguageSwitcher language={language} onLanguageChange={onLanguageChange} />
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={theme === "dark" ? content.meta.themeToLight : content.meta.themeToDark}
+          aria-pressed={theme === "light"}
+          onClick={onThemeToggle}
+        >
+          <DesignSvg name="icons/theme-mode" />
+        </button>
         <a
           className="cart-link"
           href="/cart"
           aria-label={cartCount ? `${content.cart.openLabel}: ${cartCount}` : content.cart.openLabel}
           onClick={(event) => handleNavClick(event, "/cart")}
         >
-          <ShoppingCart aria-hidden="true" />
+          <DesignSvg name="icons/shopping-bag" className="cart-link-icon" />
           {cartCount ? <span className="cart-link-count" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span> : null}
         </a>
-        <LanguageSwitcher language={language} onLanguageChange={onLanguageChange} />
         <button
           type="button"
           className="menu-toggle"

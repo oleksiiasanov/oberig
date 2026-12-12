@@ -46,7 +46,6 @@ const required = [
   "language-menu",
   "menu-backdrop",
   "/logo-default.png",
-  "/logo-exp.png",
   "/og-image-v2.png",
   "https://www.dvision.com.ua/",
   "https://www.dvision.com.ua/og-image-v2.png",
@@ -107,7 +106,11 @@ for (const heavy of ["public/Device_loop1_3d.mov", "public/video_1.mp4"]) {
   }
 }
 
-const css = readFileSync(join(root, "src/styles.css"), "utf8");
+const designCssFiles = ["src/styles/tokens.css", "src/styles/site.css", "src/styles/home.css"];
+const legacyCss = readFileSync(join(root, "src/styles.css"), "utf8");
+const tokensCss = readFileSync(join(root, "src/styles/tokens.css"), "utf8");
+// Class and rule checks run over every stylesheet main.jsx loads, the legacy file and the Figma design system.
+const css = [legacyCss, ...designCssFiles.map((file) => readFileSync(join(root, file), "utf8"))].join("\n");
 const html = readFileSync(join(root, "index.html"), "utf8");
 const vercelConfig = readFileSync(join(root, "vercel.json"), "utf8");
 
@@ -131,12 +134,17 @@ if (css.includes("#000000")) {
   failures.push("Avoid pure #000000 in the visual system.");
 }
 
-if (!css.includes("--accent-rgb: 156, 194, 94")) {
-  failures.push("Design system must use the calm green accent rgb(156, 194, 94) (#9cc25e).");
+// Figma design system: dark is the default theme, light the secondary one, each with its own accent.
+if (!/:root,\s*:root\[data-theme="dark"\][^}]*--accent-primary:\s*#a4cc5b/i.test(tokensCss)) {
+  failures.push("Dark (default) theme must use the Figma accent #a4cc5b via --accent-primary.");
 }
 
-if (!css.includes("--brand-neon-rgb: 162, 251, 10")) {
-  failures.push("The logo keeps the neon brand green rgb(162, 251, 10) via --brand-neon-rgb.");
+if (!/:root\[data-theme="light"\][^}]*--accent-primary:\s*#acd464/i.test(tokensCss)) {
+  failures.push("Light theme must use the Figma accent #acd464 via --accent-primary.");
+}
+
+if (/brand-neon|#a2fb0a|162,\s*251,\s*10/i.test(css)) {
+  failures.push("The neon logo green #a2fb0a was retired with the Figma redesign; the logo uses the design tokens.");
 }
 
 if (css.includes('data-theme="bronze"') || css.includes("--accent-rgb: 195, 141, 24")) {
@@ -216,7 +224,7 @@ for (const cls of CLASSNAME_ALLOWLIST) usedClassNames.delete(cls);
 for (const cls of usedClassNames) {
   const selector = new RegExp(`\\.${cls.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w-])`);
   if (!selector.test(css)) {
-    failures.push(`CSS class used in JSX but missing from styles.css: .${cls}`);
+    failures.push(`CSS class used in JSX but missing from the stylesheets: .${cls}`);
   }
 }
 

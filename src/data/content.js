@@ -32,6 +32,8 @@ export const landingContent = {
       ctaLabel: "Основні дії",
       menuLabel: "Меню",
       closeMenuLabel: "Закрити меню",
+      themeToLight: "Увімкнути світлу тему",
+      themeToDark: "Увімкнути темну тему",
     },
     nav: [
       ["/order", "Каталог"],
@@ -39,6 +41,7 @@ export const landingContent = {
       ["/news", "Новини"],
       ["/payment-and-delivery", "Оплата і доставка"],
       ["/service", "Гарантія та сервіс"],
+      [WHATSAPP_URL, "Контакти"],
     ],
     order: {
       navLabel: "Замовлення",
@@ -498,6 +501,8 @@ export const landingContent = {
       ctaLabel: "Primary actions",
       menuLabel: "Menu",
       closeMenuLabel: "Close menu",
+      themeToLight: "Switch to light theme",
+      themeToDark: "Switch to dark theme",
     },
     nav: [
       ["/order", "Catalog"],
@@ -505,6 +510,7 @@ export const landingContent = {
       ["/news", "News"],
       ["/payment-and-delivery", "Payment & Delivery"],
       ["/service", "Service & Warranty"],
+      [WHATSAPP_URL, "Contacts"],
     ],
     order: {
       navLabel: "Order",

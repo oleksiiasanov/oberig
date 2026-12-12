@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Arrows">
+<path d="M0 28C0 12.536 12.536 0 28 0V0C43.464 0 56 12.536 56 28V28C56 43.464 43.464 56 28 56V56C12.536 56 0 43.464 0 28V28Z" fill="#423A32"/>
+<circle id="Ripple" cx="28" cy="28" r="0.5" fill="#423A32"/>
+<g id="ArrowRight">
+<path id="Vector" d="M27.2696 34.1053L25.8554 35.5195L18.3358 27.9999L25.8554 20.4803L27.2696 21.8945L22.1641 27H37.5V29L22.1643 29L27.2696 34.1053Z" fill="#F4F4F4"/>
+</g>
+</g>
+</svg>
