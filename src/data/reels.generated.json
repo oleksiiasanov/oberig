@@ -3,8 +3,21 @@
   "channelId": "UC61jQoJOY_oYMvudg1mR42w",
   "channelTitle": "D·Vision SDR",
   "handle": "@D·VisionSDR",
-  "syncedAt": "2026-12-18T08:41:36.468Z",
+  "syncedAt": "2026-12-19T08:28:23.331Z",
   "items": [
+    {
+      "id": "cCLAtAK_Ejg",
+      "title": "Перегляд виявленого дрона через інструмент Водоспад - і аналог, і цифра",
+      "publishedAt": "2026-12-18T11:22:05Z",
+      "url": "https://www.youtube.com/shorts/cCLAtAK_Ejg",
+      "thumbnail": "https://i.ytimg.com/vi/cCLAtAK_Ejg/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/cCLAtAK_Ejg/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/cCLAtAK_Ejg/hq720.jpg",
+        "https://i.ytimg.com/vi/cCLAtAK_Ejg/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/cCLAtAK_Ejg"
+    },
     {
       "id": "rtaqEIzfRsw",
       "title": "​Ми оновили процес підключення вашого D·Vision SDR до ПК для функції віддаленого керування.",
@@ -147,19 +160,6 @@
         "https://i.ytimg.com/vi/_DFyEEwfpjM/hqdefault.jpg"
       ],
       "embedUrl": "https://www.youtube-nocookie.com/embed/_DFyEEwfpjM"
-    },
-    {
-      "id": "3r4hfHI4p7I",
-      "title": "D·Vision SDR: Новий інструмент \"Пошук\"",
-      "publishedAt": "2026-09-30T06:58:32Z",
-      "url": "https://www.youtube.com/shorts/3r4hfHI4p7I",
-      "thumbnail": "https://i.ytimg.com/vi/3r4hfHI4p7I/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/3r4hfHI4p7I/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/3r4hfHI4p7I/hq720.jpg",
-        "https://i.ytimg.com/vi/3r4hfHI4p7I/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/3r4hfHI4p7I"
     }
   ]
 }
