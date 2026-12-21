@@ -2635,21 +2635,11 @@ img.tool-media {
   border: 1px solid var(--line);
 }
 
-/* Sold out: a strong amber (caution) tag that reads at a glance, larger than the other tags. */
-.order-item-tag.order-item-tag-out-of-stock {
+/* Sold out: an amber (caution) tag, the same size as the other tags. */
+.order-item-tag-out-of-stock {
   background: #f59e0b;
   color: #1a1203;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
-}
-
-@media (min-width: 760px) {
-  .order-item-tag.order-item-tag-out-of-stock {
-    font-size: 15px;
-    padding: 11px 18px;
-  }
 }
 
 /* Order button of a sold-out item: greyed out and not clickable. */
