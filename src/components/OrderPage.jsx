@@ -39,6 +39,25 @@ export function ItemPhoto({ item, order }) {
   );
 }
 
+// The order button; a sold-out or unavailable item gets a disabled button that cannot be clicked.
+function OrderButton({ item, order, orderLabel, className, href, onClick }) {
+  if (item.available === false) {
+    const label = item.soldOut
+      ? (item.language === "en" ? "Sold out" : "Розпродано")
+      : (order.unavailableLabel || (item.language === "en" ? "Not available to order" : "Недоступний для замовлення"));
+    return (
+      <button type="button" className={`btn btn-primary ${className} is-sold-out`} disabled>
+        <span>{label}</span>
+      </button>
+    );
+  }
+  return (
+    <a className={`btn btn-primary ${className}`} href={href} onClick={onClick}>
+      <span>{orderLabel}</span>
+    </a>
+  );
+}
+
 export function ItemModel({ item, order }) {
   if (!item.model) return null;
   const models = item.model.split(", ");
@@ -215,9 +234,7 @@ function OrderItem({ item, order, orderLabel, onNavigate }) {
           <h3>{item.name}</h3>
           <ItemModel item={item} order={order} />
           <p className="order-item-short">{item.short}</p>
-          <a className="btn btn-primary order-item-cta-mobile" href={cartHref} onClick={goToCart}>
-            <span>{item.available === false ? (order.unavailableLabel || "Недоступний для замовлення") : orderLabel}</span>
-          </a>
+          <OrderButton item={item} order={order} orderLabel={orderLabel} className="order-item-cta-mobile" href={cartHref} onClick={goToCart} />
           {firstGroup ? <CharacteristicsTable title={firstGroup.title} rows={firstGroup.rows} /> : null}
         </div>
       </div>
@@ -243,9 +260,7 @@ function OrderItem({ item, order, orderLabel, onNavigate }) {
 
       {item.price ? <PriceBlock netPrices={item.netPrices} language={item.language} label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} futureNote={order.futurePriceNote} /> : null}
 
-      <a className="btn btn-primary order-item-cta" href={cartHref} onClick={goToCart}>
-        <span>{item.available === false ? (order.unavailableLabel || "Недоступний для замовлення") : orderLabel}</span>
-      </a>
+      <OrderButton item={item} order={order} orderLabel={orderLabel} className="order-item-cta" href={cartHref} onClick={goToCart} />
     </motion.article>
   );
 }
@@ -276,9 +291,7 @@ function PartItem({ item, order, orderLabel, onNavigate }) {
         <DescriptionScroll label={item.descriptionLabel || order.descriptionLabel} paragraphs={item.description} />
         <div className="order-part-buy">
           {item.price ? <PriceBlock netPrices={item.netPrices} language={item.language} label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} futureNote={order.futurePriceNote} /> : null}
-          <a className="btn btn-primary order-part-cta" href={cartHref} onClick={goToCart}>
-            <span>{item.available === false ? (order.unavailableLabel || "Недоступний для замовлення") : orderLabel}</span>
-          </a>
+          <OrderButton item={item} order={order} orderLabel={orderLabel} className="order-part-cta" href={cartHref} onClick={goToCart} />
         </div>
       </div>
     </motion.article>

@@ -2635,6 +2635,49 @@ img.tool-media {
   border: 1px solid var(--line);
 }
 
+/* Sold out: a strong amber (caution) tag that reads at a glance, larger than the other tags. */
+.order-item-tag.order-item-tag-out-of-stock {
+  background: #f59e0b;
+  color: #1a1203;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+}
+
+@media (min-width: 760px) {
+  .order-item-tag.order-item-tag-out-of-stock {
+    font-size: 15px;
+    padding: 11px 18px;
+  }
+}
+
+/* Order button of a sold-out item: greyed out and not clickable. */
+.btn.is-sold-out,
+.btn.is-sold-out:hover,
+.btn.is-sold-out:focus-visible,
+.btn.is-sold-out:active {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--line);
+  box-shadow: none;
+  transform: none;
+  cursor: not-allowed;
+  font: inherit;
+  font-weight: 800;
+}
+
+.cart-sold-out {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #f59e0b;
+  color: #1a1203;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .order-item-photo svg {
   width: 42px;
   height: 42px;

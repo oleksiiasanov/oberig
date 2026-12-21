@@ -404,7 +404,11 @@ export function CartPage({ content, search, onNavigate }) {
             {renderPrice(item)}
           </span>
         </button>
-        {item.cableLengths?.length ? null : (
+        {item.available === false ? (
+          <div className="cart-row-controls">
+            <span className="cart-sold-out">{item.soldOut ? (item.language === "en" ? "Sold out" : "Розпродано") : (item.language === "en" ? "Not available to order" : "Недоступний для замовлення")}</span>
+          </div>
+        ) : item.cableLengths?.length ? null : (
           <div className="cart-row-controls">
             <QuantitySelect
               reset={quantityRevision}
@@ -417,7 +421,7 @@ export function CartPage({ content, search, onNavigate }) {
             {qty > 0 ? <AddedBadge label={cart.addedLabel} /> : null}
           </div>
         )}
-        {renderLengths(item)}
+        {item.available === false ? null : renderLengths(item)}
       </article>
     );
   };
