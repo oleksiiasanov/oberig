@@ -1,4 +1,5 @@
 import { PRICES_2027, beforeNewPrices } from '../data/prices2027.js';
+import { CATALOG_EN } from '../data/catalogEn.js';
 export const CATALOG_API = 'https://api.dvision.com.ua';
 // Next year's price in the same shape as `price`, until that date arrives (Kyiv time).
 export function futurePrice(id, variants, format, language='uk', prices=PRICES_2027, now=new Date()) {
@@ -15,17 +16,26 @@ export async function loadCatalog(fetchImpl = fetch) {
   if(data.version!==2 || !Array.isArray(data.items))throw new Error('catalog_unavailable');
   return data;
 }
-export function catalogItems(data, language='uk') {
+// Tag text per stock status, so every language shows the same status.
+export const STATUS_TAGS = {
+  uk: { 'in-stock': 'В наявності', 'out-of-stock': 'Розпродано', preorder: 'Передзамовлення' },
+  en: { 'in-stock': 'In stock', 'out-of-stock': 'Sold out', preorder: 'Pre-order' },
+};
+export function catalogItems(data, language='uk', fallbackEn=CATALOG_EN) {
   const format = minor => `${(minor/100).toLocaleString(language==='uk'?'uk-UA':'en-US',{maximumFractionDigits:2})} ${language==='uk'?'грн':'UAH'}`;
   return (data?.items || []).map(item=>{
-    const uk=item.content.uk,en=item.content.en;
+    const uk=item.content.uk,en=item.content.en?.name ? item.content.en : fallbackEn[item.id];
     const content=language==='en' && en?.name ? {...uk,...en} : uk;
+    // The stock status is set once, on the Ukrainian entry; an out-of-date English entry must not override it.
+    const tagStatus=uk.tagStatus || content.tagStatus;
+    const soldOut=tagStatus==='out-of-stock';
+    const tag=uk.tag ? (STATUS_TAGS[language==='en'?'en':'uk'][tagStatus] || content.tag || uk.tag) : content.tag;
     const variants=item.variants;
     const variable=variants.some(v=>v.cableLengthM!==undefined);
     const netPrices = Object.fromEntries(variants.filter(v => v.netPriceMinor > 0).map(v => [
       v.cableLengthM === undefined ? "single" : `${v.cableLengthM} ${language === "uk" ? "м" : "m"}`, format(v.netPriceMinor)
     ]));
-    return {...content,netPrices,language,id:item.id,displayGroup:item.displayGroup === 'ADDITIONAL' ? 'ADDITIONAL' : 'MAIN',available:item.available,variants,photo:item.imageId?`${CATALOG_API}/catalog/images/${item.imageId}`:null,futurePrice:futurePrice(item.id,variants,format,language),
+    return {...content,tag,tagStatus,soldOut,netPrices,language,id:item.id,displayGroup:item.displayGroup === 'ADDITIONAL' ? 'ADDITIONAL' : 'MAIN',available:soldOut ? false : item.available,variants,photo:item.imageId?`${CATALOG_API}/catalog/images/${item.imageId}`:null,futurePrice:futurePrice(item.id,variants,format,language),
       ...(variable ? {cableLengths:variants.map(v=>v.cableLengthM),price:variants.map(v=>[`${v.cableLengthM} ${language==='uk'?'м':'m'}`,format(v.priceMinor)])} : {price:format(variants[0].priceMinor)})};
   });
 }
