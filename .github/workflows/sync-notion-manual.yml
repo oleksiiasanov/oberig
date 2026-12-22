@@ -34,13 +34,13 @@ jobs:
 
       - name: Commit generated manual
         run: |
-          if git diff --quiet -- src/data/manual.generated.json; then
+          if [ -z "$(git status --porcelain -- src/data/manual.generated.json public/manual-videos)" ]; then
             echo "Manual is already up to date."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/data/manual.generated.json
+          git add src/data/manual.generated.json public/manual-videos
           git commit -m "chore: sync Notion manual"
           git push

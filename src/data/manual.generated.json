@@ -3,8 +3,8 @@
   "sourceUrl": "https://righteous-inch-4a5.notion.site/SDR-374874c8aa8d80d9a786f2adfeb50383",
   "pageId": "374874c8-aa8d-80d9-a786-f2adfeb50383",
   "title": "Посібник користувача D·Vision SDR",
-  "syncedAt": "2026-12-22T08:49:50.196Z",
-  "lastEditedAt": "2026-12-08T18:43:02.842Z",
+  "syncedAt": "2026-12-22T13:52:10.021Z",
+  "lastEditedAt": "2026-12-22T13:49:01.178Z",
   "blocks": [
     {
       "id": "3a3874c8-aa8d-80df-ba6d-ccda1514121b",
@@ -2190,6 +2190,16 @@
       "type": "heading_2"
     },
     {
+      "id": "43e874c8-aa8d-802d-8638-e266aaebabb9",
+      "richText": [
+        {
+          "text": "Оновлення через ПК (Windows)"
+        }
+      ],
+      "children": [],
+      "type": "heading_3"
+    },
+    {
       "id": "42d874c8-aa8d-8028-ae9b-e5690c6289f5",
       "richText": [],
       "children": [
@@ -2234,6 +2244,17 @@
       ],
       "icon": "❗",
       "type": "callout"
+    },
+    {
+      "id": "43e874c8-aa8d-80bd-8d4f-d8debffc7e06",
+      "type": "video",
+      "caption": [],
+      "richText": [],
+      "children": [],
+      "src": "/manual-videos/bd50d327-6755-431a-bdf8-b11be84aeccf.mp4",
+      "poster": "/manual-videos/500f27e4-ec08-40be-8749-ce5479f6c65d.jpg",
+      "height": 1820,
+      "width": 1024
     },
     {
       "id": "3f1874c8-aa8d-80e2-9807-c0235b47dded",
@@ -2355,6 +2376,37 @@
       "caption": [],
       "richText": [],
       "children": []
+    },
+    {
+      "id": "43e874c8-aa8d-8013-8848-e172c48b0848",
+      "richText": [
+        {
+          "text": "Оновлення через смартфон (Android 14+)"
+        }
+      ],
+      "children": [],
+      "type": "heading_3"
+    },
+    {
+      "id": "43e874c8-aa8d-8038-9fff-d2f1b084f128",
+      "richText": [
+        {
+          "text": "Доступно оновлення прошивки через Андроід телефон. Деталі у відео"
+        }
+      ],
+      "children": [],
+      "type": "paragraph"
+    },
+    {
+      "id": "43e874c8-aa8d-8003-838b-d802551877ee",
+      "type": "video",
+      "caption": [],
+      "richText": [],
+      "children": [],
+      "src": "/manual-videos/2b1bacd0-7a44-4c35-b07d-9f40eb03654c.mp4",
+      "poster": "/manual-videos/0af64177-bd05-49ab-be4e-a21c4a05f3d4.jpg",
+      "height": 1820,
+      "width": 1024
     },
     {
       "id": "374874c8-aa8d-80e2-9935-dca5efdcd5af",

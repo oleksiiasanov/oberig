@@ -1328,5 +1328,8 @@
     }
   ],
   "Оновлення програмного забезпечення": "Software update",
+  "Оновлення через ПК (Windows)": "Update via PC (Windows)",
+  "Оновлення через смартфон (Android 14+)": "Update via smartphone (Android 14+)",
+  "Доступно оновлення прошивки через Андроід телефон. Деталі у відео": "The firmware can also be updated from an Android phone. See the video for details.",
   "Аналогове відео: приймання та перегляд зображення у діапазоні 540–6000 МГц — близько 5 км; вище 6000 МГц — 3,5–5 км. \n\nЦифровий сигнал (DJI Mavic) — до 2,5 км. \n\n⚠️ Значення наведені для штатних антен і сприятливих умов на відкритій місцевості та не є гарантованими для будь-якого сценарію. На фактичну дальність впливають потужність і висота передавача, частота, рельєф, забудова, рослинність, радіозавади та положення пристрою.": "Analog video: receiving and viewing the picture in the 540–6000 MHz range — about 5 km; above 6000 MHz — 3.5–5 km. \n\nDigital signal (DJI Mavic) — up to 2.5 km. \n\n⚠️ These values apply to the stock antennas in favorable open-terrain conditions and are not guaranteed for every scenario. Actual range depends on transmitter power and height, frequency, terrain, buildings, vegetation, radio interference and the position of the device."
 }

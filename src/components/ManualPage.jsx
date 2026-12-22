@@ -140,6 +140,25 @@ function ManualBlock({ block }) {
           ) : null}
         </figure>
       ) : null;
+    case "video":
+      return (
+        <figure className="manual-video">
+          <video
+            src={block.src}
+            poster={block.poster}
+            style={block.width && block.height ? { "--video-ratio": block.width / block.height } : undefined}
+            aria-label={plainText(block.caption) || undefined}
+            controls
+            playsInline
+            preload={block.poster ? "none" : "metadata"}
+          />
+          {block.caption?.length ? (
+            <figcaption>
+              <RichText value={block.caption} />
+            </figcaption>
+          ) : null}
+        </figure>
+      );
     case "table":
       return block.rows?.length ? (
         <div className="manual-table-wrap">

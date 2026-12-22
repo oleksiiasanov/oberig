@@ -2483,6 +2483,17 @@ img.tool-media {
   border-radius: 8px;
 }
 
+/* Uploaded videos keep their own shape: full text width on phones, never taller than the screen. */
+.manual-reader .manual-video video {
+  display: block;
+  width: min(100%, calc(80vh * var(--video-ratio, 1.7778)));
+  width: min(100%, calc(80svh * var(--video-ratio, 1.7778)));
+  height: auto;
+  aspect-ratio: var(--video-ratio, auto);
+  border-radius: 8px;
+  background: var(--bg-deep);
+}
+
 .manual-reader figcaption {
   margin-top: 8px;
   color: var(--dim);
