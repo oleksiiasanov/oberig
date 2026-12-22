@@ -3,8 +3,21 @@
   "channelId": "UC61jQoJOY_oYMvudg1mR42w",
   "channelTitle": "D·Vision SDR",
   "handle": "@D·VisionSDR",
-  "syncedAt": "2026-12-21T09:32:34.598Z",
+  "syncedAt": "2026-12-22T09:27:30.479Z",
   "items": [
+    {
+      "id": "9PdGy7QaqlU",
+      "title": "​Для користувачів D·Vision SDR доступна опція оцінки наближення та віддалення дронів Mavic.",
+      "publishedAt": "2026-12-21T11:53:41Z",
+      "url": "https://www.youtube.com/shorts/9PdGy7QaqlU",
+      "thumbnail": "https://i.ytimg.com/vi/9PdGy7QaqlU/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/9PdGy7QaqlU/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/9PdGy7QaqlU/hq720.jpg",
+        "https://i.ytimg.com/vi/9PdGy7QaqlU/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/9PdGy7QaqlU"
+    },
     {
       "id": "cCLAtAK_Ejg",
       "title": "Перегляд виявленого дрона через інструмент Водоспад - і аналог, і цифра",
@@ -147,19 +160,6 @@
         "https://i.ytimg.com/vi/G4NpKcNPwD4/hqdefault.jpg"
       ],
       "embedUrl": "https://www.youtube-nocookie.com/embed/G4NpKcNPwD4"
-    },
-    {
-      "id": "_DFyEEwfpjM",
-      "title": "Додаткові функції сканування D·Vision SDR: 'свій', моніторинг конкретної частоти, звуження діапазону",
-      "publishedAt": "2026-10-04T11:56:38Z",
-      "url": "https://www.youtube.com/shorts/_DFyEEwfpjM",
-      "thumbnail": "https://i.ytimg.com/vi/_DFyEEwfpjM/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/_DFyEEwfpjM/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/_DFyEEwfpjM/hq720.jpg",
-        "https://i.ytimg.com/vi/_DFyEEwfpjM/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/_DFyEEwfpjM"
     }
   ]
 }
