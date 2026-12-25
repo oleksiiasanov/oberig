@@ -3,8 +3,21 @@
   "channelId": "UC61jQoJOY_oYMvudg1mR42w",
   "channelTitle": "D·Vision SDR",
   "handle": "@D·VisionSDR",
-  "syncedAt": "2026-12-24T09:14:39.982Z",
+  "syncedAt": "2026-12-25T09:25:33.477Z",
   "items": [
+    {
+      "id": "OgcNBx2HT34",
+      "title": "Детектор D·Vision SDR готовий до роботи одразу 'з коробки' - зарядіть і починайте сканування.",
+      "publishedAt": "2026-12-25T08:36:26Z",
+      "url": "https://www.youtube.com/shorts/OgcNBx2HT34",
+      "thumbnail": "https://i.ytimg.com/vi/OgcNBx2HT34/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/OgcNBx2HT34/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/OgcNBx2HT34/hq720.jpg",
+        "https://i.ytimg.com/vi/OgcNBx2HT34/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/OgcNBx2HT34"
+    },
     {
       "id": "9PdGy7QaqlU",
       "title": "​Для користувачів D·Vision SDR доступна опція оцінки наближення та віддалення дронів Mavic.",
@@ -147,19 +160,6 @@
         "https://i.ytimg.com/vi/N2ekCBInMGE/hqdefault.jpg"
       ],
       "embedUrl": "https://www.youtube-nocookie.com/embed/N2ekCBInMGE"
-    },
-    {
-      "id": "G4NpKcNPwD4",
-      "title": "Кріплення на систему MOLLE для D·Vision SDR",
-      "publishedAt": "2026-10-10T12:25:02Z",
-      "url": "https://www.youtube.com/shorts/G4NpKcNPwD4",
-      "thumbnail": "https://i.ytimg.com/vi/G4NpKcNPwD4/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/G4NpKcNPwD4/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/G4NpKcNPwD4/hq720.jpg",
-        "https://i.ytimg.com/vi/G4NpKcNPwD4/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/G4NpKcNPwD4"
     }
   ]
 }
