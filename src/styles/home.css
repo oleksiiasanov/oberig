@@ -1,6 +1,6 @@
 /*
  * Home page, from the Figma frames "Home (Green dark)" / "Home (Green light)" (1600px wide).
- * Desktop values are the Figma values; below 1100px two-column sections stack.
+ * The layout follows Figma; sizes are smaller at the owner's request. Below 1100px two-column sections stack.
  */
 
 .home {
@@ -37,12 +37,38 @@
 
 .home-divider {
   height: 0;
-  margin: 0 var(--section-x);
+  /* Figma's divider is a 0px-high line: it adds no height to the page. */
+  margin: 0 calc(var(--section-x) + var(--container-x)) -1px;
   border: 0;
   border-top: 1px solid var(--border-subtle);
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: one photo behind the whole section, dark in both themes ---------- */
+
+.home-hero {
+  --bg-page: #10150f;
+  --text-primary: #f0f3e9;
+  --accent-text: #cce68b;
+  --surface-tag: rgb(43 47 43 / 85%);
+  --surface-accent-subtle: #2c3823;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 760px;
+  color: var(--text-primary);
+  background:
+    linear-gradient(180deg, transparent 38%, #10150f 60%),
+    #10150f url("/design/home/hero-photo-mobile.webp") 50% -40px / 100% auto no-repeat;
+}
+
+@media (min-width: 600px) {
+  .home-hero {
+    background:
+      linear-gradient(180deg, transparent 48%, #10150f 64%),
+      #10150f url("/design/home/hero-photo.webp") 100% 0 / max(100%, 977px) auto no-repeat;
+  }
+}
 
 .home-hero-text {
   display: flex;
@@ -54,18 +80,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-s);
-}
-
-.home-hero-media {
-  display: grid;
-  place-items: center;
-  min-height: 320px;
-}
-
-.home-hero-media img {
-  width: 100%;
-  max-height: 584px;
-  object-fit: contain;
 }
 
 /* ---------- Key advantages ---------- */
@@ -109,7 +123,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   height: 280px;
   overflow: hidden;
   padding: 32px 28px;
@@ -123,10 +136,29 @@
   margin: 0;
 }
 
+.adv-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.adv-gap-8 {
+  gap: 8px;
+}
+
+.adv-gap-10 {
+  gap: 10px;
+}
+
+.adv-gap-16 {
+  gap: 16px;
+}
+
 .adv-icon {
+  flex: none;
   width: 48px;
   height: 48px;
-  margin-bottom: 8px;
 }
 
 .adv-label {
@@ -137,9 +169,18 @@
 
 .adv-value {
   font-size: clamp(32px, 2.75vw, 44px);
-  white-space: nowrap;
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.adv-value-tight {
+  line-height: 1;
+}
+
+/* Figma narrows the space between "500-8700" and "МГц". */
+.adv-narrow-space {
+  letter-spacing: -0.1em;
 }
 
 .adv-title {
@@ -157,9 +198,11 @@
   line-height: 1.3;
 }
 
+/* Card 1: text sits at the bottom; the detector photo hangs in from above. */
 .adv-card-range {
   justify-content: flex-end;
-  padding-bottom: 64px;
+  gap: 10px;
+  padding: 32px 28px 64px;
 }
 
 .adv-range-device {
@@ -177,13 +220,16 @@
 .adv-range-screen {
   position: absolute;
   top: -86px;
-  left: calc(50% - 38.5px);
+  left: 90px;
   width: 257px;
   height: 159px;
   max-width: none;
   object-fit: cover;
   object-position: bottom;
-  transform: translateX(-50%);
+}
+
+.adv-card-coverage {
+  gap: 16px;
 }
 
 .adv-card-digital {
@@ -195,13 +241,19 @@
   gap: 32px;
 }
 
-.adv-drones .adv-icon {
-  margin: 0;
+.adv-card-autonomy {
+  gap: 8px;
+  padding: 48px 28px;
 }
 
+.adv-card-distance {
+  padding: 48px 28px;
+}
+
+/* Card 6: title on top, the laptop photo runs off the bottom edge. */
 .adv-card-station {
   justify-content: flex-start;
-  gap: 8px;
+  gap: 32px;
 }
 
 .adv-laptop {
@@ -209,9 +261,8 @@
   width: 534px;
   height: 329px;
   max-width: none;
-  margin-top: 24px;
   object-fit: cover;
-  object-position: top;
+  object-position: bottom;
 }
 
 /* ---------- About (second hero) ---------- */
@@ -222,9 +273,9 @@
 }
 
 .home-about-media img {
-  width: auto;
+  width: 252px;
   height: 420px;
-  object-fit: contain;
+  object-fit: cover;
   object-position: bottom;
 }
 
@@ -237,7 +288,7 @@
 .home-about-title {
   margin: 0;
   color: var(--text-primary);
-  font-size: clamp(24px, 2.4vw, 32px);
+  font-size: 24px;
   font-weight: 800;
   line-height: 1.2;
 }
@@ -245,7 +296,7 @@
 .home-about-lead {
   margin: -12px 0 8px;
   color: var(--text-primary);
-  font-size: clamp(18px, 1.8vw, 24px);
+  font-size: 18px;
   line-height: 1.2;
 }
 
@@ -257,6 +308,11 @@
 
 .product-track {
   margin-right: calc(-1 * var(--section-x));
+}
+
+.home-products .ds-carousel-arrows,
+.home-videos .ds-carousel-arrows {
+  margin-top: -16px;
 }
 
 .product-card {
@@ -291,13 +347,25 @@
   padding: 0 32px;
 }
 
+/* One quiet name style for product cards on every page. Two lines each, so they all start at the same height. */
 .product-card-title {
+  min-height: 2lh;
   margin: 0;
   color: var(--text-primary);
-  font-size: clamp(22px, 2vw, 28px);
-  font-weight: 800;
-  line-height: normal;
+  font-size: var(--text-card-name);
+  font-weight: 500;
+  line-height: 1.35;
+  overflow-wrap: break-word;
   text-transform: uppercase;
+}
+
+.product-card-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.product-card-title a:hover {
+  color: var(--accent-text);
 }
 
 /* ---------- How the SDR platform works ---------- */
@@ -317,7 +385,7 @@
 .home-how-lead {
   margin: 0;
   color: var(--text-primary);
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 500;
   line-height: 1.3;
 }
@@ -518,11 +586,26 @@
   object-fit: cover;
 }
 
+/* A cut-out of the detector: shown whole, on the same light grey as the product photos. */
+.home-tool-media.is-cutout img {
+  padding: 0 4%;
+  background: radial-gradient(circle, #d6d6d6, #bebebe);
+  object-fit: contain;
+}
+
 .home-tool-text {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 32px;
   color: var(--text-primary);
+}
+
+.home-tool-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
 }
 
 .home-tool-heading {
@@ -533,7 +616,7 @@
 
 .home-tool-title {
   margin: 0;
-  font-size: clamp(22px, 2vw, 28px);
+  font-size: var(--text-h3);
   font-weight: 800;
   line-height: 1.2;
   text-transform: uppercase;
@@ -541,7 +624,7 @@
 
 .home-tool-lead {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--text-title);
   line-height: 1.3;
 }
 
@@ -554,7 +637,7 @@
 
 .home-tool-points-title {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   line-height: 1.2;
   text-transform: uppercase;
@@ -569,18 +652,19 @@
 }
 
 .home-tool-points li {
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.3;
+}
+
+/* Figma sets the second line of every list a touch tighter. */
+.home-tool-points li:nth-child(2) {
+  letter-spacing: -0.48px;
 }
 
 .home-tool-points li + li {
   margin-top: 24px;
   padding-top: 24px;
   border-top: 1px solid var(--border-subtle);
-}
-
-.home-tool-text .ds-button {
-  margin-top: 16px;
 }
 
 /* ---------- Social banner ---------- */
@@ -594,9 +678,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
+  gap: 12px;
   overflow: hidden;
-  padding: 64px 20px;
+  padding: 32px 20px;
   border-radius: var(--radius-section) 0 var(--radius-section) 0;
   background: var(--surface-banner);
 }
@@ -614,18 +698,22 @@
   position: relative;
 }
 
+/* The size of the tool titles ("Тест РЕБ"), smaller than the section titles. */
 .home-banner-title {
   color: var(--text-on-banner);
+  font-size: var(--text-h3);
 }
 
+/* The same icon size and spacing as in the footer. */
 .home-banner-socials {
   display: flex;
-  gap: 24px;
+  gap: 4px;
 }
 
 .home-banner-socials a {
-  width: 56px;
-  height: 56px;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
 }
 
 /* The banner is always light green: keep its icons dark in both themes. */
@@ -640,9 +728,12 @@
   margin-right: calc(-1 * var(--section-x));
 }
 
-.video-card a {
+.video-card button {
   position: relative;
   display: block;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
   width: min(408px, 82vw);
   aspect-ratio: 1;
   overflow: hidden;
@@ -676,9 +767,74 @@
   inset: -8.33% -13.89% -19.44% -13.89%;
 }
 
-.video-card a:hover .video-card-fade,
-.video-card a:focus-visible .video-card-fade {
+.video-card button:hover .video-card-fade,
+.video-card button:focus-visible .video-card-fade {
   opacity: 0.2;
+}
+
+/* Phones: the player takes the whole screen, with the close button in its own bar, clear of YouTube's buttons. */
+.video-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  overflow: hidden;
+  border: 0;
+  background: #10150f;
+}
+
+.video-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.video-dialog::backdrop {
+  background: rgb(16 21 15 / 85%);
+}
+
+.video-dialog iframe {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #10150f;
+}
+
+.video-dialog-close {
+  flex: none;
+  align-self: flex-end;
+  width: 44px;
+  height: 44px;
+  margin: 6px 12px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 16%);
+  color: #ffffff;
+  cursor: pointer;
+}
+
+/* Larger screens: a vertical video as tall as the screen allows, with the close button above it. */
+@media (min-width: 768px) {
+  .video-dialog {
+    width: min(calc(100vw - 32px), calc((100dvh - 104px) * 9 / 16));
+    height: auto;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    background: none;
+  }
+
+  .video-dialog iframe {
+    flex: none;
+    aspect-ratio: 9 / 16;
+  }
+
+  .video-dialog-close {
+    margin: 0 0 8px;
+  }
 }
 
 /* ---------- Comparison table ---------- */
@@ -689,35 +845,35 @@
   gap: 40px;
 }
 
-.compare-scroll {
-  overflow-x: auto;
+/* Phones: no sideways scroll. Each row has its name on top and the two detectors side by side under it. */
+.compare-table {
+  display: block;
+  color: var(--text-primary);
 }
 
-.compare-table {
-  width: 100%;
-  min-width: 760px;
-  border-collapse: collapse;
-  color: var(--text-primary);
-  table-layout: fixed;
+.compare-table thead,
+.compare-table tbody {
+  display: block;
+}
+
+.compare-table tr {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .compare-table td,
 .compare-table th {
-  padding: 0 24px;
+  padding: 14px 10px;
   text-align: center;
-  vertical-align: middle;
 }
 
 .compare-table thead th {
-  padding-top: 32px;
-  padding-bottom: 32px;
+  padding: 24px 10px 20px;
   font-weight: inherit;
 }
 
-.compare-table thead td,
-.compare-table tbody th {
-  width: 26.67%;
-  padding-left: 0;
+.compare-table thead td {
+  display: none;
 }
 
 .compare-table .is-ours {
@@ -725,113 +881,274 @@
 }
 
 .compare-table thead .is-ours {
-  border-top-left-radius: var(--radius-section);
+  border-top-left-radius: var(--radius-m);
 }
 
 .compare-table tbody tr:last-child .is-ours {
-  border-bottom-right-radius: var(--radius-section);
+  border-bottom-left-radius: var(--radius-m);
 }
 
 .compare-device {
-  height: 120px;
-  margin: 0 auto 32px;
+  height: 88px;
+  margin: 0 auto 16px;
 }
 
 .compare-device-ours {
-  width: 76px;
+  width: 56px;
 }
 
 .compare-device-theirs {
-  width: 60px;
+  width: 44px;
 }
 
 .compare-name,
 .compare-basis {
   display: block;
-  line-height: 32px;
+  line-height: 1.35;
 }
 
 .compare-name {
-  font-size: 24px;
+  font-size: 16px;
   font-weight: 800;
 }
 
 .compare-basis {
-  margin-top: 8px;
+  margin-top: 6px;
   color: var(--text-secondary);
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .compare-table thead .is-ours .compare-basis {
-  color: var(--accent-primary);
-}
-
-.compare-table tbody tr {
-  height: 96px;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.compare-table tbody tr:first-child {
-  height: 128px;
-}
-
-.compare-table tbody tr:last-child {
-  border-bottom: 1px solid var(--border-subtle);
+  color: var(--accent-text);
 }
 
 .compare-table tbody th {
-  font-size: 18px;
-  font-weight: 600;
-  line-height: 32px;
-  text-align: left;
+  grid-column: 1 / -1;
+  padding: 10px;
+  background: var(--surface-section);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
 .compare-table tbody td {
+  display: block;
+  align-content: center;
   color: var(--text-secondary);
-  font-size: 20px;
+  font-size: 14px;
   font-weight: 500;
-  line-height: 32px;
+  line-height: 1.45;
+}
+
+.compare-table tbody .is-ours {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* Larger screens: the table of the design. */
+@media (min-width: 768px) {
+  .compare-table {
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .compare-table thead {
+    display: table-header-group;
+  }
+
+  .compare-table tbody {
+    display: table-row-group;
+  }
+
+  .compare-table tr {
+    display: table-row;
+  }
+
+  .compare-table thead td,
+  .compare-table tbody td {
+    display: table-cell;
+  }
+
+  .compare-table tbody th {
+    background: none;
+  }
+
+  .compare-table tbody tr:last-child .is-ours {
+    border-bottom-left-radius: 0;
+  }
+
+  .compare-table tbody .is-ours {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .compare-table td,
+  .compare-table th {
+    padding: 0 24px;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .compare-table thead th {
+    padding-top: 32px;
+    padding-bottom: 32px;
+    font-weight: inherit;
+  }
+
+  .compare-table thead td,
+  .compare-table tbody th {
+    width: calc(400 / 1472 * 100%);
+    padding-left: 16px;
+  }
+
+  .compare-table thead th {
+    width: calc(528 / 1472 * 100%);
+  }
+
+  .compare-table thead th:last-child {
+    width: calc(544 / 1472 * 100%);
+  }
+
+  .compare-table th:last-child,
+  .compare-table td:last-child {
+    padding-right: 40px;
+  }
+
+  .compare-table .is-ours {
+    background: var(--surface-accent-subtle);
+  }
+
+  .compare-table thead .is-ours {
+    border-top-left-radius: var(--radius-section);
+  }
+
+  .compare-table tbody tr:last-child .is-ours {
+    border-bottom-right-radius: var(--radius-section);
+  }
+
+  .compare-device {
+    height: 120px;
+    margin: 0 auto 32px;
+  }
+
+  .compare-device-ours {
+    width: 76px;
+  }
+
+  .compare-device-theirs {
+    width: 60px;
+  }
+
+  .compare-name,
+  .compare-basis {
+    display: block;
+    line-height: 32px;
+  }
+
+  .compare-name {
+    font-size: var(--text-sum);
+    font-weight: 800;
+  }
+
+  .compare-basis {
+    margin-top: 8px;
+    color: var(--text-secondary);
+    font-size: var(--text-title);
+    font-weight: 700;
+  }
+
+  .compare-table thead .is-ours .compare-basis {
+    color: var(--accent-primary);
+  }
+
+  .compare-table tbody tr {
+    height: 96px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .compare-table tbody tr:first-child {
+    height: 128px;
+  }
+
+  /* Figma draws no divider between the first two rows. */
+  .compare-table tbody tr:nth-child(2) {
+    border-top: 0;
+  }
+
+  .compare-table tbody tr:last-child {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .compare-table tbody th {
+    font-size: var(--text-lead);
+    font-weight: 600;
+    line-height: 32px;
+    text-align: left;
+  }
+
+  .compare-table tbody td {
+    color: var(--text-secondary);
+    font-size: var(--text-title);
+    font-weight: 500;
+    line-height: 32px;
+  }
 }
 
 /* ---------- FAQ ---------- */
 
-.ds-accordion-faq {
-  gap: var(--space-2xs);
+.qa-list {
   width: 100%;
   max-width: 1068px;
   margin: 0 auto;
 }
 
-.ds-accordion-faq .ds-accordion-item {
-  display: flex;
-  flex-direction: column;
+.qa-item {
+  display: grid;
   gap: var(--space-s);
-  padding: var(--pad-card);
-  border-radius: var(--radius-m);
+  padding: 24px 0;
+  border-top: 1px solid var(--border-subtle);
 }
 
-.ds-accordion-faq .ds-accordion-item + .ds-accordion-item {
-  position: relative;
+.qa-item:first-child {
+  border-top: 0;
 }
 
-.ds-accordion-faq .ds-accordion-item + .ds-accordion-item::before {
-  position: absolute;
-  top: calc(-1 * var(--space-2xs) / 2 - 0.5px);
-  right: 0;
-  left: 0;
-  height: 1px;
-  background: var(--border-subtle);
-  content: "";
+.qa-item h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: 1.25;
 }
 
-.ds-accordion-faq .ds-accordion-item.is-open {
-  border-radius: 0;
-  background: var(--surface-tag);
+.qa-answer {
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: 1.45;
 }
 
-.ds-accordion-faq .ds-accordion-body {
-  letter-spacing: -0.48px;
+.qa-answer p,
+.qa-answer ul {
+  margin: 0;
+}
+
+.qa-answer ul {
+  display: grid;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+  padding-left: 20px;
+}
+
+/* From tablet landscape on: questions on the left, answers on the right. */
+@media (min-width: 900px) {
+  .qa-item {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 48px;
+    padding: 28px 0;
+  }
 }
 
 /* ---------- Tablet ---------- */
@@ -845,18 +1162,128 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 24px;
   }
+}
 
-  .home-banner {
-    padding: 96px 32px;
+/* ---------- Compact sizes for everything larger than a phone ---------- */
+
+@media (min-width: 768px) {
+  .home-panel {
+    gap: 36px;
   }
 
-  .home-banner-socials {
-    gap: 48px;
+  /* The whole card shrinks together, so the photos inside keep their place. */
+  .adv-card {
+    zoom: 0.8;
   }
 
-  .home-banner-socials a {
-    width: 64px;
+  .home-about-text,
+  .home-tool-text {
+    gap: 24px;
+  }
+
+  .home-about-title {
+    font-size: var(--text-h3);
+  }
+
+  .home-about-lead {
+    font-size: var(--text-lead);
+  }
+
+  .home-tool-copy {
+    gap: 12px;
+  }
+
+  .home-tool-points {
+    gap: 16px;
+  }
+
+  .home-tool-points li + li {
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+
+  /* The same small cards as in the catalog (shop.css). */
+  .ds-carousel {
+    gap: 20px;
+  }
+
+  .ds-carousel .product-card {
+    gap: 0;
+    width: 307px;
+    padding-bottom: 20px;
+  }
+
+  .ds-carousel .product-card-media {
+    height: auto;
+    padding: 40px 16px 16px;
+  }
+
+  .ds-carousel .product-card-media img {
+    height: 172px;
+  }
+
+  .ds-carousel .product-card-body {
+    gap: 16px;
+    padding: 0 20px;
+  }
+
+  .ds-carousel .ds-button {
+    height: 40px;
+    padding: 0 20px;
+    font-size: 13px;
+    letter-spacing: 0.9px;
+  }
+
+  .ds-arrow {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+
+  .video-card button {
+    width: 307px;
+  }
+
+  .video-card-play {
+    width: 56px;
+    height: 56px;
+  }
+
+  .compare-table thead th {
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .compare-device {
+    height: 96px;
+    margin-bottom: 20px;
+  }
+
+  .compare-device-ours {
+    width: 61px;
+  }
+
+  .compare-device-theirs {
+    width: 48px;
+  }
+
+  .compare-name,
+  .compare-basis,
+  .compare-table tbody th,
+  .compare-table tbody td {
+    line-height: 24px;
+  }
+
+  .compare-basis {
+    margin-top: 4px;
+  }
+
+  .compare-table tbody tr {
     height: 64px;
+  }
+
+  .compare-table tbody tr:first-child {
+    height: 84px;
   }
 }
 
@@ -883,40 +1310,44 @@
   }
 
   .home-hero {
-    padding: 64px var(--section-x);
+    justify-content: center;
+    min-height: min(100vh - 65px, 46.7vw, 720px);
+    padding: 48px var(--section-x);
+    background:
+      linear-gradient(90deg, rgb(16 21 15 / 90%), transparent 50%),
+      linear-gradient(0deg, #10150f, transparent 16%),
+      #10150f url("/design/home/hero-photo.webp") 100% 75% / cover no-repeat;
   }
 
   .home-hero-text {
     flex: 0 1 628px;
-    gap: 48px;
-    padding: 64px 0;
+    gap: 32px;
+    padding: 32px 0;
   }
 
   .home-hero-text .ds-tags {
-    margin-top: -16px;
+    margin-top: -8px;
   }
 
-  .home-hero-media {
-    flex: 1 1 0;
-    align-self: stretch;
-    min-height: 584px;
+  .home-hero .ds-h1-sub {
+    max-width: 440px;
   }
 
   .home-advantages {
-    padding: 64px var(--section-x) 48px;
+    padding: 48px var(--section-x) 36px;
   }
 
   .home-panel {
-    padding: 96px var(--container-x) 64px;
+    padding: 64px var(--container-x) 48px;
   }
 
   .adv-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 32px;
+    gap: 24px;
   }
 
   .home-about {
-    padding: 64px var(--section-x);
+    padding: 48px var(--section-x);
   }
 
   .home-about .home-split-media-first {
@@ -925,20 +1356,21 @@
 
   .home-about-media {
     flex: 1 1 0;
-    height: 600px;
+    height: 440px;
   }
 
   .home-about-media img {
-    height: 600px;
+    width: 264px;
+    height: 440px;
   }
 
   .home-about-text {
     flex: 0 1 628px;
-    padding: 64px 0;
+    padding: 32px 0;
   }
 
   .home-products {
-    padding: 64px var(--section-x);
+    padding: 48px var(--section-x);
   }
 
   .home-products .home-inner,
@@ -957,7 +1389,7 @@
   }
 
   .home-how {
-    padding: 64px var(--section-x) 128px;
+    padding: 48px var(--section-x) 96px;
   }
 
   .home-how-split {
@@ -980,20 +1412,20 @@
   }
 
   .home-how-diagram .sdr-diagram {
-    max-width: 628px;
+    max-width: 540px;
   }
 
   .home-tool {
-    padding: 64px var(--section-x);
+    padding: 48px var(--section-x);
   }
 
   .home-tool.is-first {
-    padding-top: 128px;
+    padding-top: 96px;
   }
 
   .home-tool:nth-child(2),
   .home-tool:nth-child(4) {
-    padding-bottom: 128px;
+    padding-bottom: 96px;
   }
 
   .home-tool-split {
@@ -1014,34 +1446,35 @@
     order: 2;
   }
 
+  /* The image slot is 480px wide, centred in its column, and as tall as the text (at least 440px). */
   .home-tool-media {
-    display: grid;
+    display: flex;
     flex: 1 1 0;
-    place-items: center;
+    align-self: stretch;
+    justify-content: center;
+    min-width: 0;
+    min-height: 440px;
     aspect-ratio: auto;
-    height: 600px;
   }
 
   .home-tool-media img {
-    width: min(100%, 628px);
+    flex: none;
+    width: min(100%, 480px);
+    height: auto;
+    align-self: stretch;
   }
 
   .home-tool-text {
     flex: 0 1 550px;
-    gap: 32px;
-  }
-
-  .home-tool-text .ds-button {
-    margin-top: 0;
   }
 
   .home-videos {
-    padding: 128px var(--section-x) 64px;
+    padding: 96px var(--section-x) 48px;
   }
 
   .home-compare {
-    gap: 64px;
-    padding: 64px;
+    gap: 48px;
+    padding: 48px 64px;
   }
 
   .compare-table {
@@ -1049,10 +1482,17 @@
   }
 
   .home-faq {
-    padding: 64px var(--section-x) 128px;
+    padding: 48px var(--section-x) 96px;
   }
 
   .home-faq .home-inner {
     padding: 0 var(--container-x);
+  }
+}
+
+/* From 1440px the Figma container padding (116px) applies unchanged. */
+@media (min-width: 1440px) {
+  .home {
+    --container-x: var(--pad-container);
   }
 }

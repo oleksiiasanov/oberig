@@ -83,6 +83,44 @@
   --shadow-default: 0 4px 10px rgba(0, 0, 0, 0.1);
   --shadow-card: 0 3px 30px rgba(0, 0, 0, 0.1);
 
+  /* Text sizes: phones first, larger screens below. Titles are 25-30% smaller than in Figma at the owner's request. */
+  --text-h1: 40px;
+  --text-h1-sub: 20px;
+  --text-h2: 26px;
+  --text-h3: 22px;
+  --text-block: 22px;
+  --text-title: 20px;
+  --text-sum: 24px;
+  --text-lead: 18px;
+  --text-body: 16px;
+  --text-button: 16px;
+  --text-card-name: min(15px, 4.3vw);
+  --text-tag: 10px;
+  --button-height: 52px;
+
   --font-sans: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --page-max: 1600px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --space-s: 18px;
+    --space-m: 24px;
+    --space-l: 36px;
+    --space-xl: 48px;
+    --pad-card: 18px;
+    --pad-gutter: 24px;
+    --pad-column-gutter: 80px;
+
+    --text-h1: 44px;
+    --text-h3: 20px;
+    --text-block: 18px;
+    --text-title: 16px;
+    --text-sum: 18px;
+    --text-lead: 16px;
+    --text-body: 15px;
+    --text-button: 14px;
+    --text-card-name: 14px;
+    --button-height: 44px;
+  }
 }

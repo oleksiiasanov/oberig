@@ -1,33 +1,18 @@
-import { useEffect, useMemo } from "react";
-import { motion } from "framer-motion";
-import { ArrowLeft } from "lucide-react";
-import { FinalCTA } from "./FinalCTA.jsx";
+import { useMemo } from "react";
+import { PageIntro } from "./info/PageIntro.jsx";
+import { InternalLink } from "./InternalLink.jsx";
+import { useLocalize } from "../lib/language.js";
 import { PostLink, PostMeta } from "./NewsPage.jsx";
-import { applyHeadMeta, getSortedPosts, hasInlineVideo, isExternalHref, parseInline, postMeta } from "../lib/newsMeta.js";
+import { getSortedPosts, hasInlineVideo, isExternalHref, parseInline } from "../lib/newsMeta.js";
 
 const MORE_NEWS_COUNT = 3;
 
-function BackLink({ news, onNavigate }) {
-  return (
-    <a
-      className="news-back"
-      href="/news"
-      onClick={(event) => {
-        event.preventDefault();
-        onNavigate("/news");
-      }}
-    >
-      <ArrowLeft aria-hidden="true" />
-      {news.backToNews}
-    </a>
-  );
-}
-
 function InlineText({ text }) {
+  const localize = useLocalize();
   return parseInline(text).map((part, index) =>
     part.href ? (
       <a
-        href={part.href}
+        href={localize(part.href)}
         target={isExternalHref(part.href) ? "_blank" : undefined}
         rel={isExternalHref(part.href) ? "noreferrer" : undefined}
         key={index}
@@ -100,50 +85,58 @@ export function NewsPostPage({ content, language, postId, onNavigate }) {
   const post = posts.find((item) => item.id === postId);
   const others = posts.filter((item) => item.id !== postId).slice(0, MORE_NEWS_COUNT);
 
-  useEffect(() => {
-    if (!post) return applyHeadMeta({ title: news.notFoundTitle, noindex: true });
-    return applyHeadMeta({ ...postMeta(post), type: "article" });
-  }, [post, news.notFoundTitle]);
+  const parents = [["/news", news.navLabel]];
 
   if (!post) {
     return (
-      <main className="service-page news-page">
-        <section className="section service-hero news-post">
-          <BackLink news={news} onNavigate={onNavigate} />
-          <h1>{news.notFoundTitle}</h1>
-          <p>{news.notFoundText}</p>
-        </section>
-        <FinalCTA content={content} />
+      <main className="shop info-page news-post-page">
+        <PageIntro
+          content={content}
+          parents={parents}
+          current={news.notFoundTitle}
+          title={news.notFoundTitle}
+          lead={news.notFoundText}
+          onNavigate={onNavigate}
+        >
+          <InternalLink className="ds-button" href="/news" onNavigate={onNavigate}>
+            {news.backToNews}
+          </InternalLink>
+        </PageIntro>
       </main>
     );
   }
 
   return (
-    <main className="service-page news-page">
-      <motion.article
-        className="section news-post"
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05, type: "spring", stiffness: 90, damping: 18 }}
-      >
-        <BackLink news={news} onNavigate={onNavigate} />
-        <PostMeta post={post} language={language} />
-        <h1>{post.title}</h1>
-        <p className="news-post-lead">{post.summary}</p>
+    <main className="shop info-page news-post-page">
+      <article className="news-post">
+        <PageIntro
+          content={content}
+          parents={parents}
+          current={post.title}
+          title={post.title}
+          lead={post.summary}
+          meta={<PostMeta post={post} language={language} />}
+          onNavigate={onNavigate}
+        />
         {post.image ? <img className="news-post-image" src={post.image} alt={post.title} /> : null}
         <PostBody post={post} />
         {post.video && !hasInlineVideo(post.body) ? <PostVideo video={post.video} title={post.title} /> : null}
-      </motion.article>
+        <InternalLink className="ds-button" href="/news" onNavigate={onNavigate}>
+          {news.backToNews}
+        </InternalLink>
+      </article>
 
       {others.length ? (
-        <section className="section news-more" aria-labelledby="news-more-title">
-          <h2 id="news-more-title">{news.moreNews}</h2>
+        <section className="news-more" aria-labelledby="news-more-title">
+          <h2 className="ds-h2 ds-h2-left" id="news-more-title">
+            {news.moreNews}
+          </h2>
           <ul className="news-more-list">
             {others.map((item) => (
               <li key={item.id}>
                 <PostLink post={item} className="news-roadmap-card" onNavigate={onNavigate}>
                   <PostMeta post={item} language={language} />
-                  <h3>{item.title}</h3>
+                  <h3 className="info-card-title">{item.title}</h3>
                   <p>{item.summary}</p>
                 </PostLink>
               </li>
@@ -151,8 +144,6 @@ export function NewsPostPage({ content, language, postId, onNavigate }) {
           </ul>
         </section>
       ) : null}
-
-      <FinalCTA content={content} />
     </main>
   );
 }

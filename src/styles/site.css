@@ -17,7 +17,7 @@ body::before {
 
 /* Undo the old global heading/paragraph styles inside the new design. Specificity stays at the
    element level, so these beat styles.css (loaded earlier) but never the component classes. */
-:where(.home, .site-footer-ds, .ds-header) :is(h1, h2, h3, p) {
+:where(.home, .shop, .product-page, .checkout, .kit-bar, .site-footer-ds, .ds-header) :is(h1, h2, h3, p) {
   max-width: none;
   color: inherit;
   font-family: inherit;
@@ -47,6 +47,14 @@ body::before {
   background: color-mix(in srgb, var(--bg-page) 92%, transparent);
   color: var(--text-primary);
   font-family: var(--font-sans);
+}
+
+/* The page behind an open menu is shifted up by the scroll distance; a sticky header would go with it. */
+.menu-open .site-header.ds-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
 }
 
 .ds-logo {
@@ -94,7 +102,22 @@ body::before {
 }
 
 .ds-header .header-controls {
-  gap: 12px;
+  gap: 8px;
+}
+
+/* The smallest phones (320px): a smaller logo and gaps, so the logo does not run into the language switcher. */
+.ds-header .ds-logo {
+  zoom: 0.8;
+}
+
+@media (min-width: 360px) {
+  .ds-header .ds-logo {
+    zoom: 1;
+  }
+
+  .ds-header .header-controls {
+    gap: 12px;
+  }
 }
 
 @media (min-width: 521px) {
@@ -183,12 +206,44 @@ body::before {
   opacity: 0.75;
 }
 
+/* Full bag: a filled icon on a 40px tile that sticks out of the 24px icon box, with the count inside the bag. */
+.ds-header .cart-link.is-full::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px 0 8px 0;
+  transform: translate(-50%, -50%);
+  background: var(--surface-product);
+  content: "";
+}
+
+/* Light theme: a white bag on a green tile. */
+:root[data-theme="light"] .ds-header .cart-link.is-full {
+  --surface-product: #5e7f2e;
+  --accent-text: #ffffff;
+  --text-on-badge: #172211;
+}
+
+.ds-header .cart-link.is-full .cart-link-icon {
+  position: relative;
+}
+
 .ds-header .cart-link-count {
-  top: -8px;
-  right: -10px;
-  background: var(--accent-primary);
-  color: var(--text-on-accent);
+  top: calc(50% + 2px);
+  right: auto;
+  left: 50%;
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--text-on-badge);
   font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: normal;
+  transform: translate(-50%, -50%);
 }
 
 .ds-header .menu-toggle {
@@ -203,52 +258,99 @@ body::before {
   border-color: var(--border-subtle);
 }
 
-.ds-header .drawer-head,
-.ds-header .drawer-close {
+.ds-header .drawer-head {
+  border-color: var(--border-subtle);
   color: var(--text-primary);
 }
 
-.ds-header .nav a,
-.ds-header .nav-dropdown-trigger {
+.ds-header .drawer-close {
+  border: 0;
+  background: none;
+}
+
+.ds-header .drawer-close .design-svg {
+  width: 24px;
+  height: 24px;
+}
+
+.ds-header .drawer-close .design-svg svg {
+  width: 100%;
+  height: 100%;
+}
+
+.ds-header .nav a {
   color: var(--text-primary);
   font-family: var(--font-sans);
   font-size: 16px;
   font-weight: 500;
 }
 
-.ds-header .nav-dropdown-toggle {
-  color: var(--text-primary);
+/* "Contacts": WhatsApp and social media. Phone menu: unfolds in place. Desktop: a panel under the link. */
+.contacts-menu {
+  position: relative;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.ds-header .nav-dropdown-chevron {
+.contacts-menu-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 64px;
+  padding: 18px 4px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: 500 16px/1.4 var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.contacts-menu-chevron {
   width: 12px;
   height: 12px;
+  margin-right: 16px;
   transition: transform 160ms ease;
 }
 
-.ds-header .nav-dropdown.is-open .nav-dropdown-chevron {
+.contacts-menu.is-open .contacts-menu-chevron {
   transform: rotate(180deg);
 }
 
-.ds-header .nav-dropdown-panel-inner {
-  border: 1px solid var(--border-subtle);
-  border-radius: 0 0 var(--radius-card) 0;
-  background: var(--bg-page);
-  box-shadow: var(--shadow-default);
+.contacts-menu-panel {
+  display: none;
 }
 
-.ds-header .nav-dropdown-panel-inner a {
-  color: var(--text-primary);
+.contacts-menu.is-open .contacts-menu-panel {
+  display: block;
 }
 
-.ds-header .nav-dropdown-panel-inner a:hover,
-.ds-header .nav-dropdown-panel-inner a:focus-visible {
+.contacts-menu-panel ul {
+  margin: 0;
+  padding: 0 0 12px;
+  list-style: none;
+}
+
+.ds-header .nav .contacts-menu-panel a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 0;
+  font-size: 16px;
+}
+
+.ds-header .nav .contacts-menu-panel a:hover,
+.ds-header .nav .contacts-menu-panel a:focus-visible {
   background: var(--surface-tag);
 }
 
-.ds-header .header-socials a {
-  color: var(--text-primary);
-  border-color: var(--border-subtle);
+.contacts-menu-panel .design-svg {
+  flex: none;
+  width: 28px;
+  height: 28px;
 }
 
 @media (min-width: 1040px) {
@@ -261,8 +363,7 @@ body::before {
     margin: 0 auto;
   }
 
-  .ds-header .nav a,
-  .ds-header .nav-dropdown-trigger {
+  .ds-header .nav a {
     min-height: 0;
     padding: 0;
     font-size: 14px;
@@ -272,8 +373,71 @@ body::before {
     gap: 32px;
   }
 
-  .ds-header .header-socials {
+  /* Figma: every control is 24px high, so the header is 20 + 24 + 20 + 1px border = 65px. */
+  .ds-header .language-current {
+    min-height: 0;
+    height: 24px;
+    padding: 0;
+  }
+
+  .ds-header .cart-link,
+  .ds-header .theme-toggle {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .ds-header .nav,
+  .ds-header .language-switcher {
+    display: flex;
+    line-height: normal;
+  }
+
+  .ds-header .language-current {
+    min-width: 0;
+  }
+
+  .ds-header .menu-toggle {
     display: none;
+  }
+
+  .contacts-menu {
+    border: 0;
+  }
+
+  .contacts-menu-trigger {
+    min-height: 0;
+    padding: 0;
+    font-size: 14px;
+    line-height: normal;
+  }
+
+  /* Figma shows the header links as plain text, without an arrow. */
+  .contacts-menu-chevron {
+    display: none;
+  }
+
+  /* The padding bridges the gap to the header's bottom edge, so the list stays open on the way down. */
+  .contacts-menu-panel {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 100;
+    padding-top: 24px;
+    transform: translateX(-50%);
+  }
+
+  .contacts-menu-panel ul {
+    min-width: 200px;
+    padding: 8px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0 0 var(--radius-card) 0;
+    background: var(--bg-page);
+    box-shadow: var(--shadow-default);
+  }
+
+  .ds-header .nav .contacts-menu-panel a {
+    min-height: 44px;
+    font-size: 14px;
   }
 }
 
@@ -288,7 +452,7 @@ body::before {
 .ds-h1 {
   margin: 0;
   color: var(--text-primary);
-  font-size: clamp(40px, 5vw, 60px);
+  font-size: var(--text-h1);
   font-weight: 800;
   line-height: 1.2;
   text-transform: uppercase;
@@ -297,7 +461,7 @@ body::before {
 .ds-h1-sub {
   display: block;
   margin-top: 12px;
-  font-size: clamp(20px, 2.2vw, 28px);
+  font-size: var(--text-h1-sub);
   font-weight: 500;
   line-height: 1.4;
   text-transform: none;
@@ -306,7 +470,7 @@ body::before {
 .ds-h2 {
   margin: 0;
   color: var(--text-primary);
-  font-size: clamp(26px, 3vw, 36px);
+  font-size: var(--text-h2);
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
@@ -322,17 +486,25 @@ body::before {
   align-items: center;
   justify-content: center;
   align-self: flex-start;
-  height: 52px;
+  height: var(--button-height);
   padding: 0 32px;
   background: var(--accent-primary);
   color: var(--text-on-accent);
-  font-size: 16px;
+  font-size: var(--text-button);
   font-weight: 700;
   letter-spacing: 1.12px;
   text-decoration: none;
   text-transform: uppercase;
   white-space: nowrap;
   transition: filter 160ms ease;
+}
+
+/* Compact cards (catalog). */
+.ds-button.is-small {
+  height: 40px;
+  padding: 0 20px;
+  font-size: 13px;
+  letter-spacing: 0.9px;
 }
 
 .ds-button:hover,
@@ -382,19 +554,58 @@ body::before {
   top: 0;
   left: 0;
   z-index: 1;
-  padding: 8px 12px;
-  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  padding: 4px 8px;
+  border-radius: var(--radius-card) 0 10px 0;
   background: var(--surface-badge);
   color: var(--text-on-badge);
-  font-size: 14px;
+  font-size: var(--text-tag);
   font-weight: 700;
-  letter-spacing: 0.98px;
+  line-height: normal;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
 .ds-badge.is-muted {
   opacity: 0.7;
+}
+
+@media (min-width: 768px) {
+  .ds-button {
+    padding: 0 24px;
+  }
+
+  .ds-chip {
+    padding: 10px 14px;
+  }
+
+  .ds-tag {
+    padding: 11px 16px;
+  }
+}
+
+/* Price on two lines: with VAT, then without VAT. The place it stands in sets the size and colour of the first line. */
+.ds-price {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ds-price-gross {
+  white-space: nowrap;
+}
+
+.ds-price small {
+  font-size: max(12px, 0.7em);
+}
+
+.ds-price-net {
+  color: var(--text-secondary);
+  font-size: max(12px, 0.7em);
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .ds-gradient-text {
@@ -404,7 +615,7 @@ body::before {
   color: transparent;
 }
 
-/* Accordion: FAQ card and "dropdown menu" items */
+/* Accordion: "dropdown menu" items */
 .ds-accordion {
   display: flex;
   flex-direction: column;
@@ -424,15 +635,11 @@ body::before {
   background: none;
   color: var(--text-primary);
   font: inherit;
-  font-size: 20px;
+  font-size: var(--text-title);
   font-weight: 800;
   line-height: 1.2;
   text-align: left;
   cursor: pointer;
-}
-
-.ds-accordion-item button[aria-disabled="true"] {
-  cursor: default;
 }
 
 .ds-accordion-item button > span:first-child {
@@ -450,8 +657,12 @@ body::before {
   flex-direction: column;
   gap: var(--space-2xs);
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--text-body);
   line-height: 1.3;
+}
+
+.ds-accordion-body[hidden] {
+  display: none;
 }
 
 .ds-accordion-body p,
@@ -512,10 +723,14 @@ body::before {
   transform: scaleX(-1);
 }
 
+/* The Figma arrow icon carries the inactive 30% opacity; an active arrow shows it at full strength. */
+.ds-arrow:not(:disabled) .design-svg g[opacity] {
+  opacity: 1;
+}
+
 .ds-arrow:disabled {
   background: var(--controls-surface-inactive);
   cursor: default;
-  opacity: 0.6;
 }
 
 /* ---------- Footer ---------- */
@@ -523,38 +738,54 @@ body::before {
 .site-footer-ds {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  padding: 32px 20px;
+  gap: 12px;
+  padding: 20px;
   background: var(--surface-badge);
   color: var(--text-on-badge);
 }
 
+/* Figma: a 555px text column; 600px keeps our slightly longer text on two lines. Both lines at line-height "normal". */
 .site-footer-ds-text {
   display: flex;
+  flex: 0 1 auto;
+  max-width: 600px;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
+  min-width: 0;
+  line-height: normal;
 }
 
 .site-footer-ds-copy {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--text-body);
   font-weight: 800;
+  line-height: normal;
 }
 
 .site-footer-ds-legal {
   margin: 0;
   font-size: 12px;
+  line-height: normal;
   opacity: 0.6;
 }
 
-.site-footer-ds-socials {
+/* 32px instead of Figma's 48px, at the user's request. The padding keeps a 44px touch target. */
+.ds-socials {
   display: flex;
-  gap: 32px;
+  gap: 4px;
+  margin: 0 -6px;
 }
 
-.site-footer-ds-socials a {
-  width: 48px;
-  height: 48px;
+.ds-socials a {
+  display: block;
+  width: 44px;
+  height: 44px;
+  padding: 6px;
+}
+
+.ds-socials a:hover,
+.ds-socials a:focus-visible {
+  opacity: 0.75;
 }
 
 @media (min-width: 900px) {
@@ -562,7 +793,8 @@ body::before {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 32px var(--pad-full);
+    /* The content lines up with the 1288px page column; the background still fills the screen. */
+    padding: 16px max(20px, calc((100% - 1288px) / 2));
   }
 }
 

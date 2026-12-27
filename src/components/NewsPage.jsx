@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Pin } from "lucide-react";
-import { FinalCTA } from "./FinalCTA.jsx";
+import { PageIntro } from "./info/PageIntro.jsx";
 import { LANGUAGES } from "../data/content.js";
-import { SITE_NAME, absoluteUrl, applyHeadMeta, getSortedPosts, newsPostPath } from "../lib/newsMeta.js";
+import { useLocalize } from "../lib/language.js";
+import { getSortedPosts, newsPostPath } from "../lib/newsMeta.js";
 
 // How many update posts the vertical roadmap shows per page.
 const POSTS_PER_PAGE = 10;
@@ -26,10 +26,11 @@ export function PostMeta({ post, language }) {
 // A real <a href> so search engines can follow it; clicks stay inside the SPA.
 export function PostLink({ post, className, onNavigate, children }) {
   const href = newsPostPath(post.id);
+  const localize = useLocalize();
   return (
     <a
       className={className}
-      href={href}
+      href={localize(href)}
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
         event.preventDefault();
@@ -41,14 +42,9 @@ export function PostLink({ post, className, onNavigate, children }) {
   );
 }
 
-function PinnedCard({ post, news, language, onNavigate, index }) {
+function PinnedCard({ post, news, language, onNavigate }) {
   return (
-    <motion.article
-      className="news-pinned-card"
-      initial={{ opacity: 0, y: 22 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.12 + index * 0.08, type: "spring", stiffness: 90, damping: 18 }}
-    >
+    <article>
       <PostLink post={post} className="news-card-button" onNavigate={onNavigate}>
         {post.image ? (
           <span className="news-pinned-media">
@@ -60,7 +56,7 @@ function PinnedCard({ post, news, language, onNavigate, index }) {
             <Pin className="news-pin" aria-label={news.pinnedLabel} role="img" />
             <PostMeta post={post} language={language} />
           </span>
-          <h2>{post.title}</h2>
+          <h2 className="info-card-title">{post.title}</h2>
           <p>{post.summary}</p>
           <span className="news-read-more">
             {news.readMore}
@@ -68,7 +64,7 @@ function PinnedCard({ post, news, language, onNavigate, index }) {
           </span>
         </span>
       </PostLink>
-    </motion.article>
+    </article>
   );
 }
 
@@ -81,7 +77,7 @@ function RoadmapItem({ post, news, language, onNavigate }) {
       <span className="news-roadmap-dot" aria-hidden="true" />
       <PostLink post={post} className="news-roadmap-card" onNavigate={onNavigate}>
         <PostMeta post={post} language={language} />
-        <h3>{post.title}</h3>
+        <h3 className="info-card-title">{post.title}</h3>
         <p>{post.summary}</p>
         <span className="news-read-more">
           {news.readMore}
@@ -149,43 +145,25 @@ export function NewsPage({ content, language, onNavigate }) {
     roadmapRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  useEffect(
-    () =>
-      applyHeadMeta({
-        title: `${news.title} | ${SITE_NAME}`,
-        description: news.metaDescription,
-        url: absoluteUrl("/news"),
-      }),
-    [news.title, news.metaDescription],
-  );
-
   return (
-    <main className="service-page news-page">
-      <section className="section service-hero">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, type: "spring", stiffness: 90, damping: 18 }}>
-          <h1>{news.title}</h1>
-        </motion.div>
-      </section>
+    <main className="shop info-page">
+      <PageIntro content={content} current={news.navLabel} title={news.title} onNavigate={onNavigate} />
 
-      {posts.length === 0 ? (
-        <section className="section">
-          <p>{news.emptyText}</p>
-        </section>
-      ) : null}
+      {posts.length === 0 ? <p>{news.emptyText}</p> : null}
 
       {pinned.length ? (
-        <section className={`section news-pinned ${pinned.length === 1 ? "is-single" : ""}`} aria-label={news.pinnedLabel}>
-          {pinned.map((post, index) => (
-            <PinnedCard post={post} news={news} language={language} onNavigate={onNavigate} index={index} key={post.id} />
+        <section className={`news-pinned ${pinned.length === 1 ? "is-single" : ""}`} aria-label={news.pinnedLabel}>
+          {pinned.map((post) => (
+            <PinnedCard post={post} news={news} language={language} onNavigate={onNavigate} key={post.id} />
           ))}
         </section>
       ) : null}
 
       {showRoadmap ? (
-        <section className="section news-roadmap" aria-labelledby="news-roadmap-title" ref={roadmapRef}>
-          <div className="news-roadmap-head">
-            <h2 id="news-roadmap-title">{news.roadmapTitle}</h2>
-          </div>
+        <section className="news-roadmap" aria-labelledby="news-roadmap-title" ref={roadmapRef}>
+          <h2 className="ds-h2 ds-h2-left" id="news-roadmap-title">
+            {news.roadmapTitle}
+          </h2>
           <ol className="news-roadmap-track">
             {pagePosts.map((post) => (
               <RoadmapItem post={post} news={news} language={language} onNavigate={onNavigate} key={post.id} />
@@ -194,8 +172,6 @@ export function NewsPage({ content, language, onNavigate }) {
           <Pagination page={currentPage} pageCount={pageCount} news={news} onChange={changePage} />
         </section>
       ) : null}
-
-      <FinalCTA content={content} />
     </main>
   );
 }

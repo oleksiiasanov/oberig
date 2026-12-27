@@ -1,6 +1,10 @@
 // Home page copy, taken word for word from the Figma design ("Home (Green dark)", file "Chala").
-// Only Ukrainian exists in the design so far; English falls back to it until the design has it.
-// `answer: null` marks text the design does not have yet (closed accordion items).
+// English texts are in src/data/en/home.js.
+// The design has no text for steps 2-4 of "Як працює" and FAQ answers 2-7: those come word for word
+// from the FAQ of the current site (src/data/content.js), as the owner asked.
+
+import { mergeCopy } from "../lib/mergeCopy.js";
+import { homeEn } from "./en/home.js";
 
 const uk = {
   hero: {
@@ -35,11 +39,17 @@ const uk = {
   products: {
     title: "Вироби D·Vision",
     cta: "Замовити",
+    // Every catalog product except the sold-out car holder, at the owner's request; no photo yet means Figma's placeholder.
     items: [
-      { name: "Детектор D·Vision SDR", badge: "Передзамовлення", preorder: true, image: "/design/home/products/detector.webp" },
-      { name: "Виносна антена, 2м", badge: "В наявності", image: "/design/home/products/antenna-2m.webp" },
-      { name: "Кріплення на бронежилет", badge: "В наявності", image: "/design/home/products/vest-mount.webp" },
-      { name: "Тримач в авто", badge: "В наявності", image: "/design/home/products/car-holder.webp" },
+      { id: "detector", name: "Детектор D·Vision SDR", badge: "Передзамовлення", preorder: true, image: "/design/product/detector-black.webp" },
+      { id: "car-antenna", name: "Виносна антена, 2м", badge: "В наявності", image: "/design/product/car-antenna-set.webp" },
+      { id: "molle-mount", name: "Кріплення на бронежилет", badge: "В наявності", image: "/design/product/molle-mount-black.webp" },
+      { id: "car-holder-02", name: "Універсальний тримач для авто", badge: "В наявності", image: "/design/product/car-holder-02-detector.webp" },
+      { id: "car-antenna-amp-5", name: "Антена з підсиленням, 5\u00a0м", badge: "В наявності", image: "/design/product/car-antenna-set.webp" },
+      { id: "car-antenna-amp-10", name: "Антена з підсиленням, 10\u00a0м", badge: "В наявності", image: "/design/product/car-antenna-set.webp" },
+      { id: "bunker-antenna", name: "Антена для бліндажа, 14\u00a0м", badge: "В наявності", image: "/design/product/bunker-antenna-set.webp" },
+      { id: "antenna-high", name: "Антена 2800 – 12000\u00a0МГц", badge: "В наявності", image: "/design/product/spare-antenna-high.webp" },
+      { id: "antenna-low", name: "Антена 500 – 3000\u00a0МГц", badge: "В наявності", image: "/design/product/spare-antenna-low.webp" },
     ],
   },
   howItWorks: {
@@ -47,9 +57,21 @@ const uk = {
     text: "Більшість детекторів чекають на готову картинку від стандартних відеоприймачів. D·Vision SDR оцифровує та аналізує сам радіосигнал.",
     steps: [
       { title: "Сканування ефіру", answer: "Пристрій покроково аналізує широкий діапазон частот з кроком в 10 МГц." },
-      { title: "Аналіз «сирих» даних", answer: null },
-      { title: "Пошук сигнатур", answer: null },
-      { title: "Сповіщення та виведення", answer: null },
+      {
+        title: "Аналіз «сирих» даних",
+        answer:
+          "SDR оцифровує весь ефір та досліджує безпосередньо склад радіосигналу, а не чекає на готову картинку.",
+      },
+      {
+        title: "Пошук сигнатур",
+        answer:
+          "Процесор шукає в отриманому сигналі специфічні радіо відбитки (сигнатури), характерні для FPV-відео, сигналів DJI тощо.",
+      },
+      {
+        title: "Сповіщення та виведення",
+        answer:
+          "Знайшовши сигнатуру, пристрій миттєво сповіщає про це, фіксує частоту в списку та виводить відеопотік на дисплей (за наявності сумісного відеосигналу).",
+      },
     ],
     note: "*Для цифрових БПЛА зображення недоступне — пристрій забезпечує звукове сповіщення та відображення конкретних частот при їх виявленні.",
     diagram: {
@@ -77,8 +99,9 @@ const uk = {
           "Моніторинг наближення та віддалення БПЛА за рівнем сигналу (дБм / dBm).",
         ],
         note: "* Відео зображення недоступне — детектор забезпечує звукове сповіщення та відображення конкретних частот при їх виявленні.",
-        // Placeholder image from the current site until the new one is ready.
-        image: "/tools/dji-detection.jpg",
+        // The screen from a real photo (Walksnail detected) on the detector cut-out from the manual.
+        image: "/design/home/tool-digital.webp",
+        cutout: true,
       },
       {
         title: "Віддалений моніторинг",
@@ -89,7 +112,9 @@ const uk = {
           "Відображення даних моніторингу в режимі реального часу на зовнішньому екрані.",
           "Не потрібен окремий застосунок: з'єднання відбувається напряму між детектором і вашим пристроєм для спостереження.",
         ],
-        image: "/tools/remote-monitoring.jpg",
+        // Temporary: a real screenshot of the monitoring page on the Figma laptop, until the final image is ready.
+        image: "/design/home/tool-remote-monitoring.webp",
+        cutout: true,
       },
       {
         title: "Водоспад (Waterfall)",
@@ -100,7 +125,9 @@ const uk = {
           "Чітке розділення сигналів БПЛА та фонових радіозавад.",
           "Колірна градація потужності сигналу для швидкого аналізу ситуації.",
         ],
-        image: "/tools/waterfall.jpg",
+        // From the manual: a cut-out of the detector, shown whole on a panel.
+        image: "/design/home/tool-waterfall.webp",
+        cutout: true,
       },
       {
         title: "Тест РЕБ",
@@ -109,7 +136,9 @@ const uk = {
           "Контроль випромінювання та перевірка працездатності засобів РЕБ безпосередньо у польових умовах.",
           "Фіксація частотних діапазонів, які закриваються обладнанням.",
         ],
-        image: "/tools/ew-test.jpg",
+        // From the manual: a cut-out of the detector, shown whole on a panel.
+        image: "/design/home/tool-jammer-test.webp",
+        cutout: true,
       },
     ],
   },
@@ -117,11 +146,13 @@ const uk = {
   videos: {
     title: "Огляд функціоналу D·Vision SDR",
     play: "Дивитися відео",
+    close: "Закрити відео",
+    // `youtubeId`: the Short from the D·Vision channel that plays when the picture is pressed.
     items: [
-      "/design/home/videos/video-1.webp",
-      "/design/home/videos/video-2.webp",
-      "/design/home/videos/video-3.webp",
-      "/design/home/videos/video-4.webp",
+      { image: "/design/home/videos/video-1.webp", youtubeId: "4XQrcEzfMow", title: "Оновлена візуалізація інструменту «Водоспад»" },
+      { image: "/design/home/videos/video-2.webp", youtubeId: "-z9ZazLAXJg", title: "Новий процес оновлення ПЗ" },
+      { image: "/design/home/videos/video-3.webp", youtubeId: "G4NpKcNPwD4", title: "Кріплення на систему MOLLE" },
+      { image: "/design/home/videos/video-4.webp", youtubeId: "MTV1BMS2tQc", title: "Віддалене керування з телефону" },
     ],
   },
   compare: {
@@ -129,14 +160,15 @@ const uk = {
     ours: { name: "D·Vision SDR", basis: "На основі SDR-платформи" },
     theirs: { name: "Типовий аналоговий детектор", basis: "На основі відео-приймачів" },
     rows: [
-      ["Діапазон частот", "500 – 8700 МГц (суцільний)", ["1,2–2,2 ГГц / 2,86–4,5 ГГц / 4,86–6,04 ГГц /", "6,04–8,8 ГГц"]],
+      ["Діапазон частот", "500 – 8700 МГц (суцільний)", ["1,2–\u20602,2\u00a0ГГц\u00a0/ 2,86–\u20604,5\u00a0ГГц\u00a0/ 4,86–\u20606,04\u00a0ГГц\u00a0/", "6,04–\u20608,8\u00a0ГГц"]],
       ["Сліпі зони", "Відсутні", "Присутні на стиках діапазонів приймачів"],
-      ["Дальність сканування", "До 10 км", "Від 4 км"],
+      ["Дальність сканування", "До 5 км", "Від 4 км"],
       ["Швидкість виявлення", "~9 сек", "~8 сек"],
       ["Автономність роботи", "4 – 6 годин", "2 – 6 годин"],
       ["Габарити", "130 × 80 × 25 мм (компактний)", "95 × 158 × 47 мм (громіздкий)"],
-      ["Вага", "350 г", "400 – 650 г"],
-      ["Вартість", "24 000 грн", "35 000 – 60 000 грн"],
+      ["Вага", "340 г", "400 – 650 г"],
+      // `true`: the page prints the detector's own price from src/data/shop.js.
+      ["Вартість", true, "35 000 – 60 000 грн"],
     ],
   },
   faq: {
@@ -153,12 +185,56 @@ const uk = {
           ],
         },
       },
-      { question: "Скільки потоків сканування?", answer: null },
-      { question: "Чи правда, що D·Vision SDR дає суцільний діапазон?", answer: null },
-      { question: "Чому тільки 2 антени?", answer: null },
-      { question: "Які частоти цих антен?", answer: null },
-      { question: "Чи можна підключити до виносних антен?", answer: null },
-      { question: "Чому пристрій доступніший за аналоги?", answer: null },
+      {
+        question: "Скільки потоків сканування?",
+        answer: {
+          intro:
+            "D·Vision SDR — це однопотоковий SDR-детектор. Під час автосканування пристрій послідовно проходить весь діапазон від 500 до 8700 МГц за ~9 секунд. Якщо оператор зупиняється на конкретному каналі для детального перегляду відео трансляції FPV, сканування решти діапазону призупиняється.",
+        },
+      },
+      {
+        question: "Чи правда, що D·Vision SDR дає суцільний діапазон?",
+        answer: {
+          intro:
+            "Так, це правда. Завдяки SDR-архітектурі пристрій забезпечує суцільне сканування в межах 500–8700 МГц без фіксованої сітки каналів чи «сліпих зон» між діапазонами. Це дозволяє виявляти дрони, які працюють на нестандартних, зсунутих або рідкісних частотах.",
+        },
+      },
+      {
+        question: "Чому тільки 2 антени?",
+        answer: {
+          intro:
+            "Завдяки широкій смузі пропускання та ефективному SDR-модулю двох всеспрямованих антен повністю достатньо для покриття всього робочого діапазону. Перша антена оптимізована під низький та середній діапазони, а друга — під високі частоти.",
+        },
+      },
+      {
+        question: "Які частоти цих антен?",
+        answer: {
+          intro:
+            "Штатні антени покривають увесь спектр детектора:",
+          list: [
+            "Антена 1 (Low Band): діапазон від 500 до 3000 МГц.",
+            "Антена 2 (High Band): діапазон від 3000 до 8700 МГц.",
+          ],
+        },
+      },
+      {
+        question: "Чи можна підключити до виносних антен?",
+        answer: {
+          intro:
+            "Так, D·Vision SDR підтримує виносні антени. Ви можете підключати:",
+          list: [
+            "Автомобільні виносні антени (кабель 2–10 м): для винесення точки прийому на дах авто, щоб усунути екранування кузовом під час руху.",
+            "Бліндажні / стаціонарні антени (кабель 14 м): для винесення антен із підсилювачами на щоглу або відкриту місцевість.",
+          ],
+        },
+      },
+      {
+        question: "Чому пристрій доступніший за аналоги?",
+        answer: {
+          intro:
+            "Завдяки оптимізованій SDR-архітектурі та пасивному охолодженню (без кулера та складних механічних вузлів) вдалося спростити апаратну частину та знизити собівартість виробництва без втрати надійності. Актуальну ціну наведено в каталозі.",
+        },
+      },
     ],
   },
   footer: {
@@ -169,4 +245,4 @@ const uk = {
   ui: { prev: "Назад", next: "Далі", themeToDark: "Темна тема", themeToLight: "Світла тема" },
 };
 
-export const homeContent = { uk, en: uk };
+export const homeContent = { uk, en: mergeCopy(uk, homeEn) };

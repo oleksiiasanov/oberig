@@ -1,0 +1,599 @@
+/*
+ * Manual (/manual and /manual/<section>). No Figma frame: built from the design system.
+ * Page width, breadcrumbs and heading come from shop.css and info.css; the content blocks come from Notion.
+ */
+
+/* "hidden" from the old styles would stop the contents and the back-to-top button from sticking. */
+.manual-page {
+  overflow: visible;
+}
+
+/* ---------- Overview: a card for every section ---------- */
+
+.manual-cards {
+  display: grid;
+  gap: 12px;
+}
+
+.manual-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: 16px;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.manual-card:hover {
+  background: var(--surface-tag);
+}
+
+.manual-card h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: min(16px, 4.6vw);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-transform: uppercase;
+}
+
+/* ---------- Section: contents beside the text ---------- */
+
+.manual-hub {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-m);
+  align-items: start;
+}
+
+.manual-sidebar {
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+}
+
+.manual-sidebar-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  padding: 16px 20px;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.manual-sidebar-toggle svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 160ms ease;
+}
+
+.manual-sidebar.is-open .manual-sidebar-toggle svg {
+  transform: rotate(180deg);
+}
+
+.manual-sidebar-body {
+  display: none;
+  padding: 0 8px 16px;
+}
+
+.manual-sidebar.is-open .manual-sidebar-body {
+  display: block;
+}
+
+.manual-sidebar-label {
+  display: none;
+}
+
+.manual-sidebar ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manual-sidebar a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 8px 0 8px 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.manual-sidebar a svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  transition: transform 160ms ease;
+}
+
+.manual-sidebar-spacer {
+  flex: 0 0 16px;
+}
+
+.manual-sidebar a:hover {
+  background: var(--surface-tag);
+  color: var(--text-primary);
+}
+
+.manual-sidebar li.is-active > a {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  font-weight: 700;
+}
+
+.manual-sidebar li.is-active > a svg {
+  transform: rotate(90deg);
+}
+
+.manual-sidebar li ol {
+  margin: 4px 0 8px 19px;
+  padding-left: 9px;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.manual-sidebar li ol a {
+  min-height: 40px;
+}
+
+.manual-sidebar li ol a.is-current {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* The last word and the link icon stay on one line, except on the narrowest phones. */
+@media (min-width: 360px) {
+  .manual-title-end {
+    white-space: nowrap;
+  }
+}
+
+/* Link icon at the end of the section title: copies a link to this section. */
+.manual-copy-link {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -6px 0 -6px 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px 0 8px 0;
+  background: none;
+  color: var(--text-secondary);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.manual-copy-link svg {
+  width: 22px;
+  height: 22px;
+}
+
+.manual-copy-link:hover {
+  background: var(--surface-tag);
+  color: var(--text-primary);
+}
+
+.manual-copy-link.is-copied {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+/* ---------- Text ---------- */
+
+.manual-main {
+  max-width: 920px;
+  min-width: 0;
+}
+
+/* pre-line keeps the line breaks typed in Notion: warnings and "•" points start on their own line. */
+.manual-reader {
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.manual-reader > :first-child {
+  margin-top: 0;
+}
+
+.manual-reader :is(h2, h3, h4, h5) {
+  color: var(--text-primary);
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  scroll-margin-top: 96px;
+}
+
+.manual-reader :is(h2, h3, h4) {
+  margin: 48px 0 16px;
+  font-size: min(var(--text-block), 6vw);
+  text-transform: uppercase;
+}
+
+/* Notion Heading 4: a lead-in one step below the sub-topic headings. */
+.manual-reader h5 {
+  margin: 32px 0 12px;
+  font-size: var(--text-lead);
+  font-weight: 700;
+}
+
+.manual-reader p {
+  margin: 12px 0;
+}
+
+.manual-reader a:not(.manual-pager a) {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The light theme's green text is too faint on the green cards. */
+:root[data-theme="light"] :is(.manual-callout, .manual-table) a {
+  color: var(--text-primary);
+}
+
+.manual-reader a:not(.manual-pager a):hover {
+  color: var(--text-primary);
+}
+
+.manual-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  padding-left: 24px;
+}
+
+.manual-list > li {
+  min-width: 0;
+}
+
+.manual-list li::marker {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.manual-reader code {
+  padding: 2px 6px;
+  background: var(--surface-tag);
+  color: var(--text-primary);
+  font-size: 0.92em;
+}
+
+.manual-reader pre {
+  overflow: auto;
+  margin: 24px 0;
+  padding: 16px 20px;
+  background: var(--surface-tag);
+}
+
+.manual-reader pre code {
+  padding: 0;
+  background: none;
+}
+
+.manual-reader hr {
+  height: 1px;
+  margin: 32px 0;
+  border: 0;
+  background: var(--border-subtle);
+}
+
+.manual-reader blockquote,
+.manual-callout {
+  margin: 24px 0;
+  padding: 16px 20px;
+  border-left: 3px solid var(--accent-primary);
+  background: var(--surface-product);
+}
+
+.manual-callout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+}
+
+.manual-callout > div > :first-child {
+  margin-top: 0;
+}
+
+.manual-callout > div > :last-child {
+  margin-bottom: 0;
+}
+
+.manual-toggle {
+  margin: 24px 0;
+  padding: 0 20px;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+}
+
+.manual-toggle summary {
+  padding: 16px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Tables ---------- */
+
+.manual-table-wrap {
+  margin: 24px 0;
+  overflow-x: auto;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+}
+
+.manual-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Tables fit the phone screen: tighter cells and a narrower first column; roomier from 768px. */
+.manual-table th,
+.manual-table td {
+  padding: 12px min(12px, 2.5vw);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: min(14px, 3.7vw);
+  line-height: 1.45;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.manual-table th {
+  background: var(--surface-badge);
+  color: var(--text-on-badge);
+  font-weight: 700;
+}
+
+.manual-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.manual-table td:first-child {
+  width: 32%;
+  font-weight: 700;
+}
+
+/* Wide tables (4+ columns) on phones: even tighter, first column sized by its content. */
+.manual-table:has(td:nth-child(4)) :is(th, td) {
+  padding: 8px 4px;
+  font-size: 11px;
+}
+
+.manual-table:has(td:nth-child(4)) td:first-child {
+  width: auto;
+}
+
+/* ---------- Images ---------- */
+
+.manual-reader figure {
+  max-width: 720px;
+  margin: 24px 0;
+}
+
+.manual-reader figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+}
+
+.manual-reader figcaption {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ---------- Previous and next section: grey, so they differ from the contents and the hints ---------- */
+
+.manual-pager {
+  display: grid;
+  gap: 12px;
+  margin-top: var(--space-xl);
+}
+
+.manual-pager a {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 20px 24px;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-tag);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.manual-pager a:hover {
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+
+.manual-pager small {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.manual-pager a > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.manual-pager a.is-next {
+  text-align: right;
+}
+
+.manual-pager a.is-next > span {
+  justify-content: flex-end;
+}
+
+.manual-pager svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+/* Follows the screen while the text scrolls and stops right after the end of the text. */
+.manual-back-to-top {
+  position: sticky;
+  bottom: 16px;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin: 24px 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px 0 8px 0;
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 160ms ease;
+}
+
+/* Hidden, not removed, so the page height stays the same when it appears. */
+.manual-back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.manual-back-to-top:hover {
+  filter: brightness(1.08);
+}
+
+.manual-back-to-top svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 600px) {
+  .manual-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .manual-card {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-s);
+    min-height: 140px;
+    padding: 24px;
+  }
+
+  .manual-card h2 {
+    flex: none;
+    max-width: 100%;
+    font-size: 16px;
+  }
+}
+
+@media (min-width: 768px) {
+  .manual-table th,
+  .manual-table td,
+  .manual-table:has(td:nth-child(4)) :is(th, td) {
+    padding: 12px 16px;
+    font-size: var(--text-body);
+  }
+
+  .manual-pager {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+@media (min-width: 900px) {
+  .manual-hub {
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: var(--space-l);
+  }
+
+  .manual-sidebar {
+    position: sticky;
+    top: 89px;
+    overflow-y: auto;
+    max-height: var(--contents-height, calc(100vh - 113px));
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-subtle) transparent;
+  }
+
+  .manual-sidebar-toggle {
+    display: none;
+  }
+
+  .manual-sidebar-body {
+    display: block;
+    padding: 20px 12px;
+  }
+
+  .manual-sidebar-label {
+    display: block;
+    margin: 0 12px 12px;
+    color: var(--text-primary);
+    font-size: var(--text-body);
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+}
+
+@media (min-width: 1100px) {
+  .manual-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+
+  .manual-card {
+    min-height: 150px;
+    padding: 24px;
+  }
+
+  .manual-card h2 {
+    font-size: 16px;
+  }
+
+  .manual-hub {
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: var(--space-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .manual-card,
+  .manual-sidebar svg {
+    transition: none;
+  }
+}

@@ -10,6 +10,11 @@ import "./styles.css";
 import "./styles/tokens.css";
 import "./styles/site.css";
 import "./styles/home.css";
+import "./styles/shop.css";
+import "./styles/product.css";
+import "./styles/checkout.css";
+import "./styles/info.css";
+import "./styles/manual.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

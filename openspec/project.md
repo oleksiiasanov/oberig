@@ -20,9 +20,9 @@ D·Vision SDR is a product landing page for a wide-band FPV/drone video detector
 - Use CSS custom properties for design tokens and keep base CSS mobile-first.
 
 ### Architecture Patterns
-- `src/App.jsx` owns persistent language and logo-variant state.
-- Header language choice is persisted in `localStorage`.
-- The site attempts IP-country language defaulting via `ipapi.co`, with browser-locale fallback.
+- `src/App.jsx` reads the page and the language from the address: Ukrainian at the root, English under `/en` (`src/lib/locale.js`).
+- Page titles and descriptions live in `src/data/seo.js`. A new page also needs an entry in `src/lib/pageMeta.js` and rewrites in `vercel.json`; `tests/pages.test.mjs` checks this.
+- `npm run build` writes ready-made HTML for every page and `sitemap.xml` (`scripts/prerender.mjs`).
 - Brand assets live in `public/`; root `/favicon.ico`, additional icons in `/favicons/`, OG image at `/og-image.png`.
 - CTA URLs and social URLs are centralized in `src/data/content.js`.
 
@@ -56,7 +56,6 @@ D·Vision SDR is a product landing page for a wide-band FPV/drone video detector
 - Keep the mobile burger menu stable on Android Chrome/Samsung Browser with body scroll locked while open.
 
 ## External Dependencies
-- `ipapi.co` is used client-side for optional country detection when no language preference exists.
 - Google Form is used for order intake.
 - WhatsApp is used for the contact CTA.
 - TikTok, Instagram, Facebook, and YouTube are the current public social destinations.

@@ -9,27 +9,43 @@
   "rewrites": [
     {
       "source": "/manual",
-      "destination": "/"
+      "destination": "/manual/index.html"
     },
     {
       "source": "/manual/:section",
-      "destination": "/"
+      "destination": "/manual/:section/index.html"
+    },
+    {
+      "source": "/shop",
+      "destination": "/shop/index.html"
+    },
+    {
+      "source": "/shop/:product",
+      "destination": "/shop/:product/index.html"
     },
     {
       "source": "/order",
-      "destination": "/"
+      "destination": "/order/index.html"
     },
     {
       "source": "/cart",
-      "destination": "/"
+      "destination": "/cart/index.html"
+    },
+    {
+      "source": "/questionnaire",
+      "destination": "/questionnaire/index.html"
     },
     {
       "source": "/service",
-      "destination": "/"
+      "destination": "/service/index.html"
     },
     {
       "source": "/service-request",
-      "destination": "/"
+      "destination": "/service-request/index.html"
+    },
+    {
+      "source": "/payment-and-delivery",
+      "destination": "/payment-and-delivery/index.html"
     },
     {
       "source": "/news",
@@ -38,6 +54,58 @@
     {
       "source": "/news/:slug",
       "destination": "/news/:slug/index.html"
+    },
+    {
+      "source": "/en",
+      "destination": "/en/index.html"
+    },
+    {
+      "source": "/en/manual",
+      "destination": "/en/manual/index.html"
+    },
+    {
+      "source": "/en/manual/:section",
+      "destination": "/en/manual/:section/index.html"
+    },
+    {
+      "source": "/en/shop",
+      "destination": "/en/shop/index.html"
+    },
+    {
+      "source": "/en/shop/:product",
+      "destination": "/en/shop/:product/index.html"
+    },
+    {
+      "source": "/en/order",
+      "destination": "/en/order/index.html"
+    },
+    {
+      "source": "/en/cart",
+      "destination": "/en/cart/index.html"
+    },
+    {
+      "source": "/en/questionnaire",
+      "destination": "/en/questionnaire/index.html"
+    },
+    {
+      "source": "/en/service",
+      "destination": "/en/service/index.html"
+    },
+    {
+      "source": "/en/service-request",
+      "destination": "/en/service-request/index.html"
+    },
+    {
+      "source": "/en/payment-and-delivery",
+      "destination": "/en/payment-and-delivery/index.html"
+    },
+    {
+      "source": "/en/news",
+      "destination": "/en/news/index.html"
+    },
+    {
+      "source": "/en/news/:slug",
+      "destination": "/en/news/:slug/index.html"
     }
   ],
   "headers": [
@@ -46,7 +114,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; connect-src 'self' https://ipapi.co https://script.google.com https://script.googleusercontent.com https://api.dvision.com.ua https://challenges.cloudflare.com; font-src 'self' data:; frame-ancestors 'none'; frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com; img-src 'self' data: https:; object-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.dvision.com.ua https://challenges.cloudflare.com; font-src 'self' data:; frame-ancestors 'none'; frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com; img-src 'self' data: https:; object-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
         },
         {
           "key": "Permissions-Policy",

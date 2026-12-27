@@ -3,29 +3,27 @@ import { catalogItems } from "./lib/liveCatalog.js";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Header } from "./components/Header.jsx";
 import { HomePage, SiteFooter } from "./components/home/HomePage.jsx";
+import { ShopPage } from "./components/shop/ShopPage.jsx";
+import { KitBar, ProductPage } from "./components/shop/ProductPage.jsx";
 import { ManualPage } from "./components/ManualPage.jsx";
 import { CartPage } from "./components/CartPage.jsx";
+import { QuestionnairePage } from "./components/QuestionnairePage.jsx";
 import { OrderPage } from "./components/OrderPage.jsx";
 import { ServicePage } from "./components/ServicePage.jsx";
 import { ServiceRequestPage } from "./components/ServiceRequestPage.jsx";
 import { PaymentDeliveryPage } from "./components/PaymentDeliveryPage.jsx";
 import { NewsPage } from "./components/NewsPage.jsx";
 import { NewsPostPage } from "./components/NewsPostPage.jsx";
-import { getPostIdFromPath, getSortedPosts } from "./lib/newsMeta.js";
+import { applyHead } from "./lib/head.js";
+import { localizePath, splitAddress } from "./lib/locale.js";
+import { getPageMeta, matchPage } from "./lib/pageMeta.js";
+import { LanguageContext } from "./lib/language.js";
 import { landingContent, LANGUAGES, SELECTABLE_LANGUAGE_CODES } from "./data/content.js";
 
-const STORAGE_KEY = "dvision-language";
 const THEME_STORAGE_KEY = "dvision-theme";
 const THEMES = ["dark", "light"];
-
-function getFallbackLanguage() {
-  if (typeof navigator === "undefined") return "en";
-  return navigator.language?.toLowerCase().startsWith("uk") ? "uk" : "en";
-}
-
-function isSupportedLanguage(language) {
-  return SELECTABLE_LANGUAGE_CODES.includes(language);
-}
+// Pages already in the new design: they get the new footer. The others still bring their own old one.
+const DESIGNED_PAGES = ["landing", "shop", "product", "cart", "questionnaire", "service", "service-request", "payment-and-delivery", "news", "news-post", "manual"];
 
 function getStoredTheme() {
   if (typeof window === "undefined") return "dark";
@@ -33,55 +31,23 @@ function getStoredTheme() {
   return THEMES.includes(stored) ? stored : "dark";
 }
 
-function getPageFromLocation() {
-  if (typeof window === "undefined") return "landing";
-  const path = window.location.pathname.replace(/\/$/, "");
-  if (path === "/manual" || path.startsWith("/manual/")) return "manual";
-  if (path === "/order") return "order";
-  if (path === "/cart") return "cart";
-  if (path === "/service") return "service";
-  if (path === "/service-request") return "service-request";
-  if (path === "/payment-and-delivery") return "payment-and-delivery";
-  if (path === "/news") return "news";
-  if (getPostIdFromPath(path)) return "news-post";
-  return "landing";
+// The address decides the language and the page. `address` stands in for the address bar when the build renders a page.
+function readAddress(address = "/") {
+  const { pathname, search } = typeof window === "undefined" ? { pathname: address, search: "" } : window.location;
+  return { ...splitAddress(pathname), search };
 }
 
-export default function App() {
-  const [language, setLanguage] = useState(() => {
-    if (typeof window === "undefined") return "en";
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return isSupportedLanguage(stored) ? stored : getFallbackLanguage();
-  });
+// Pages that open at the top at once; the others glide there.
+const INSTANT_PAGES = ["shop", "product", "questionnaire", "service-request", "news-post"];
+
+export default function App({ address }) {
+  const [location, setLocation] = useState(() => readAddress(address));
+  const { language, path, search } = location;
+  const { page, productId, postId } = useMemo(() => matchPage(path), [path]);
   // Dark is the default theme; the light theme is chosen from the header and remembered.
   const [theme, setTheme] = useState(getStoredTheme);
-  const [page, setPage] = useState(getPageFromLocation);
-  const [newsPostId, setNewsPostId] = useState(() => (typeof window === "undefined" ? null : getPostIdFromPath(window.location.pathname)));
-  const [cartSearch, setCartSearch] = useState(() => (typeof window === "undefined" ? "" : window.location.search));
   const catalog = useCatalog();
   const content = useMemo(() => {const base=landingContent[language] || landingContent.en;return {...base,order:{...base.order,additionalProductsTitle:language==='uk'?'Комплектуючі':'Accessories',items:catalogItems(catalog.data,language)}};}, [language,catalog.data]);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || localStorage.getItem(STORAGE_KEY)) return;
-
-    const controller = new AbortController();
-
-    fetch("https://ipapi.co/json/", { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((geo) => {
-        if (!geo?.country_code) return;
-        setLanguage(geo.country_code === "UA" ? "uk" : "en");
-      })
-      .catch(() => {
-        setLanguage(getFallbackLanguage());
-      });
-
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    document.documentElement.lang = LANGUAGES[language].locale;
-  }, [language]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -89,11 +55,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const handlePopState = () => {
-      setPage(getPageFromLocation());
-      setNewsPostId(getPostIdFromPath(window.location.pathname));
-      setCartSearch(window.location.search);
-    };
+    const handlePopState = () => setLocation(readAddress());
 
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
@@ -135,30 +97,13 @@ export default function App() {
   // The order page is taller than the cart: a smooth scroll started before the page swap ends up at the bottom.
   useLayoutEffect(() => {
     if (page === "cart") window.scrollTo({ top: 0, behavior: "instant" });
-  }, [page, cartSearch]);
+  }, [page, search]);
 
+  // Title, description and the other page details search engines and shared links read.
   useEffect(() => {
-    const baseTitle = "D·Vision SDR. Детектор БПЛА на основі SDR-платформи";
-    const pageLabel =
-      page === "manual"
-        ? content.manual.navLabel
-        : page === "order"
-          ? content.order.navLabel
-          : page === "cart"
-            ? content.cart.navLabel
-            : page === "service"
-              ? content.service.navLabel
-              : page === "service-request"
-              ? content.serviceRequest.navLabel
-              : page === "payment-and-delivery"
-                ? content.paymentDelivery.navLabel
-                : page === "news"
-                  ? content.news.navLabel
-                  : page === "news-post"
-                    ? getSortedPosts(language).find((post) => post.id === newsPostId)?.title || content.news.notFoundTitle
-                    : null;
-    document.title = pageLabel ? `${pageLabel} | D·Vision SDR` : baseTitle;
-  }, [content.manual.navLabel, content.order.navLabel, content.cart.navLabel, content.service.navLabel, content.serviceRequest.navLabel, content.paymentDelivery.navLabel, content.news.navLabel, content.news.notFoundTitle, language, newsPostId, page]);
+    document.documentElement.lang = LANGUAGES[language].locale;
+    applyHead(getPageMeta(path, language));
+  }, [path, language]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.gtag !== "function") return;
@@ -167,99 +112,32 @@ export default function App() {
       page_location: window.location.href,
       page_path: window.location.pathname + window.location.search,
     });
-  }, [page, cartSearch, newsPostId]);
+  }, [path, search, language]);
 
+  // `href` is a page path without the language, or "#section" for a place on the home page.
   const handleNavigate = (href) => {
-    if (href === "/manual") {
-      window.history.pushState({}, "", "/manual");
-      // An open manual section listens to popstate to go back to the overview.
-      window.dispatchEvent(new PopStateEvent("popstate"));
-      setPage("manual");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    const target = href === "#top" ? "/" : href.startsWith("#") ? `/${href}` : href;
+    const next = matchPage(splitAddress(target.split(/[?#]/)[0]).path).page;
+    window.history.pushState({}, "", localizePath(target, language));
+    setLocation(readAddress());
+    // An open manual section listens to popstate to go back to the overview.
+    if (next === "manual") window.dispatchEvent(new PopStateEvent("popstate"));
+
+    const hash = target.split("#")[1];
+    if (hash) {
+      window.setTimeout(() => document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
       return;
     }
-
-    if (href === "/order") {
-      window.history.pushState({}, "", "/order");
-      setPage("order");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    if (href.startsWith("/order#")) {
-      const hash = href.slice("/order".length);
-      window.history.pushState({}, "", href);
-      setPage("order");
-      window.setTimeout(() => {
-        document.querySelector(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 60);
-      return;
-    }
-
-    if (href === "/cart" || href.startsWith("/cart?")) {
-      window.history.pushState({}, "", href);
-      setCartSearch(href.slice("/cart".length));
-      setPage("cart");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    if (href === "/service") {
-      window.history.pushState({}, "", "/service");
-      setPage("service");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    if (href === "/service-request") {
-      window.history.pushState({}, "", "/service-request");
-      setPage("service-request");
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-
-    if (href === "/payment-and-delivery") {
-      window.history.pushState({}, "", "/payment-and-delivery");
-      setPage("payment-and-delivery");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    if (getPostIdFromPath(href)) {
-      window.history.pushState({}, "", href);
-      setNewsPostId(getPostIdFromPath(href));
-      setPage("news-post");
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-
-    if (href === "/news") {
-      window.history.pushState({}, "", "/news");
-      setPage("news");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
-
-    if (href === "/" || href === "#top") {
-      window.history.pushState({}, "", "/");
-      setPage("landing");
-      window.setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 0);
-      return;
-    }
-
-    if (href.startsWith("#")) {
-      window.history.pushState({}, "", `/${href}`);
-      setPage("landing");
-      window.setTimeout(() => {
-        document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 0);
-    }
+    if (INSTANT_PAGES.includes(next)) window.scrollTo({ top: 0, behavior: "instant" });
+    // After the page swap, so that a longer page before it does not stop the scroll halfway.
+    else window.setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 0);
   };
 
+  // Opens the same page at the address of the other language, at the same place on the page.
   const handleLanguageChange = (nextLanguage) => {
-    if (!isSupportedLanguage(nextLanguage)) return;
-    setLanguage(nextLanguage);
-    localStorage.setItem(STORAGE_KEY, nextLanguage);
+    if (!SELECTABLE_LANGUAGE_CODES.includes(nextLanguage) || nextLanguage === language) return;
+    window.history.pushState({}, "", localizePath(path, nextLanguage) + window.location.search + window.location.hash);
+    setLocation(readAddress());
   };
 
   const handleThemeToggle = () => {
@@ -271,7 +149,7 @@ export default function App() {
   };
 
   return (
-    <>
+    <LanguageContext.Provider value={language}>
       <Header
         content={content}
         language={language}
@@ -280,28 +158,35 @@ export default function App() {
         onLanguageChange={handleLanguageChange}
         onNavigate={handleNavigate}
       />
-      {(page === "order" || page === "cart") && !catalog.data ? (
+      {page === "order" && !catalog.data ? (
         <main className="order-page"><section className="section"><p role="status">{catalog.error ? (language==='uk'?'Не вдалося завантажити товари. Спробуйте ще раз.':'Unable to load products. Please retry.') : (language==='uk'?'Завантажуємо товари…':'Loading products…')}</p>{catalog.error && <button className="btn btn-primary" onClick={catalog.retry}>{language==='uk'?'Повторити':'Retry'}</button>}</section></main>
+      ) : page === "shop" ? (
+        <ShopPage language={language} onNavigate={handleNavigate} />
+      ) : page === "product" ? (
+        <ProductPage key={productId} id={productId} language={language} onNavigate={handleNavigate} />
       ) : page === "manual" ? (
-        <ManualPage content={content} language={language} />
+        <ManualPage content={content} language={language} address={address} onNavigate={handleNavigate} />
       ) : page === "order" ? (
         <OrderPage content={content} onNavigate={handleNavigate} />
       ) : page === "cart" ? (
-        <CartPage content={content} search={cartSearch} onNavigate={handleNavigate} />
+        <CartPage content={content} search={search} onNavigate={handleNavigate} />
+      ) : page === "questionnaire" ? (
+        <QuestionnairePage language={language} onNavigate={handleNavigate} />
       ) : page === "service" ? (
         <ServicePage content={content} onNavigate={handleNavigate} />
       ) : page === "service-request" ? (
         <ServiceRequestPage content={content} onNavigate={handleNavigate} />
       ) : page === "payment-and-delivery" ? (
-        <PaymentDeliveryPage content={content} />
+        <PaymentDeliveryPage content={content} onNavigate={handleNavigate} />
       ) : page === "news" ? (
         <NewsPage content={content} language={language} onNavigate={handleNavigate} />
       ) : page === "news-post" ? (
-        <NewsPostPage content={content} language={language} postId={newsPostId} onNavigate={handleNavigate} />
+        <NewsPostPage content={content} language={language} postId={postId} onNavigate={handleNavigate} />
       ) : (
         <HomePage language={language} onNavigate={handleNavigate} />
       )}
-      {page === "landing" ? <SiteFooter language={language} /> : null}
-    </>
+      {DESIGNED_PAGES.includes(page) ? <SiteFooter language={language} /> : null}
+      {page === "product" ? <KitBar id={productId} language={language} onNavigate={handleNavigate} /> : null}
+    </LanguageContext.Provider>
   );
 }

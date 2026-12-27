@@ -1,59 +1,41 @@
-import { CheckCircle2 } from "lucide-react";
-import { motion } from "framer-motion";
-import { FinalCTA } from "./FinalCTA.jsx";
+import { PageIntro } from "./info/PageIntro.jsx";
 
 function PaymentSection({ section }) {
   return (
-    <motion.article
-      className="service-section service-section-check"
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ type: "spring", stiffness: 90, damping: 18 }}
-    >
-      <div className="service-section-head">
-        <CheckCircle2 aria-hidden="true" />
-        <h2>{section.title}</h2>
-      </div>
-      {section.items?.length ? (
-        <ul>
+    <section className="info-section">
+      <h2 className="info-card-title">{section.title}</h2>
+      <div className="info-section-body">
+        <dl className="info-rows">
           {section.items.map(([label, text]) => (
-            <li key={label}>
-              <strong>{label}:</strong> {text}
-            </li>
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{text}</dd>
+            </div>
           ))}
-        </ul>
-      ) : null}
-      {section.note ? (
-        <p className="service-note">
-          {section.noteLabel ? <strong>{section.noteLabel}: </strong> : null}
-          {section.note}
-        </p>
-      ) : null}
-    </motion.article>
+        </dl>
+        {section.note ? (
+          <p className="info-note">
+            {section.noteLabel ? <strong>{section.noteLabel}: </strong> : null}
+            {section.note}
+          </p>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
-export function PaymentDeliveryPage({ content }) {
+export function PaymentDeliveryPage({ content, onNavigate }) {
   const { paymentDelivery } = content;
 
   return (
-    <main className="service-page">
-      <section className="section service-hero">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, type: "spring", stiffness: 90, damping: 18 }}>
-          <h1>{paymentDelivery.title}</h1>
-        </motion.div>
-      </section>
+    <main className="shop info-page">
+      <PageIntro content={content} current={paymentDelivery.navLabel} title={paymentDelivery.title} onNavigate={onNavigate} />
 
-      <section className="section service-list-section">
-        <div className="service-list">
-          {paymentDelivery.sections.map((section) => (
-            <PaymentSection section={section} key={section.title} />
-          ))}
-        </div>
-      </section>
-
-      <FinalCTA content={content} />
+      <div className="info-sections">
+        {paymentDelivery.sections.map((section) => (
+          <PaymentSection section={section} key={section.title} />
+        ))}
+      </div>
     </main>
   );
 }

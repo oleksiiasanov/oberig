@@ -1,10 +1,10 @@
-// Shared by the app (NewsPage, NewsPostPage) and the build-time prerender (scripts/prerender-news.mjs),
-// so the page a visitor sees and the HTML a search engine reads come from the same data.
+// News posts: texts, links, videos and the data search engines read about an article.
 import { newsPosts } from "../data/news.js";
+import { localizePath } from "./locale.js";
 
 export const SITE_URL = "https://www.dvision.com.ua";
 export const SITE_NAME = "D·Vision SDR";
-export const DEFAULT_IMAGE = "/og-image-v2.png";
+export const DEFAULT_IMAGE = "/og-image-v3.png";
 
 export function newsPostPath(id) {
   return `/news/${id}`;
@@ -73,17 +73,7 @@ export function absoluteUrl(path) {
   return path.startsWith("http") ? path : `${SITE_URL}${path}`;
 }
 
-export function postMeta(post) {
-  return {
-    title: `${post.title} | ${SITE_NAME}`,
-    description: post.summary,
-    url: absoluteUrl(newsPostPath(post.id)),
-    image: absoluteUrl(post.image || DEFAULT_IMAGE),
-    noindex: Boolean(post.sample),
-  };
-}
-
-export function postJsonLd(post) {
+export function postJsonLd(post, language) {
   const video = post.video
     ? {
         "@type": "VideoObject",
@@ -99,12 +89,13 @@ export function postJsonLd(post) {
   return {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
+    inLanguage: language,
     headline: post.title,
     description: post.summary,
     datePublished: post.date,
     dateModified: post.updated || post.date,
     image: [absoluteUrl(post.image || DEFAULT_IMAGE)],
-    mainEntityOfPage: absoluteUrl(newsPostPath(post.id)),
+    mainEntityOfPage: absoluteUrl(localizePath(newsPostPath(post.id), language)),
     author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     publisher: {
       "@type": "Organization",
@@ -116,57 +107,15 @@ export function postJsonLd(post) {
   };
 }
 
-// Client-side head updates for SPA navigation. Returns a function that restores the previous values.
-export function applyHeadMeta({ title, description, url, image, type = "website", noindex = false }) {
-  if (typeof document === "undefined") return () => {};
-  const head = document.head;
-  const restore = [];
-
-  const setAttr = (selector, create, attr, value) => {
-    let element = head.querySelector(selector);
-    if (!element) {
-      element = create();
-      head.appendChild(element);
-      restore.push(() => element.remove());
-    } else {
-      const previous = element.getAttribute(attr);
-      restore.push(() => (previous === null ? element.removeAttribute(attr) : element.setAttribute(attr, previous)));
-    }
-    element.setAttribute(attr, value);
+export function postBreadcrumbs(post, language, newsTitle) {
+  const url = (path) => absoluteUrl(localizePath(path, language));
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: SITE_NAME, item: url("/") },
+      { "@type": "ListItem", position: 2, name: newsTitle, item: url("/news") },
+      { "@type": "ListItem", position: 3, name: post.title, item: url(newsPostPath(post.id)) },
+    ],
   };
-  const meta = (key, name, value) => setAttr(`meta[${key}="${name}"]`, () => createMeta(key, name), "content", value);
-
-  if (description) {
-    meta("name", "description", description);
-    meta("property", "og:description", description);
-    meta("name", "twitter:description", description);
-  }
-  if (title) {
-    meta("property", "og:title", title);
-    meta("name", "twitter:title", title);
-  }
-  if (url) {
-    meta("property", "og:url", url);
-    setAttr('link[rel="canonical"]', () => createLink("canonical"), "href", url);
-  }
-  if (image) {
-    meta("property", "og:image", image);
-    meta("name", "twitter:image", image);
-  }
-  meta("property", "og:type", type);
-  meta("name", "robots", noindex ? "noindex, follow" : "index, follow");
-
-  return () => restore.reverse().forEach((undo) => undo());
-}
-
-function createMeta(key, name) {
-  const element = document.createElement("meta");
-  element.setAttribute(key, name);
-  return element;
-}
-
-function createLink(rel) {
-  const element = document.createElement("link");
-  element.setAttribute("rel", rel);
-  return element;
 }

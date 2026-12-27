@@ -1,0 +1,5 @@
+<!-- Drawn on the pixel grid for 16px: a thicker D that stays sharp in a browser tab. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <path fill="#222b1d" d="M4 0H16V12A4 4 0 0 1 12 16H0V4A4 4 0 0 1 4 0Z"/>
+  <path fill="#a4cc5b" d="M3 4H11.5L13 5.5V10.5L11.5 12H3V8H5V10H10.4L11 9.4V6.6L10.4 6H4.2L3 4.8Z"/>
+</svg>

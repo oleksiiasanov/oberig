@@ -46,9 +46,9 @@ const required = [
   "language-menu",
   "menu-backdrop",
   "/logo-default.png",
-  "/og-image-v2.png",
+  "/og-image-v3.png",
   "https://www.dvision.com.ua/",
-  "https://www.dvision.com.ua/og-image-v2.png",
+  "https://www.dvision.com.ua/og-image-v3.png",
   "/favicon.ico",
   "/favicons/favicon-32x32.png",
   "/favicons/apple-icon-180x180.png",
@@ -93,7 +93,6 @@ for (const path of [
   "public/device-loop-3d-mobile-bg.mp4",
   "public/device-loop-3d-poster.png",
   "public/robots.txt",
-  "public/sitemap.xml",
   "public/.well-known/security.txt",
 ]) {
   if (!existsSync(join(root, path))) failures.push(`Required public asset missing: ${path}`);
@@ -106,7 +105,7 @@ for (const heavy of ["public/Device_loop1_3d.mov", "public/video_1.mp4"]) {
   }
 }
 
-const designCssFiles = ["src/styles/tokens.css", "src/styles/site.css", "src/styles/home.css"];
+const designCssFiles = ["src/styles/tokens.css", "src/styles/site.css", "src/styles/home.css", "src/styles/shop.css", "src/styles/product.css", "src/styles/checkout.css", "src/styles/info.css", "src/styles/manual.css"];
 const legacyCss = readFileSync(join(root, "src/styles.css"), "utf8");
 const tokensCss = readFileSync(join(root, "src/styles/tokens.css"), "utf8");
 // Class and rule checks run over every stylesheet main.jsx loads, the legacy file and the Figma design system.
@@ -218,7 +217,7 @@ for (const file of jsxFiles) {
 // Classes below are intentionally unstyled: page-scoping hooks reserved for future overrides,
 // or icon-variant modifiers where only some values (e.g. "x") need an override and the rest
 // fall back to the base rule. Not orphans - don't add a class here just to silence the check.
-const CLASSNAME_ALLOWLIST = new Set(["cart-page", "service-section-check"]);
+const CLASSNAME_ALLOWLIST = new Set([]);
 for (const cls of CLASSNAME_ALLOWLIST) usedClassNames.delete(cls);
 
 for (const cls of usedClassNames) {

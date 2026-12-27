@@ -1,22 +1,27 @@
+import { InternalLink } from "../InternalLink.jsx";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { DesignSvg } from "../design/DesignSvg.jsx";
+import { SocialLinks } from "../design/SocialLinks.jsx";
 import { SdrDiagram } from "./SdrDiagram.jsx";
+import { useLocalize } from "../../lib/language.js";
 import { homeContent } from "../../data/home.js";
+import { findProduct, productHref } from "../../data/shop.js";
+import { Price } from "../shop/Price.jsx";
 import { SOCIAL_LINKS } from "../../data/content.js";
 
 const SOCIAL_URL = Object.fromEntries(SOCIAL_LINKS.map(([name, , href]) => [name, href]));
-// Order and artwork as in the Figma banner and footer.
-const BANNER_SOCIALS = [["Instagram", 1], ["TikTok", 2], ["YouTube", 3], ["Facebook", 4]];
-const FOOTER_SOCIALS = [["Facebook", 1], ["Instagram", 2], ["TikTok", 3], ["YouTube", 4]];
+// Artwork from the Figma banner, in the same order as the footer icons.
+const BANNER_SOCIALS = [["Instagram", 1], ["TikTok", 2], ["Facebook", 4], ["YouTube", 3]];
 
-function OrderButton({ label, onNavigate }) {
+function OrderButton({ label, onNavigate, href }) {
+  const localize = useLocalize();
   return (
     <a
       className="ds-button"
-      href="/order"
+      href={localize(href)}
       onClick={(event) => {
         event.preventDefault();
-        onNavigate("/order");
+        onNavigate(href);
       }}
     >
       {label}
@@ -50,7 +55,7 @@ function Lines({ lines }) {
 }
 
 /** Horizontal scroller with the Figma carousel arrows. */
-function useCarousel() {
+export function useCarousel() {
   const trackRef = useRef(null);
   const [edges, setEdges] = useState({ start: true, end: false });
 
@@ -84,7 +89,7 @@ function useCarousel() {
   return { trackRef, edges, scroll };
 }
 
-function CarouselArrows({ edges, scroll, ui }) {
+export function CarouselArrows({ edges, scroll, ui }) {
   return (
     <div className="ds-carousel-arrows">
       <button type="button" className="ds-arrow" aria-label={ui.prev} disabled={edges.start} onClick={() => scroll(-1)}>
@@ -97,35 +102,25 @@ function CarouselArrows({ edges, scroll, ui }) {
   );
 }
 
-/** FAQ card / dropdown menu from the design system. Items the design has no text for yet do not open. */
-function Accordion({ items, defaultOpen = 0, variant = "faq", renderAnswer }) {
-  const [open, setOpen] = useState(defaultOpen);
+/** Dropdown menu from the design system. Closed texts stay on the page, hidden, so search engines can read them. */
+function Accordion({ items }) {
+  const [open, setOpen] = useState(0);
   return (
-    <div className={`ds-accordion ds-accordion-${variant}`}>
+    <div className="ds-accordion ds-accordion-steps">
       {items.map((item, index) => {
-        const isOpen = open === index && item.answer;
-        const hasAnswer = Boolean(item.answer);
-        const id = `${variant}-${index}`;
+        const isOpen = open === index;
+        const id = `steps-${index}`;
         return (
           <div className={`ds-accordion-item ${isOpen ? "is-open" : ""}`} key={item.title}>
             <h3>
-              <button
-                type="button"
-                aria-expanded={Boolean(isOpen)}
-                aria-controls={hasAnswer ? id : undefined}
-                aria-disabled={!hasAnswer || undefined}
-                data-missing-copy={hasAnswer ? undefined : "true"}
-                onClick={() => hasAnswer && setOpen(isOpen ? -1 : index)}
-              >
+              <button type="button" aria-expanded={isOpen} aria-controls={id} onClick={() => setOpen(isOpen ? -1 : index)}>
                 <span>{item.title}</span>
                 <DesignSvg name={isOpen ? "icons/dropdown-up" : "icons/dropdown-down-16"} className="ds-accordion-icon" />
               </button>
             </h3>
-            {isOpen ? (
-              <div className="ds-accordion-body" id={id}>
-                {renderAnswer(item.answer)}
-              </div>
-            ) : null}
+            <div className="ds-accordion-body" id={id} hidden={!isOpen}>
+              <p>{item.answer}</p>
+            </div>
           </div>
         );
       })}
@@ -133,6 +128,7 @@ function Accordion({ items, defaultOpen = 0, variant = "faq", renderAnswer }) {
   );
 }
 
+/** The text over a photo of the detector; the photo is the background of the section (home.css). */
 function Hero({ copy, onNavigate }) {
   return (
     <section className="home-section home-hero" id="top">
@@ -149,11 +145,7 @@ function Hero({ copy, onNavigate }) {
             </h1>
           </div>
           <Tags items={copy.tags} />
-          <OrderButton label={copy.cta} onNavigate={onNavigate} />
-        </div>
-        <div className="home-hero-media">
-          {/* Placeholder: Figma has an empty image slot here; the current site photo stands in. */}
-          <img src="/hero_main.png" alt="" />
+          <OrderButton label={copy.cta} href={productHref("detector")} onNavigate={onNavigate} />
         </div>
       </div>
     </section>
@@ -167,18 +159,30 @@ function Advantages({ copy }) {
         <img className="home-panel-pattern" src="/design/home/advantages-pattern.svg" alt="" aria-hidden="true" />
         <H2>{copy.title}</H2>
         <div className="adv-grid">
+          {/* Each card follows its own Figma frame: grouping, gaps and padding differ per card. */}
           <article className="adv-card adv-card-range">
             <img className="adv-range-device" src="/design/home/advantage-detector.webp" alt="" />
             <img className="adv-range-screen" src="/design/home/advantage-screen.webp" alt="" />
-            <p className="adv-label">{copy.range.label}</p>
-            <p className="adv-value ds-gradient-text">{copy.range.value}</p>
+            <div className="adv-group adv-gap-8">
+              <p className="adv-label">{copy.range.label}</p>
+              <p className="adv-value adv-value-tight ds-gradient-text">
+                {copy.range.value.split(" ").map((part, index) => (
+                  <span key={part}>
+                    {index ? <span className="adv-narrow-space"> </span> : null}
+                    {part}
+                  </span>
+                ))}
+              </p>
+            </div>
           </article>
-          <article className="adv-card">
+          <article className="adv-card adv-card-coverage">
             <DesignSvg name="icons/shield" className="adv-icon" />
-            <p className="adv-title">{copy.coverage.title}</p>
-            <p className="adv-text">
-              <Lines lines={copy.coverage.text} />
-            </p>
+            <div className="adv-group adv-gap-8">
+              <p className="adv-title">{copy.coverage.title}</p>
+              <p className="adv-text">
+                <Lines lines={copy.coverage.text} />
+              </p>
+            </div>
           </article>
           <article className="adv-card adv-card-digital">
             <p className="adv-title">
@@ -190,23 +194,31 @@ function Advantages({ copy }) {
               <DesignSvg name="icons/drone-fpv" className="adv-icon" />
             </div>
           </article>
-          <article className="adv-card">
-            <DesignSvg name="icons/clock" className="adv-icon" />
-            <p className="adv-label">{copy.autonomy.label}</p>
+          <article className="adv-card adv-card-autonomy">
+            <div className="adv-group adv-gap-16">
+              <DesignSvg name="icons/clock" className="adv-icon" />
+              <p className="adv-label">{copy.autonomy.label}</p>
+            </div>
             <p className="adv-value">{copy.autonomy.value}</p>
             <p className="adv-text">{copy.autonomy.text}</p>
           </article>
-          <article className="adv-card">
-            <DesignSvg name="icons/distance" className="adv-icon" />
-            <p className="adv-label">
-              <Lines lines={copy.distance.label} />
-            </p>
-            <p className="adv-value ds-gradient-text">{copy.distance.value}</p>
+          <article className="adv-card adv-card-distance">
+            <div className="adv-group adv-gap-10">
+              <div className="adv-group adv-gap-16">
+                <DesignSvg name="icons/distance" className="adv-icon" />
+                <p className="adv-label">
+                  <Lines lines={copy.distance.label} />
+                </p>
+              </div>
+              <p className="adv-value adv-value-tight ds-gradient-text">{copy.distance.value}</p>
+            </div>
           </article>
           <article className="adv-card adv-card-station">
-            <p className="adv-title adv-title-tight">{copy.station.title}</p>
-            <p className="adv-text">{copy.station.text}</p>
-            <img className="adv-laptop" src="/design/home/advantage-laptop.webp" alt="" />
+            <div className="adv-group adv-gap-8">
+              <p className="adv-title adv-title-tight">{copy.station.title}</p>
+              <p className="adv-text">{copy.station.text}</p>
+            </div>
+            <img className="adv-laptop" src="/design/home/advantage-laptop-monitoring.webp" alt="" />
           </article>
         </div>
       </div>
@@ -243,12 +255,23 @@ function Products({ copy, ui, onNavigate }) {
           {copy.items.map((item) => (
             <li className="product-card" key={item.name}>
               <span className={`ds-badge ${item.preorder ? "is-muted" : ""}`}>{item.badge}</span>
-              <div className="product-card-media">
+              {/* Same address as the title link, so keyboards and screen readers skip it. */}
+              <InternalLink
+                className="product-card-media"
+                href={productHref(item.id)}
+                onNavigate={onNavigate}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
                 <img src={item.image} alt="" loading="lazy" />
-              </div>
+              </InternalLink>
               <div className="product-card-body">
-                <h3 className="product-card-title">{item.name}</h3>
-                <OrderButton label={copy.cta} onNavigate={onNavigate} />
+                <h3 className="product-card-title">
+                  <InternalLink href={productHref(item.id)} onNavigate={onNavigate}>
+                    {item.name}
+                  </InternalLink>
+                </h3>
+                <OrderButton label={copy.cta} href={productHref(item.id)} onNavigate={onNavigate} />
               </div>
             </li>
           ))}
@@ -270,11 +293,7 @@ function HowItWorks({ copy }) {
             </h2>
             <p className="home-how-lead">{copy.text}</p>
           </div>
-          <Accordion
-            variant="steps"
-            items={copy.steps.map((step) => ({ title: step.title, answer: step.answer }))}
-            renderAnswer={(answer) => <p>{answer}</p>}
-          />
+          <Accordion items={copy.steps} />
           <p className="home-note">{copy.note}</p>
         </div>
         <div className="home-how-diagram">
@@ -292,25 +311,26 @@ function Tools({ copy, onNavigate }) {
         <div className={`home-section home-tool ${index === 0 ? "is-first" : ""}`} key={tool.title}>
           {index === 0 ? <H2>{copy.title}</H2> : null}
           <div className={`home-split ${index % 2 ? "home-split-text-first" : "home-split-media-first"} home-tool-split`}>
-            <div className="home-tool-media">
-              {/* Placeholder: Figma has an empty image slot here; the current site photo stands in. */}
+            <div className={`home-tool-media ${tool.cutout ? "is-cutout" : ""}`}>
               <img src={tool.image} alt="" loading="lazy" />
             </div>
             <div className="home-tool-text">
-              <div className="home-tool-heading">
-                <h3 className="home-tool-title">{tool.title}</h3>
-                <p className="home-tool-lead">{tool.text}</p>
+              <div className="home-tool-copy">
+                <div className="home-tool-heading">
+                  <h3 className="home-tool-title">{tool.title}</h3>
+                  <p className="home-tool-lead">{tool.text}</p>
+                </div>
+                <div className="home-tool-points">
+                  <p className="home-tool-points-title">{copy.characteristics}</p>
+                  <ul>
+                    {tool.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </div>
+                {tool.note ? <p className="home-note">{tool.note}</p> : null}
               </div>
-              <div className="home-tool-points">
-                <p className="home-tool-points-title">{copy.characteristics}</p>
-                <ul>
-                  {tool.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </div>
-              {tool.note ? <p className="home-note">{tool.note}</p> : null}
-              <OrderButton label={copy.cta} onNavigate={onNavigate} />
+              <OrderButton label={copy.cta} href={productHref("detector")} onNavigate={onNavigate} />
             </div>
           </div>
         </div>
@@ -339,85 +359,132 @@ function SocialBanner({ copy }) {
   );
 }
 
+/** Player over the page, full screen on phones. It has its own history entry, so the phone's "back" closes it. */
+function VideoDialog({ video, closeLabel, onClose }) {
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog.open) dialog.showModal();
+    if (!window.history.state?.video) window.history.pushState({ ...window.history.state, video: true }, "");
+    const handleBack = () => dialog.close();
+    window.addEventListener("popstate", handleBack);
+    return () => window.removeEventListener("popstate", handleBack);
+  }, []);
+  const close = () => dialogRef.current.close();
+  const handleClose = () => {
+    if (window.history.state?.video) window.history.back();
+    onClose();
+  };
+  return (
+    <dialog
+      className="video-dialog"
+      aria-label={video.title}
+      ref={dialogRef}
+      onClose={handleClose}
+      onClick={(event) => {
+        if (event.target === dialogRef.current) close();
+      }}
+    >
+      <button type="button" className="video-dialog-close" aria-label={closeLabel} onClick={close} autoFocus>
+        <DesignSvg name="icons/close" overrides={{ "#4C5944": "currentColor" }} />
+      </button>
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?autoplay=1&rel=0&playsinline=1`}
+        title={video.title}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+    </dialog>
+  );
+}
+
 function Videos({ copy, ui }) {
   const { trackRef, edges, scroll } = useCarousel();
+  const [playing, setPlaying] = useState(null);
   return (
     <section className="home-section home-videos">
       <div className="home-inner">
         <H2>{copy.title}</H2>
         <ul className="ds-carousel video-track" ref={trackRef}>
-          {copy.items.map((image) => (
-            <li className="video-card" key={image}>
-              <a href={SOCIAL_URL.YouTube} target="_blank" rel="noreferrer" aria-label={copy.play}>
-                <img src={image} alt="" loading="lazy" />
+          {copy.items.map((video) => (
+            <li className="video-card" key={video.youtubeId}>
+              <button type="button" aria-label={`${copy.play}: ${video.title}`} onClick={() => setPlaying(video)}>
+                <img src={video.image} alt="" loading="lazy" />
                 <span className="video-card-fade" />
                 <span className="video-card-play">
                   <DesignSvg name="icons/play-button" />
                 </span>
-              </a>
+              </button>
             </li>
           ))}
         </ul>
         <CarouselArrows edges={edges} scroll={scroll} ui={ui} />
       </div>
+      {playing ? <VideoDialog video={playing} closeLabel={copy.close} onClose={() => setPlaying(null)} /> : null}
     </section>
   );
 }
 
 function Compare({ copy }) {
+  const detector = findProduct("detector");
   return (
     <section className="home-section home-compare">
       <H2>{copy.title}</H2>
-      <div className="compare-scroll">
-        <table className="compare-table">
-          <thead>
-            <tr>
-              <td />
-              <th scope="col" className="is-ours">
-                <DesignSvg name="compare/dvision" className="compare-device compare-device-ours" />
-                <span className="compare-name">{copy.ours.name}</span>
-                <span className="compare-basis">{copy.ours.basis}</span>
-              </th>
-              <th scope="col">
-                <DesignSvg name="compare/analog" className="compare-device compare-device-theirs" />
-                <span className="compare-name">{copy.theirs.name}</span>
-                <span className="compare-basis">{copy.theirs.basis}</span>
-              </th>
+      {/* The roles keep it a table for screen readers: phones lay it out as blocks. */}
+      <table className="compare-table" role="table">
+        <thead role="rowgroup">
+          <tr role="row">
+            <td />
+            <th scope="col" role="columnheader" className="is-ours">
+              <DesignSvg name="compare/dvision" className="compare-device compare-device-ours" />
+              <span className="compare-name">{copy.ours.name}</span>
+              <span className="compare-basis">{copy.ours.basis}</span>
+            </th>
+            <th scope="col" role="columnheader">
+              <DesignSvg name="compare/analog" className="compare-device compare-device-theirs" />
+              <span className="compare-name">{copy.theirs.name}</span>
+              <span className="compare-basis">{copy.theirs.basis}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {copy.rows.map(([label, ours, theirs]) => (
+            <tr role="row" key={label}>
+              <th scope="row" role="rowheader">{label}</th>
+              <td role="cell" className="is-ours">{ours === true ? <Price gross={detector.price} net={detector.netPrice} /> : ours}</td>
+              <td role="cell">{Array.isArray(theirs) ? <Lines lines={theirs} /> : theirs}</td>
             </tr>
-          </thead>
-          <tbody>
-            {copy.rows.map(([label, ours, theirs]) => (
-              <tr key={label}>
-                <th scope="row">{label}</th>
-                <td className="is-ours">{ours}</td>
-                <td>{Array.isArray(theirs) ? <Lines lines={theirs} /> : theirs}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </section>
   );
 }
 
-function Faq({ copy }) {
+/** All answers are open, at the owner's request (Figma shows a dropdown): readers and search engines see everything. */
+export function Faq({ copy }) {
   return (
     <section className="home-section home-faq" id="faq">
       <div className="home-inner">
         <H2>{copy.title}</H2>
-        <Accordion
-          items={copy.items.map((item) => ({ title: item.question, answer: item.answer }))}
-          renderAnswer={(answer) => (
-            <>
-              <p>{answer.intro}</p>
-              <ul>
-                {answer.list.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        />
+        <div className="qa-list">
+          {copy.items.map(({ question, answer }) => (
+            <div className="qa-item" key={question}>
+              <h3>{question}</h3>
+              <div className="qa-answer">
+                <p>{answer.intro}</p>
+                {answer.list ? (
+                  <ul>
+                    {answer.list.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -431,13 +498,7 @@ export function SiteFooter({ language }) {
         <p className="site-footer-ds-copy">{copy.copyright}</p>
         <p className="site-footer-ds-legal">{copy.legal}</p>
       </div>
-      <div className="site-footer-ds-socials">
-        {FOOTER_SOCIALS.map(([name, art]) => (
-          <a href={SOCIAL_URL[name]} target="_blank" rel="noreferrer" aria-label={name} key={name}>
-            <DesignSvg name={`icons/social-footer-${art}`} overrides={{ "#2C3823": "var(--surface-subtle)" }} />
-          </a>
-        ))}
-      </div>
+      <SocialLinks />
     </footer>
   );
 }

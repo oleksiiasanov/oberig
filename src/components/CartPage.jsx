@@ -1,121 +1,47 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { CircleCheck, Trash2, X } from "lucide-react";
-import { motion } from "framer-motion";
-import {
-  CharacteristicsTable,
-  DescriptionScroll,
-  ExtrasList,
-  FunctionalityGrid,
-  ItemModel,
-  ItemNotice,
-  FuturePriceBox,
-  ItemPhoto,
-  PART_CATEGORY,
-  PriceBlock,
-  VatPrice,
-} from "./OrderPage.jsx";
-import { createCheckoutReporter, checkoutFailure, emitCheckout } from '../lib/checkout-diagnostics.js';
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { DesignSvg } from "./design/DesignSvg.jsx";
+import { Price } from "./shop/Price.jsx";
+import { InternalLink } from "./InternalLink.jsx";
 import { CheckoutChallenge } from "./CheckoutChallenge.jsx";
-import { clearAttempt, readAttempt, saveAttempt, orderAttempt, submitVerifiedCrm, submitCheckout } from "../lib/checkout.js";
-import { itemPrice, checkCart } from "../lib/liveCatalog.js";
-import { beforeNewPrices } from "../data/prices2027.js";
-import { FinalCTA } from "./FinalCTA.jsx";
-import { submitOrder, submitSurvey } from "../lib/submitOrder.js";
+import { checkoutContent } from "../data/checkout.js";
+import { cartKey, findProduct, formatMoney, PLACEHOLDER, productHref, shopContent } from "../data/shop.js";
 import { lineKey, useCart } from "../lib/cartStore.js";
+import { clearAttempt, orderAttempt, readAttempt, saveAttempt, submitCheckout, submitVerifiedCrm } from "../lib/checkout.js";
+import { checkoutFailure, createCheckoutReporter, emitCheckout } from "../lib/checkout-diagnostics.js";
+import { checkCart, itemPrice } from "../lib/liveCatalog.js";
+import { LOCAL_DEMO, QUESTIONNAIRE_PATH, saveQuestionnaire } from "../lib/questionnaire.js";
+import { localizePath } from "../lib/locale.js";
+import { submitOrder } from "../lib/submitOrder.js";
 
 const ORDER_API_URL = import.meta.env.VITE_ORDER_API_URL || "https://api.dvision.com.ua/order";
-const reportCheckout = createCheckoutReporter(ORDER_API_URL);
 const TURNSTILE_SITEKEY = import.meta.env.VITE_TURNSTILE_SITEKEY || "";
-const tabStorage = () => { try { return window.sessionStorage; } catch { return null; } };
+const PRICES_KEY = "dvision-cart-prices";
+const PHONE_PREFIX = "+380";
+const MAX_QUANTITY = 999;
+const reportCheckout = createCheckoutReporter(ORDER_API_URL);
 
-
-// "Where did you hear about us" after the thank-you message; the answer lands in the order's row in the CRM sheet.
-function SourceSurvey({ survey, order }) {
-  const [choice, setChoice] = useState("");
-  const [other, setOther] = useState("");
-  const [status, setStatus] = useState("idle"); // idle | sending | error | done
-  const options = [
-    { value: survey.recommendation, label: survey.recommendation },
-    ...survey.social.map((name) => ({ value: `${survey.socialTitle}: ${name}`, label: name, social: true })),
-    { value: survey.google, label: survey.google },
-    { value: survey.other, label: survey.other },
-  ];
-  const isOther = choice === survey.other;
-  const source = isOther ? (other.trim() ? `${survey.other}: ${other.trim()}` : "") : choice;
-
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    if (!source) return;
-    setStatus("sending");
-    try {
-      await submitSurvey({ orderNumber: order.orderNumber, clientOrderId: order.clientOrderId, phone: order.phone, source });
-      setStatus("done");
-    } catch {
-      setStatus("error");
-    }
-  };
-
-  if (status === "done") {
-    return (
-      <div className="cart-survey" role="status">
-        <p className="cart-survey-thanks">{survey.thanks}</p>
-      </div>
-    );
+const tabStorage = () => {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
   }
+};
 
-  const renderOption = (option) => (
-    <label className="cart-survey-option" key={option.value}>
-      <input
-        type="radio"
-        name="source"
-        value={option.value}
-        checked={choice === option.value}
-        onChange={() => setChoice(option.value)}
-      />
-      <span>{option.label}</span>
-    </label>
-  );
-
-  return (
-    <form className="cart-survey" onSubmit={handleSubmit}>
-      <fieldset>
-        <legend>
-          <strong>{survey.title}</strong>
-          <span>{survey.question}</span>
-        </legend>
-        {renderOption(options[0])}
-        <div className="cart-survey-group">
-          <span className="cart-survey-group-title">{survey.socialTitle}</span>
-          {options.filter((option) => option.social).map(renderOption)}
-        </div>
-        {options.filter((option, index) => index > 0 && !option.social).map(renderOption)}
-        {isOther ? (
-          <input
-            className="cart-survey-other"
-            type="text"
-            maxLength={200}
-            value={other}
-            placeholder={survey.otherPlaceholder}
-            aria-label={survey.otherPlaceholder}
-            onChange={(event) => setOther(event.target.value)}
-            autoFocus
-          />
-        ) : null}
-      </fieldset>
-      {status === "error" ? <p className="cart-error">{survey.error}</p> : null}
-      <button type="submit" className="btn btn-primary" disabled={!source || status === "sending"}>
-        <span>{status === "sending" ? survey.sending : survey.submit}</span>
-      </button>
-    </form>
-  );
+function readPrices() {
+  try {
+    return JSON.parse(tabStorage()?.getItem(PRICES_KEY) || "{}");
+  } catch {
+    return {};
+  }
 }
 
+const linesTotal = (lines, field) => lines.reduce((sum, line) => sum + line.quantity * Math.round(line[field] * 100), 0) / 100;
 
-const DEFAULT_PHONE = "+380";
-
-// Keeps only "+" and digits so words and symbols can't be typed in.
+// Keeps only "+" and digits so words and symbols can't be typed in; a local "050…" number gets the country code.
 function sanitizePhone(value) {
-  return `+${value.replace(/\D/g, "").slice(0, 15)}`;
+  const digits = value.replace(/\D/g, "");
+  return `+${digits.startsWith("0") ? "38" : ""}${digits}`.slice(0, 16);
 }
 
 function isValidPhone(value) {
@@ -124,587 +50,784 @@ function isValidPhone(value) {
   return digits.length >= 8 && digits.length <= 15;
 }
 
-function QuantityInput({ id, label, value, min, onChange }) {
+// The CRM and the orders sheet ("ПІБ") hold one full name, surname first.
+const joinName = ({ surname, name }) => `${surname.trim()} ${name.trim()}`.trim();
+function splitName(fullName = "") {
+  const words = fullName.trim().split(/\s+/);
+  return { name: words.pop(), surname: words.join(" ") };
+}
+
+function QuantityControl({ value, name, copy, onChange }) {
   const [draft, setDraft] = useState(String(value));
-  const inputRef = useRef(null);
-  useEffect(() => { setDraft(String(value)); inputRef.current?.setCustomValidity(""); }, [value]);
-  return <input ref={inputRef} id={id} className="qty-input" form="checkout-form" type="number" inputMode="numeric"
-    aria-label={label} min={min} step="1" required value={draft}
-    onChange={(event) => {
-      const raw = event.target.value;
-      setDraft(raw);
-      const next = Number(raw);
-      const valid = raw !== "" && Number.isSafeInteger(next) && next >= min;
-      event.target.setCustomValidity(valid ? "" : (document.documentElement.lang === "en" ? "Enter a whole quantity." : "Вкажіть цілу кількість."));
-      if (valid) onChange(next);
-    }}
-    onBlur={(event) => {
-      if (draft === "") { setDraft(String(min)); onChange(min); event.target.setCustomValidity(""); }
-    }} />;
-}
-
-function AddedBadge({ label, iconOnly }) {
+  useEffect(() => setDraft(String(value)), [value]);
   return (
-    <span className="cart-added-badge" role={iconOnly ? "img" : undefined} aria-label={iconOnly ? label : undefined}>
-      <CircleCheck aria-hidden="true" />
-      {iconOnly ? null : ` ${label}`}
-    </span>
+    <div className="checkout-quantity" role="group" aria-label={`${copy.quantity}: ${name}`}>
+      <button type="button" aria-label={copy.less} disabled={value <= 1} onClick={() => onChange(value - 1)}>
+        −
+      </button>
+      <input
+        type="text"
+        inputMode="numeric"
+        maxLength={3}
+        aria-label={copy.quantity}
+        value={draft}
+        onChange={(event) => {
+          const digits = event.target.value.replace(/\D/g, "");
+          setDraft(digits);
+          if (Number(digits) >= 1) onChange(Number(digits));
+        }}
+        onBlur={() => setDraft(String(value))}
+      />
+      <button type="button" aria-label={copy.more} disabled={value >= MAX_QUANTITY} onClick={() => onChange(value + 1)}>
+        +
+      </button>
+    </div>
   );
 }
 
-function QuantitySelect({ label, value, min, onChange, id, reset }) {
+function Field({ label, error, children }) {
   return (
-    <div className="cart-qty">
+    <label className="checkout-field">
       <span>{label}</span>
-      <QuantityInput key={reset} id={id} label={label} value={value} min={min} onChange={onChange} />
-    </div>
+      {children}
+      {error ? (
+        <span className="checkout-error" role="alert">
+          {error}
+        </span>
+      ) : null}
+    </label>
   );
 }
 
-function ProductPreview({ item, order, cart, onClose }) {
-  const [firstGroup, secondGroup] = item.characteristics || [];
-  const closeRef = useRef(null);
+const HEADER_CLEARANCE = 89;
 
+/** Two columns from the same width as in checkout.css. */
+const TWO_COLUMNS = "(min-width: 1040px)";
+const watchColumns = (onChange) => {
+  const query = window.matchMedia(TWO_COLUMNS);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const hasTwoColumns = () => window.matchMedia(TWO_COLUMNS).matches;
+
+/**
+ * Desktop: the total starts level with the first product and, at the end of the page, stands level with the order terms.
+ * Where the terms end up on the screen depends on its height, so the sticky offset is measured instead of fixed.
+ */
+function useSummaryAlignment(sideBySide) {
+  const summaryRef = useRef(null);
+  const termsRef = useRef(null);
   useEffect(() => {
-    const previousFocus = document.activeElement;
-    const handleKey = (event) => {
-      if (event.key === "Escape") onClose();
+    const summary = summaryRef.current;
+    const update = () => {
+      const style = getComputedStyle(summary);
+      if (style.position !== "sticky") return;
+      const columns = summary.parentElement.getBoundingClientRect();
+      const start = columns.top + window.scrollY + parseFloat(style.marginTop);
+      const terms = termsRef.current.getBoundingClientRect().top + window.scrollY;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const end = Math.max(HEADER_CLEARANCE, terms - scrollable);
+      const progress = scrollable > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollable)) : 0;
+      // Tall screens: the terms stop lower than the first product, so the total moves down gradually.
+      const top = end > start ? start + (end - start) * progress : end;
+      // Negative for a long order: the total may then reach into the empty space above the footer (72px).
+      const stop = Math.max(-56, columns.bottom + window.scrollY - terms - summary.offsetHeight);
+      summary.style.setProperty("--summary-top", `${top}px`);
+      summary.style.setProperty("--summary-stop", `${stop}px`);
     };
-    document.addEventListener("keydown", handleKey);
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    observer.observe(summary);
+    observer.observe(summary.parentElement);
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, { passive: true });
+    update();
     return () => {
-      document.removeEventListener("keydown", handleKey);
-      document.body.style.overflow = "";
-      previousFocus?.focus?.();
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+      window.removeEventListener("scroll", update);
     };
-  }, [onClose]);
+  }, [sideBySide]);
+  return { summaryRef, termsRef };
+}
 
+function SuccessDialog({ copy, note, onClose }) {
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog.open) dialog.showModal();
+  }, []);
+  const close = () => dialogRef.current.close();
   return (
-    <div className="cart-modal-backdrop" onClick={onClose}>
-      <div
-        className="cart-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-label={item.name}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <button type="button" className="cart-modal-close" aria-label={cart.close} onClick={onClose} ref={closeRef}>
-          <X aria-hidden="true" strokeWidth={3} />
+    <dialog
+      className="checkout-dialog"
+      aria-labelledby="checkout-success-title"
+      ref={dialogRef}
+      onClose={onClose}
+      onClick={(event) => {
+        // The dialog's own box is fully covered by its content, so a click on the element itself is on the backdrop.
+        if (event.target === dialogRef.current) close();
+      }}
+    >
+      <div className="checkout-dialog-body">
+        <span className="checkout-dialog-mark">
+          <DesignSvg name="icons/success-check" />
+        </span>
+        <h2 id="checkout-success-title">
+          {copy.title[0]}
+          <br />
+          {copy.title[1]}
+        </h2>
+        <p>{copy.text}</p>
+        {note ? <p>{note}</p> : null}
+        <button type="button" className="ds-button checkout-dialog-ok" onClick={close} autoFocus>
+          {copy.ok}
         </button>
-        <div className="order-item-top">
-          <ItemPhoto item={item} order={order} />
-          <div className="order-item-intro">
-            <h3>{item.name}</h3>
-            <ItemModel item={item} order={order} />
-            <p className="order-item-short">{item.short}</p>
-            {firstGroup ? <CharacteristicsTable title={firstGroup.title} rows={firstGroup.rows} /> : null}
-          </div>
-        </div>
-        <div className={`order-description-row ${secondGroup ? "" : "order-description-row-single"}`}>
-          <DescriptionScroll label={item.descriptionLabel || order.descriptionLabel} paragraphs={item.description} />
-          {secondGroup ? <CharacteristicsTable title={secondGroup.title} rows={secondGroup.rows} /> : null}
-        </div>
-        {item.functionality?.items?.length ? (
-          <FunctionalityGrid title={item.functionality.title} items={item.functionality.items} />
-        ) : null}
-        {item.notice ? <ItemNotice notice={item.notice} /> : null}
-        {item.extras?.length ? (
-          <div className="order-extras">
-            {item.extras.map((extra) => (
-              <ExtrasList title={extra.title} items={extra.items} key={extra.title} />
-            ))}
-          </div>
-        ) : null}
-        {item.price ? <PriceBlock netPrices={item.netPrices} language={item.language} label={order.priceLabel} price={item.price} futureLabel={order.futurePriceLabel} futurePrice={item.futurePrice} /> : null}
+        <button type="button" className="checkout-dialog-close" aria-label={copy.close} onClick={close}>
+          <DesignSvg name="icons/close" overrides={{ "#4C5944": "var(--text-secondary)" }} />
+        </button>
       </div>
-    </div>
+    </dialog>
   );
 }
 
+/**
+ * Checkout. Names, photos and typed-in prices come from src/data; as soon as the CRM catalog (`content.order.items`)
+ * is loaded its prices and availability win, and every order is checked against the CRM before it is sent.
+ */
 export function CartPage({ content, search, onNavigate }) {
-  const { cart, order } = content;
-  const requestedId = new URLSearchParams(search).get("item");
-  // Opened from a "Замовити" button: that product goes on top. Opened from the header: no product is preselected.
-  const mainItem = order.items.find((item) => item.id === requestedId);
-  const others = useMemo(() => order.items.filter((item) => item.id !== mainItem?.id), [order.items, mainItem?.id]);
-  const accessories = others.filter((item) => item.category !== PART_CATEGORY);
-  const parts = others.filter((item) => item.category === PART_CATEGORY);
+  const language = content.meta.lang;
+  const copy = checkoutContent[language] || checkoutContent.uk;
+  const shop = shopContent[language] || shopContent.uk;
+  const liveItems = content.order.items;
 
   // Quantities keyed by line: "<id>" or "<id>:<cableLength>" for items sold in several lengths.
   const [quantities, setQuantities] = useCart();
+  const sideBySide = useSyncExternalStore(watchColumns, hasTwoColumns, () => true);
+  const { summaryRef, termsRef } = useSummaryAlignment(sideBySide);
   const [restored] = useState(() => readAttempt(tabStorage()));
+  const saved = restored?.payload;
+  const [contact, setContact] = useState({ ...splitName(saved?.name), phone: saved?.phone || "" });
+  const [comment, setComment] = useState(saved?.comment || "");
+  const [consent, setConsent] = useState(saved?.whatsappConsent ?? true);
+  const [vat, setVat] = useState({
+    requested: Boolean(saved?.vatInvoiceRequest),
+    recipient: saved?.vatInvoiceRequest?.recipient || "",
+    contact: saved?.vatInvoiceRequest?.contact || "",
+  });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState("idle"); // idle | sending | error | placed (pop-up open)
+  const [snapshots, setSnapshots] = useState(readPrices); // the price each line had when the visitor saw it
+  const [changes, setChanges] = useState([]);
+  const [checking, setChecking] = useState(false);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [updated, setUpdated] = useState(""); // "" | price | cart
+  const [placed, setPlaced] = useState(null); // lines of the sent order, shown behind the pop-up
+
   const attemptRef = useRef(restored);
   const challengeRef = useRef(null);
   const sheetChallengeRef = useRef(null);
   const submittingRef = useRef(false);
-  const submittedIdRef = useRef(null);
-  const [comment, setComment] = useState(restored?.payload.comment || "");
-  const uk = content.meta.lang === "uk";
-  const [vatRequested, setVatRequested] = useState(!!restored?.payload.vatInvoiceRequest);
-  const [recipient, setRecipient] = useState(restored?.payload.vatInvoiceRequest?.recipient || "");
-  const [vatContact, setVatContact] = useState(restored?.payload.vatInvoiceRequest?.contact || "");
-  const [showVatHelp, setShowVatHelp] = useState(false);
-  const [consent, setConsent] = useState(restored?.payload.whatsappConsent ?? true);
-  const [previewId, setPreviewId] = useState(null);
-  const [contact, setContact] = useState({ name: restored?.payload.name || "", phone: restored?.payload.phone || DEFAULT_PHONE });
-  const [status, setStatus] = useState("idle"); // idle | error | sending | done
-  const [errors, setErrors] = useState({});
-  const [snapshots,setSnapshots] = useState(()=>{try{return JSON.parse(tabStorage()?.getItem('dvision-cart-prices')||'{}')}catch{return {}}});
-  const [changes,setChanges] = useState([]);
-  const [pendingAdd,setPendingAdd] = useState(null);
-  const [checking,setChecking] = useState(false);
-  const [quantityRevision,setQuantityRevision]=useState(0);
-  const checkingRef=useRef(false);
-  const quantityChecks=useRef({});
-  const [catalogError,setCatalogError] = useState('');
-  const [cartUpdated,setCartUpdated] = useState(false);
-  const changeNoticeRef = useRef(null);
-  const updatedNoticeRef = useRef(null);
-  useEffect(() => {
-    if (!changes.length && !catalogError) return;
-    // Checkout can be several screens below the cart. Reveal the action where
-    // the buyer is completing the order instead of silently disabling submit.
-    changeNoticeRef.current?.focus({preventScroll:true});
-    changeNoticeRef.current?.scrollIntoView({block:'center',behavior:'instant'});
-  }, [changes,catalogError]);
-  useEffect(() => {
-    if (!cartUpdated || changes.length) return;
-    updatedNoticeRef.current?.focus({preventScroll:true});
-    updatedNoticeRef.current?.scrollIntoView({block:'center',behavior:'instant'});
-  }, [cartUpdated,changes]);
-  useEffect(()=>{try{tabStorage()?.setItem('dvision-cart-prices',JSON.stringify(snapshots));}catch{}},[snapshots]);
-  const [placedOrder, setPlacedOrder] = useState(null); // { orderNumber, phone } for the survey after the thank-you
-  const successRef = useRef(null);
+  const formRef = useRef(null);
+  const noticeRef = useRef(null);
+  const updatedRef = useRef(null);
 
+  // Old links: /cart?item=<id> puts that product in the order.
   useEffect(() => {
-    if (mainItem) {
-      const length=mainItem.cableLengths?.[0];
-      const keys=mainItem.cableLengths?.map(x=>lineKey(mainItem,x)) || [lineKey(mainItem)];
-      if(!keys.some(key=>quantities[key]>0)) void setLineQty(mainItem,length,1);
-    }
-    setErrors({});setPreviewId(null);setStatus('idle');
-  }, [mainItem?.id]);
+    const item = findProduct(new URLSearchParams(search).get("item"));
+    if (!item) return;
+    if (!item.soldOut) setQuantities((current) => (current[cartKey(item)] > 0 ? current : { ...current, [cartKey(item)]: 1 }));
+    window.history.replaceState(window.history.state, "", localizePath("/cart", language));
+    setPlaced(null);
+    setStatus("idle");
+  }, [search]);
 
-  useEffect(() => {
-    if (status === "done") successRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [status]);
-
-  const previewItem = order.items.find((item) => item.id === previewId);
-  const lineQty = (item, length) => quantities[lineKey(item, length)] || 0;
-  const totalQty = (item) =>
-    item.cableLengths?.length
-      ? item.cableLengths.reduce((sum, length) => sum + lineQty(item, length), 0)
-      : lineQty(item);
-  const setLineQty = async (item,length,value) => {
-    if(submittingRef.current)return;
-    setCartUpdated(false);
-    const key=lineKey(item,length),current=quantities[key]||0;
-    const ticket=Symbol();quantityChecks.current[key]=ticket;
-    if(value<=current){delete quantityChecks.current[key];checkingRef.current=Object.keys(quantityChecks.current).length>0;setChecking(checkingRef.current);setQuantities(q=>({...q,[key]:value}));return;}
-    const line={id:item.id,name:item.name,...(length===undefined?{}:{cableLengthM:length}),unitPrice:snapshots[key]?.unitPrice ?? itemPrice(item,length)};
-    checkingRef.current=true;setChecking(true);setCatalogError('');
-    try{const next=await checkCart([line]);if(quantityChecks.current[key]!==ticket)return;if(next.length){setChanges(next);setPendingAdd({line,key,value});return;}
-      setSnapshots(p=>({...p,[key]:line}));setQuantities(q=>({...q,[key]:value}));
-    }catch{if(quantityChecks.current[key]!==ticket)return;setQuantityRevision(x=>x+1);setCatalogError(content.meta.lang==='uk'?'Не вдалося перевірити товар. Спробуйте ще раз.':'Unable to verify product. Please retry.');}
-    finally{if(quantityChecks.current[key]===ticket)delete quantityChecks.current[key];checkingRef.current=Object.keys(quantityChecks.current).length>0;setChecking(checkingRef.current);}
+  // The checkout is several screens long: bring messages to the visitor instead of silently disabling the button.
+  const reveal = (element) => {
+    element?.focus({ preventScroll: true });
+    element?.scrollIntoView({ block: "center", behavior: "instant" });
   };
-  const orderLines = Object.entries(quantities).filter(([,quantity])=>quantity>0).map(([key,quantity])=>{
-    const [id,length]=key.split(':'),cableLengthM=length?Number(length):undefined;
-    const item=order.items.find(x=>x.id===id);
-    const prior=snapshots[key] || restored?.payload.items.find(x=>lineKey(x,x.cableLengthM)===key);
-    return {id,name:item?.name||prior?.name||id,...(cableLengthM===undefined?{}:{cableLengthM}),quantity,unitPrice:prior?.unitPrice ?? (item?itemPrice(item,cableLengthM):0)};
-  });
-  const confirmChanges = async () => {
-    if(checkingRef.current)return;checkingRef.current=true;setChecking(true);setCatalogError('');
-    const proposed=(pendingAdd?[pendingAdd.line]:orderLines).filter(line=>!changes.some(c=>c.type==='unavailable'&&lineKey(c,c.cableLengthM)===lineKey(line,line.cableLengthM))).map(line=>{
-      const change=changes.find(c=>lineKey(c,c.cableLengthM)===lineKey(line,line.cableLengthM));
-      return change?.type==='price_changed'?{...line,unitPrice:change.priceMinor/100}:line;
+  useEffect(() => {
+    if (changes.length || checkFailed) reveal(noticeRef.current);
+  }, [changes, checkFailed]);
+  useEffect(() => {
+    if (updated && !changes.length) reveal(updatedRef.current);
+  }, [updated, changes]);
+
+  const describe = (key) => {
+    const [id, length] = key.split(":");
+    const cableLengthM = length ? Number(length) : undefined;
+    const item = shop.items.find((candidate) => cartKey(candidate) === key);
+    const live = liveItems.find((candidate) => candidate.id === id);
+    const variant = live?.variants.find((candidate) => candidate.cableLengthM === cableLengthM);
+    const prior = snapshots[key] || saved?.items.find((line) => lineKey(line, line.cableLengthM) === key);
+    const plainName = live?.name || prior?.name || id;
+    const name = item?.name || (length ? `${plainName}, ${length}\u00a0${copy.meter}` : plainName);
+    const soldOut = liveItems.length ? !variant || live.available === false || variant.available === false : Boolean(item?.soldOut);
+    return {
+      key,
+      id,
+      cableLengthM,
+      item,
+      name,
+      orderName: live?.name || item?.name || prior?.name || id,
+      shortName: copy.shortNames[item?.id] || name,
+      image: copy.images[item?.id] || (item ? PLACEHOLDER : live?.photo || PLACEHOLDER),
+      soldOut,
+      status: soldOut ? copy.order.soldOut : item && !item.soldOut ? item.badge : copy.order.inStock,
+      currentPrice: variant ? itemPrice(live, cableLengthM) : item ? item.price : prior?.unitPrice || 0,
+      // The CRM price wins together with its own price without VAT; it may have none yet.
+      currentNetPrice: variant ? (variant.netPriceMinor || 0) / 100 : item?.netPrice || 0,
+      priorPrice: prior?.unitPrice,
+    };
+  };
+
+  const cartLines = Object.entries(quantities)
+    .filter(([, quantity]) => quantity > 0)
+    .map(([key, quantity]) => {
+      const line = describe(key);
+      const unitPrice = line.priorPrice ?? line.currentPrice;
+      // A price the visitor has just confirmed can be newer than the loaded catalog: its net price is unknown then.
+      return { ...line, quantity, unitPrice, unitNetPrice: unitPrice === line.currentPrice ? line.currentNetPrice : 0 };
     });
-    try{
-      const newer=proposed.length?await checkCart(proposed):[];
-      if(newer.length){setChanges(newer);return;}
-      setSnapshots(p=>({...p,...Object.fromEntries(proposed.map(l=>[lineKey(l,l.cableLengthM),l]))}));
-      setQuantities(q=>{const next={...q};for(const c of changes)if(c.type==='unavailable')next[lineKey(c,c.cableLengthM)]=0;if(pendingAdd&&proposed.length)next[pendingAdd.key]=pendingAdd.value;return next;});
-      setChanges([]);setPendingAdd(null);setStatus('idle');setCartUpdated(changes.some(c=>c.type==='price_changed')?'price':'availability');
-    }catch{setCatalogError(content.meta.lang==='uk'?'Не вдалося перевірити кошик. Спробуйте ще раз.':'Unable to verify cart. Please retry.');}
-    finally{checkingRef.current=false;setChecking(false);}
+  const lines = placed || cartLines;
+  const total = linesTotal(lines, "unitPrice");
+  const netTotal = lines.every((line) => line.unitNetPrice) ? linesTotal(lines, "unitNetPrice") : 0;
+  const goods = lines.reduce((sum, line) => sum + line.quantity, 0);
+  const goodsLabel = `${goods} ${copy.goods[new Intl.PluralRules(language).select(goods)] || copy.goods.many}`;
+  const orderLines = cartLines.map(({ id, orderName, cableLengthM, quantity, unitPrice }) => ({
+    id,
+    name: orderName,
+    ...(cableLengthM === undefined ? {} : { cableLengthM }),
+    quantity,
+    unitPrice,
+  }));
+
+  const suggested = copy.suggested.ids
+    .map((id) => describe(cartKey(findProduct(id, language))))
+    .filter((option) => !option.soldOut && !lines.some((line) => line.key === option.key))
+    .slice(0, copy.suggested.limit);
+
+  // Once live prices are known, remember what the visitor was shown: a later change then needs their consent.
+  useEffect(() => {
+    if (!liveItems.length) return;
+    setSnapshots((current) => {
+      const missing = orderLines.filter((line) => !current[lineKey(line, line.cableLengthM)]);
+      if (!missing.length) return current;
+      return { ...current, ...Object.fromEntries(missing.map((line) => [lineKey(line, line.cableLengthM), line])) };
+    });
+  }, [liveItems, quantities]);
+  useEffect(() => {
+    try {
+      tabStorage()?.setItem(PRICES_KEY, JSON.stringify(snapshots));
+    } catch {
+      // storage is optional
+    }
+  }, [snapshots]);
+
+  const setQuantity = (key, value) => {
+    if (submittingRef.current) return;
+    setUpdated("");
+    setCheckFailed(false);
+    if (value <= 0) {
+      setChanges((current) => current.filter((change) => lineKey(change, change.cableLengthM) !== key));
+      setSnapshots(({ [key]: _removed, ...rest }) => rest);
+    }
+    setQuantities((current) => ({ ...current, [key]: Math.min(value, MAX_QUANTITY) }));
   };
-  useEffect(()=>{setSnapshots(prior=>{const missing=orderLines.filter(l=>!prior[lineKey(l,l.cableLengthM)]);return missing.length?{...prior,...Object.fromEntries(missing.map(l=>[lineKey(l,l.cableLengthM),l]))}:prior;});},[order.items,quantities]);
-  const total = orderLines.reduce((sum, line) => sum + line.quantity * Math.round(line.unitPrice * 100), 0) / 100;
-  const formatMoney = (value) =>
-    `${cart.moneyPrefix}${value.toLocaleString(content.meta.lang === "uk" ? "uk-UA" : "en-US")}${cart.moneySuffix}`;
-  // New 2027 price per cable length ("5 м" -> "15 840 грн"), or the single new price.
-  const futureTiers = (item) => (order.futurePriceLabel && Array.isArray(item.futurePrice) ? Object.fromEntries(item.futurePrice) : {});
-  const futureTierLabel = (length) => `${length} ${cart.lengthUnit}`;
-  const renderPrice = (item) => {
-    if (typeof item.price !== "string") return null;
-    const future = order.futurePriceLabel && typeof item.futurePrice === "string" ? item.futurePrice : null;
-    return (
-      <>
-        <span className="cart-row-price">
-          {item.netPrices?.single ? <VatPrice net={item.netPrices.single} gross={formatMoney(itemPrice(item))} language={item.language} />
-            : <>{order.priceLabel}: <strong>{formatMoney(snapshots[lineKey(item)]?.unitPrice ?? itemPrice(item))}</strong></>}
-        </span>
-        {future ? <FuturePriceBox lines={[[null, future]]} label={order.futurePriceLabel} /> : null}
-      </>
-    );
-  };
-  const renderLengths = (item) => {
-    if (!item.cableLengths?.length) return null;
-    const tiers = futureTiers(item);
-    const futureLines = item.cableLengths.map(futureTierLabel).filter((label) => tiers[label]).map((label) => [label, tiers[label]]);
-    return (
-      <div className="cart-lengths">
-        <span className="cart-lengths-title">{cart.lengthLabel}</span>
-        {item.cableLengths.map((length, index) => {
-          const qty = lineQty(item, length);
-          const id = `cart-qty-${item.id}-${length}`;
-          return (
-            <div className={`cart-length-row ${qty > 0 ? "is-added" : ""}`} key={length}>
-              <span className="cart-length-name">
-                {length} {cart.lengthUnit}
-              </span>
-              <span className="cart-length-price">{item.netPrices?.[futureTierLabel(length)]
-                ? <VatPrice net={item.netPrices[futureTierLabel(length)]} gross={formatMoney(itemPrice(item,length))} language={item.language} />
-                : formatMoney(snapshots[lineKey(item,length)]?.unitPrice ?? itemPrice(item,length))}</span>
-              <div className="cart-length-qty">
-                <span className="sr-only">{`${cart.quantityLabel}, ${length} ${cart.lengthUnit}`}</span>
-                <QuantityInput
-                  key={quantityRevision}
-                  id={id}
-                  label={`${cart.quantityLabel}, ${length} ${cart.lengthUnit}`}
-                  value={qty}
-                  min={0}
-                  onChange={(value) => setLineQty(item, length, value)}
-                />
-                {qty > 0 ? <AddedBadge label={cart.addedLabel} iconOnly /> : <span className="cart-added-spacer" aria-hidden="true" />}
-              </div>
-            </div>
-          );
-        })}
-        {futureLines.length ? <FuturePriceBox lines={futureLines} label={order.futurePriceLabel} /> : null}
-      </div>
-    );
-  };
-  const removeLine = (line) => {
-    const key=lineKey(line,line.cableLengthM);delete quantityChecks.current[key];checkingRef.current=Object.keys(quantityChecks.current).length>0;setChecking(checkingRef.current);
-    setQuantities(current=>({...current,[key]:0}));
-  };
-  const renderRow = (item) => {
-    const qty = totalQty(item);
-    return (
-      <article className={`cart-row ${qty > 0 ? "is-added" : ""}`} id={`cart-row-${item.id}`} key={item.id}>
-        <button type="button" className="cart-row-info" onClick={() => setPreviewId(item.id)} aria-label={`${cart.details}: ${item.name}`}>
-          <ItemPhoto item={item} order={order} />
-          <span className="cart-row-text">
-            <strong>{item.name}</strong>
-            <span className="cart-row-short">{item.short}</span>
-            {renderPrice(item)}
-          </span>
-        </button>
-        {item.cableLengths?.length ? null : (
-          <div className="cart-row-controls">
-            <QuantitySelect
-              reset={quantityRevision}
-              id={`cart-qty-${item.id}`}
-              label={cart.quantityLabel}
-              value={qty}
-              min={0}
-              onChange={(value) => setLineQty(item, undefined, value)}
-            />
-            {qty > 0 ? <AddedBadge label={cart.addedLabel} /> : null}
-          </div>
-        )}
-        {renderLengths(item)}
-      </article>
-    );
+
+  const confirmChanges = async () => {
+    if (checking) return;
+    setChecking(true);
+    setCheckFailed(false);
+    const changeOf = (line) => changes.find((change) => lineKey(change, change.cableLengthM) === lineKey(line, line.cableLengthM));
+    const proposed = orderLines
+      .filter((line) => changeOf(line)?.type !== "unavailable")
+      .map((line) => (changeOf(line)?.type === "price_changed" ? { ...line, unitPrice: changeOf(line).priceMinor / 100 } : line));
+    try {
+      const newer = proposed.length ? await checkCart(proposed) : [];
+      if (newer.length) {
+        setChanges(newer);
+        return;
+      }
+      setSnapshots((current) => ({ ...current, ...Object.fromEntries(proposed.map((line) => [lineKey(line, line.cableLengthM), line])) }));
+      const removed = changes.filter((change) => change.type === "unavailable").map((change) => [lineKey(change, change.cableLengthM), 0]);
+      setQuantities((current) => ({ ...current, ...Object.fromEntries(removed) }));
+      setUpdated(changes.some((change) => change.type === "price_changed") ? "price" : "cart");
+      setChanges([]);
+      setStatus("idle");
+    } catch {
+      setCheckFailed(true);
+    } finally {
+      setChecking(false);
+    }
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (submittingRef.current || checkingRef.current || changes.length || !orderLines.length || !event.currentTarget.reportValidity()) return;
+    if (submittingRef.current || checking || changes.length || !orderLines.length) return;
     const nextErrors = {
       name: !contact.name.trim(),
+      surname: !contact.surname.trim(),
       phone: !isValidPhone(contact.phone),
+      recipient: vat.requested && !vat.recipient.trim(),
+      vatContact: vat.requested && !vat.contact.trim(),
     };
     setErrors(nextErrors);
-    if (nextErrors.name || nextErrors.phone) return;
+    const firstError = Object.keys(nextErrors).find((name) => nextErrors[name]);
+    if (firstError) {
+      formRef.current.elements[firstError]?.focus();
+      return;
+    }
+
+    const showSuccess = (clientOrderId) => {
+      saveQuestionnaire({ clientOrderId, phone: contact.phone.trim() });
+      setPlaced(cartLines);
+      setQuantities({});
+      setSnapshots({});
+      setStatus("placed");
+    };
+    if (LOCAL_DEMO) {
+      showSuccess("demo");
+      return;
+    }
 
     submittingRef.current = true;
     setStatus("sending");
-    const data = { items: orderLines, total, name: contact.name.trim(), phone: contact.phone.trim(),
-      ...(vatRequested && {vatInvoiceRequest:{recipient:recipient.trim(), contact:vatContact.trim()}}),
-      comment: comment.trim(), whatsappConsent: consent, language: content.meta.lang };
+    setUpdated("");
+    setCheckFailed(false);
+    const data = {
+      items: orderLines,
+      total,
+      name: joinName(contact),
+      phone: contact.phone.trim(),
+      ...(vat.requested && { vatInvoiceRequest: { recipient: vat.recipient.trim(), contact: vat.contact.trim() } }),
+      comment: comment.trim(),
+      whatsappConsent: consent,
+      language,
+    };
     try {
       const attempt = orderAttempt(attemptRef.current, data);
       // A pending unchanged order may already be committed: replay its original ID
       // before current catalog checks. The CRM validates new attempts atomically.
-      if(attempt !== attemptRef.current){
+      if (attempt !== attemptRef.current) {
         const fresh = await checkCart(orderLines);
-        if(fresh.length){setChanges(fresh);setPendingAdd(null);setStatus('idle');return;}
+        if (fresh.length) {
+          setChanges(fresh);
+          setStatus("idle");
+          return;
+        }
       }
       attemptRef.current = attempt;
-      submittedIdRef.current = attempt.payload.clientOrderId;
       saveAttempt(tabStorage(), attempt);
-      const payload = attempt.payload;
-      const onSheets = (result) => {
-        if (submittedIdRef.current === payload.clientOrderId)
-          setPlacedOrder({ orderNumber: result.orderNumber, phone: payload.phone, clientOrderId: payload.clientOrderId });
-      };
-        await submitCheckout({ payload, onSheets,
-          submitSheets: async () => {
-            // Separate single-use challenge: either destination can succeed independently.
-            let challengeToken;const started=Date.now();
-            emitCheckout(reportCheckout,'sheet_verification',payload.clientOrderId,{code:'started'});
-            try {
-              challengeToken = await sheetChallengeRef.current?.();
-              if(!challengeToken)throw new Error('verification_unavailable');
-              emitCheckout(reportCheckout,'sheet_verification',payload.clientOrderId,{code:'ok',durationMs:Date.now()-started});
-            } catch(error) {
-              emitCheckout(reportCheckout,'sheet_verification',payload.clientOrderId,{...checkoutFailure(error),durationMs:Date.now()-started});
-            }
-            return submitOrder({...payload,challengeToken});
-          },
-          submitCrm: async () => {
-            return submitVerifiedCrm({url:ORDER_API_URL,payload,report:reportCheckout,challenge:async()=>{
-              if (!TURNSTILE_SITEKEY || !challengeRef.current) throw new Error('verification_unavailable');
+      const { payload } = attempt;
+      const { clientOrderId } = payload;
+      await submitCheckout({
+        payload,
+        submitSheets: async () => {
+          // Separate single-use challenge: either destination can succeed independently.
+          let challengeToken;
+          const started = Date.now();
+          emitCheckout(reportCheckout, "sheet_verification", clientOrderId, { code: "started" });
+          try {
+            challengeToken = await sheetChallengeRef.current?.();
+            if (!challengeToken) throw new Error("verification_unavailable");
+            emitCheckout(reportCheckout, "sheet_verification", clientOrderId, { code: "ok", durationMs: Date.now() - started });
+          } catch (error) {
+            emitCheckout(reportCheckout, "sheet_verification", clientOrderId, { ...checkoutFailure(error), durationMs: Date.now() - started });
+          }
+          return submitOrder({ ...payload, challengeToken });
+        },
+        submitCrm: () =>
+          submitVerifiedCrm({
+            url: ORDER_API_URL,
+            payload,
+            report: reportCheckout,
+            challenge: async () => {
+              if (!TURNSTILE_SITEKEY || !challengeRef.current) throw new Error("verification_unavailable");
               return challengeRef.current();
-            }});
-          },
-          report: reportCheckout,
-        });
+            },
+          }),
+        report: reportCheckout,
+      });
       clearAttempt(tabStorage());
       attemptRef.current = null;
-      try { if (typeof window !== "undefined" && typeof window.gtag === "function") {
-        window.gtag("event", "purchase", {
+      try {
+        window.gtag?.("event", "purchase", {
           transaction_id: `order-${Date.now()}`,
           currency: "UAH",
           value: total,
-          items: orderLines.map((line) => ({
-            item_id: line.id,
-            item_name: line.name,
-            price: line.unitPrice,
-            quantity: line.quantity,
-          })),
+          items: orderLines.map((line) => ({ item_id: line.id, item_name: line.name, price: line.unitPrice, quantity: line.quantity })),
         });
+      } catch {
+        // Analytics cannot turn a saved order into a failed checkout.
       }
-      } catch { /* Analytics cannot turn a saved order into a failed checkout. */ }
-      setQuantities({});
-      setSnapshots({});
-      setStatus("done");
+      showSuccess(clientOrderId);
     } catch (error) {
-      if(error.code==='cart_changed'){setChanges(error.changes);setPendingAdd(null);setStatus('idle');}
-      else setStatus("error");
-    } finally { submittingRef.current = false; }
+      if (error.code === "cart_changed") {
+        setChanges(error.changes);
+        setStatus("idle");
+      } else {
+        setStatus("error");
+      }
+    } finally {
+      submittingRef.current = false;
+    }
   };
 
-  if (status === "done") {
-    return (
-      <main className="order-page cart-page">
-        <section className="section order-hero">
-          <h1>{cart.title}</h1>
-        </section>
-        <section className="section">
-          <div className="cart-success" role="status" ref={successRef}>
-            <CircleCheck aria-hidden="true" />
-            <p>{cart.success}</p>
-            {vatRequested && <p>{uk ? "Запит на рахунок без ПДВ передано на перевірку." : "Your VAT invoice request has been submitted for review."}</p>}
-            <a
-              className="btn btn-secondary"
-              href="/order"
-              onClick={(event) => {
-                event.preventDefault();
-                onNavigate("/order");
-              }}
-            >
-              <span>{cart.backToCatalog}</span>
-            </a>
-          </div>
-          {placedOrder ? <SourceSurvey survey={cart.survey} order={placedOrder} /> : null}
-        </section>
-        <FinalCTA content={content} />
-      </main>
-    );
-  }
+  const toCatalog = (
+    <InternalLink className="ds-button" href="/shop" onNavigate={onNavigate}>
+      {copy.order.toCatalog}
+    </InternalLink>
+  );
+
+  const breadcrumbs = (
+    <nav className="shop-breadcrumbs" aria-label={shop.breadcrumbs.label}>
+      <InternalLink href="/" onNavigate={onNavigate}>
+        {shop.breadcrumbs.home}
+      </InternalLink>
+      <span aria-hidden="true">{"  /  "}</span>
+      <span aria-current="page">{copy.breadcrumb}</span>
+    </nav>
+  );
+
+  // One column: after the order terms, to check the order right before sending it. Laptops: beside the page.
+  const summary = (
+    <aside className="checkout-panel checkout-summary" ref={summaryRef}>
+      <div className="checkout-summary-heading">
+        <h2>{copy.summary.title}</h2>
+        <p>{goodsLabel}</p>
+      </div>
+      {lines.length ? (
+        <ul>
+          {lines.map((line) => (
+            <li key={line.key}>
+              <span>
+                {line.shortName} × {line.quantity}
+              </span>
+              <strong>
+                <Price gross={line.quantity * line.unitPrice} net={line.quantity * line.unitNetPrice} />
+              </strong>
+              <button
+                type="button"
+                className="checkout-summary-remove"
+                aria-label={`${copy.order.remove}: ${line.name}`}
+                title={copy.order.remove}
+                onClick={() => setQuantity(line.key, 0)}
+              >
+                <DesignSvg name="icons/trash" overrides={{ "#4C5944": "currentColor" }} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <div className="checkout-total" role="status">
+        <p>{copy.summary.total}</p>
+        <p className="checkout-total-sum">
+          <Price gross={total} net={netTotal} />
+        </p>
+      </div>
+    </aside>
+  );
+
+  const changeVat = (patch) => setVat((current) => ({ ...current, ...patch }));
+  const clearError = (name) => setErrors((current) => ({ ...current, [name]: false }));
 
   return (
-    <main className="order-page cart-page">
-      <section className="section order-hero">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, type: "spring", stiffness: 90, damping: 18 }}>
-          <h1>{cart.title}</h1>
-        </motion.div>
-      </section>
+    <main className="checkout">
+      {breadcrumbs}
+      <div className="checkout-heading">
+        <h1 className="ds-h2 ds-h2-left">{copy.title}</h1>
+        <p>{copy.intro}</p>
+      </div>
 
-      {mainItem ? <section className="section cart-section">{renderRow(mainItem)}</section> : null}
-
-      {accessories.length ? (
-        <section className="section cart-section">
-          <h2 className="cart-subtitle">{mainItem ? cart.accessoriesTitle : cart.productsTitle}</h2>
-          <div className="cart-list">{accessories.map(renderRow)}</div>
-        </section>
-      ) : null}
-
-      {parts.length ? (
-        <section className="section cart-section">
-          <h2 className="cart-subtitle">{cart.partsTitle}</h2>
-          <div className="cart-list">{parts.map(renderRow)}</div>
-        </section>
-      ) : null}
-
-      <section className="section cart-section cart-total-section">
-        <div className="cart-total">
-          <h2 className="cart-subtitle">{cart.totalTitle}</h2>
-          {orderLines.length ? (
-            <ul className="cart-total-lines">
-              {orderLines.map((line) => {
-                const label = `${line.name}${line.cableLengthM ? `, ${line.cableLengthM} ${cart.lengthUnit}` : ""}`;
-                // Models are listed in the same order as cableLengths.
-                const item = order.items.find((candidate) => candidate.id === line.id);
-                const model = item?.model?.split(", ")[line.cableLengthM ? item.cableLengths.indexOf(line.cableLengthM) : 0];
-                return (
-                  <li key={`${line.id}-${line.cableLengthM || ""}`}>
-                    <span className="cart-total-name">
-                      {label} × {line.quantity}
-                      {model ? <span className="cart-total-model">{model}</span> : null}
-                    </span>
-                    <span className="cart-total-price">{formatMoney(line.quantity * line.unitPrice)}</span>
-                    <button type="button" className="cart-remove" aria-label={`${cart.remove}: ${label}`} onClick={() => removeLine(line)}>
-                      <Trash2 aria-hidden="true" />
+      <div className="checkout-columns">
+        <div className="checkout-goods">
+          <section className="checkout-order">
+            <div className="checkout-order-heading">
+              <h2 className="checkout-h2">{copy.order.title}</h2>
+              {goods ? <p>{goodsLabel}</p> : null}
+            </div>
+            {lines.length ? (
+              <ul>
+                {lines.map((line) => (
+                  <li className="checkout-item" key={line.key}>
+                    <img src={line.image} alt="" />
+                    <div className="checkout-item-content">
+                      <div className="checkout-item-text">
+                        <h3>
+                          {line.item ? (
+                            <InternalLink href={productHref(line.item.id)} onNavigate={onNavigate}>
+                              {line.name}
+                            </InternalLink>
+                          ) : (
+                            line.name
+                          )}
+                        </h3>
+                        <p className="checkout-item-status">{line.status}</p>
+                      </div>
+                      <div className="checkout-item-controls">
+                        <QuantityControl
+                          value={line.quantity}
+                          name={line.name}
+                          copy={copy.order}
+                          onChange={(value) => setQuantity(line.key, value)}
+                        />
+                        <p className="checkout-item-price">
+                          <Price gross={line.quantity * line.unitPrice} net={line.quantity * line.unitNetPrice} />
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="checkout-item-remove"
+                      aria-label={`${copy.order.remove}: ${line.name}`}
+                      onClick={() => setQuantity(line.key, 0)}
+                    >
+                      <DesignSvg name="icons/cross" />
                     </button>
                   </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="cart-total-empty">{cart.emptyTotal}</p>
-          )}
-          <p className="cart-total-sum">
-            <span>{cart.totalLabel}</span>
-            <strong>{formatMoney(total)}</strong>
-          </p>
-        </div>
-      </section>
-
-      <section className="section cart-section">
-        <form id="checkout-form" className="cart-submit" onSubmit={handleSubmit} noValidate>
-          <h2 className="cart-subtitle">
-            {cart.commentTitle} <span className="cart-optional">{cart.optionalLabel}</span>
-          </h2>
-          <label className="cart-comment">
-            <span className="sr-only">{cart.commentTitle}</span>
-            <textarea name="comment" rows={3} maxLength={1000} value={comment} onChange={(event) => setComment(event.target.value)} />
-          </label>
-
-          <fieldset className="vat-request">
-            <legend>{uk ? "Рахунок" : "Invoice"}</legend>
-            <label><input type="checkbox" checked={vatRequested} onChange={e => setVatRequested(e.target.checked)} /> {uk ? "Запросити рахунок без ПДВ" : "Request an invoice without VAT"}</label>
-            <div onMouseEnter={() => setShowVatHelp(true)} onMouseLeave={() => setShowVatHelp(false)}>
-              <button type="button" className="vat-help" aria-expanded={showVatHelp} aria-controls="vat-help-text"
-                onFocus={() => setShowVatHelp(true)} onBlur={() => setShowVatHelp(false)} onClick={() => setShowVatHelp(true)}
-                onKeyDown={e => {if (e.key === "Escape") setShowVatHelp(false);}}>
-                {uk ? "Як я можу придбати без ПДВ?" : "How can I purchase without VAT?"}
-              </button>
-              <div id="vat-help-text" role="tooltip" hidden={!showVatHelp}>
-                <p>{uk ? "Якщо ви купуєте для військової частини або іншої організації, яка має право отримати товар без ПДВ, оберіть цю опцію. Заявку можна подати й тоді, коли замовлення оплачує благодійний фонд або інша особа, а товар призначений для передачі такій організації." : "Select this option if the goods are for a military unit or another organization eligible to receive them without VAT. A charity or another person may pay for goods intended for transfer to that organization."}</p>
-                <p>{uk ? "Вкажіть назву кінцевого отримувача та контакт для зв’язку. Ми уточнимо, як оформити документи, і після підтвердження підстав виставимо рахунок без ПДВ." : "Enter the final recipient and a contact. We will clarify the documents and issue an invoice without VAT once eligibility is confirmed."}</p>
+                ))}
+              </ul>
+            ) : (
+              <div className="checkout-panel checkout-empty">
+                <p>{copy.order.empty}</p>
+                {toCatalog}
               </div>
+            )}
+          </section>
+
+          {suggested.length ? (
+            <section className="checkout-suggested">
+              <h2 className="checkout-h2">{copy.suggested.title}</h2>
+              <ul>
+                {suggested.map((option) => (
+                  <li key={option.key}>
+                    <img src={option.image} alt="" />
+                    <div className="checkout-suggested-text">
+                      <h3>{option.shortName}</h3>
+                      <p>
+                        <Price gross={option.currentPrice} net={option.currentNetPrice} />
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label={`${copy.suggested.add}: ${option.shortName}`}
+                      onClick={() => setQuantity(option.key, 1)}
+                    >
+                      <DesignSvg name="icons/plus" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+
+        {sideBySide ? summary : null}
+
+        <form className="checkout-form" onSubmit={handleSubmit} noValidate ref={formRef}>
+          <section className="checkout-contact">
+            <h2 className="checkout-h2">{copy.contact.title}</h2>
+            <div className="checkout-required">
+              <div className="checkout-fields checkout-person">
+                <Field label={copy.contact.name} error={errors.name && copy.contact.nameError}>
+                  <input
+                    className="checkout-input"
+                    type="text"
+                    name="name"
+                    maxLength={90}
+                    autoComplete="given-name"
+                    placeholder={copy.contact.namePlaceholder}
+                    aria-required="true"
+                    aria-invalid={errors.name || undefined}
+                    value={contact.name}
+                    onChange={(event) => {
+                      setContact({ ...contact, name: event.target.value });
+                      clearError("name");
+                    }}
+                  />
+                </Field>
+                <Field label={copy.contact.surname} error={errors.surname && copy.contact.surnameError}>
+                  <input
+                    className="checkout-input"
+                    type="text"
+                    name="surname"
+                    maxLength={90}
+                    autoComplete="family-name"
+                    placeholder={copy.contact.surnamePlaceholder}
+                    aria-required="true"
+                    aria-invalid={errors.surname || undefined}
+                    value={contact.surname}
+                    onChange={(event) => {
+                      setContact({ ...contact, surname: event.target.value });
+                      clearError("surname");
+                    }}
+                  />
+                </Field>
+                <Field label={copy.contact.phone} error={errors.phone && copy.contact.phoneError}>
+                  <input
+                    className="checkout-input"
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel"
+                    maxLength={24}
+                    placeholder={copy.contact.phonePlaceholder}
+                    aria-required="true"
+                    aria-invalid={errors.phone || undefined}
+                    value={contact.phone}
+                    onFocus={() => {
+                      if (!contact.phone) setContact({ ...contact, phone: PHONE_PREFIX });
+                    }}
+                    onBlur={() => {
+                      if (PHONE_PREFIX.startsWith(contact.phone)) setContact({ ...contact, phone: "" });
+                    }}
+                    onChange={(event) => {
+                      setContact({ ...contact, phone: sanitizePhone(event.target.value) });
+                      clearError("phone");
+                    }}
+                  />
+                </Field>
+              </div>
+              <p>{copy.contact.note}</p>
             </div>
-            {vatRequested && <div className="cart-fields">
-              <label>{uk ? "Назва кінцевого отримувача" : "Final recipient name"}<input required maxLength={200} pattern=".*\S.*" value={recipient} onChange={e => setRecipient(e.target.value)} /></label>
-              <label>{uk ? "Контакт для зв’язку" : "Contact details"}<input required maxLength={200} pattern=".*\S.*" value={vatContact} onChange={e => setVatContact(e.target.value)} /></label>
-              <p>{uk ? "Сума кошика залишається тією самою. Менеджер перевірить заявку та зв’яжеться з вами." : "Your cart total stays the same. A manager will review your request and contact you."}</p>
-            </div>}
-          </fieldset>
-          <h2 className="cart-subtitle">{cart.contactTitle}</h2>
-          <div className="cart-fields">
-            <label>
-              <span>{cart.nameLabel} {cart.requiredLabel}</span>
-              <input
-                type="text"
-                name="name"
-                maxLength={200}
-                autoComplete="name"
-                aria-invalid={errors.name || undefined}
-                value={contact.name}
-                onChange={(event) => {
-                  setContact((c) => ({ ...c, name: event.target.value }));
-                  setErrors((e) => ({ ...e, name: false }));
-                }}
+            <Field label={copy.contact.comment}>
+              <textarea
+                className="checkout-input"
+                name="comment"
+                maxLength={1000}
+                placeholder={copy.contact.commentPlaceholder}
+                value={comment}
+                onChange={(event) => setComment(event.target.value)}
               />
-              {errors.name ? <span className="cart-error" role="alert">{cart.nameError}</span> : null}
-            </label>
-            <label>
-              <span>{cart.phoneLabel} {cart.requiredLabel}</span>
-              <input
-                type="tel"
-                name="phone"
-                autoComplete="tel"
-                inputMode="tel"
-                maxLength={16}
-                aria-invalid={errors.phone || undefined}
-                value={contact.phone}
-                onChange={(event) => {
-                  setContact((c) => ({ ...c, phone: sanitizePhone(event.target.value) }));
-                  setErrors((e) => ({ ...e, phone: false }));
-                }}
-              />
-              {errors.phone ? <span className="cart-error" role="alert">{cart.phoneError}</span> : null}
-            </label>
-          </div>
-          <div className="cart-terms">
-            <h2 className="cart-subtitle">{cart.termsTitle}</h2>
+            </Field>
+          </section>
+
+          <section className="checkout-panel checkout-terms" ref={termsRef}>
+            <h2 className="checkout-h2">{copy.terms.title}</h2>
             <ul>
-              {cart.terms.map((term) => (
+              {copy.terms.items.map((term) => (
                 <li key={term}>{term}</li>
               ))}
             </ul>
-            {cart.termsPriceNotice && beforeNewPrices() ? (
-              <p className="order-price-future cart-terms-notice" role="note">{cart.termsPriceNotice}</p>
+          </section>
+
+          {sideBySide ? null : summary}
+
+          <div className="checkout-options">
+            <label className="checkout-check">
+              <input type="checkbox" name="consent" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+              <span>{copy.consent}</span>
+            </label>
+            <label className="checkout-check">
+              <input
+                type="checkbox"
+                name="vatRequested"
+                checked={vat.requested}
+                onChange={(event) => changeVat({ requested: event.target.checked })}
+              />
+              <span>{copy.vat.request}</span>
+            </label>
+            {vat.requested ? (
+              <div className="checkout-panel checkout-vat">
+                {copy.vat.help.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+                <div className="checkout-fields">
+                  <Field label={copy.vat.recipient} error={errors.recipient && copy.vat.error}>
+                    <input
+                      className="checkout-input"
+                      name="recipient"
+                      maxLength={200}
+                      aria-required="true"
+                      aria-invalid={errors.recipient || undefined}
+                      value={vat.recipient}
+                      onChange={(event) => {
+                        changeVat({ recipient: event.target.value });
+                        clearError("recipient");
+                      }}
+                    />
+                  </Field>
+                  <Field label={copy.vat.contact} error={errors.vatContact && copy.vat.error}>
+                    <input
+                      className="checkout-input"
+                      name="vatContact"
+                      maxLength={200}
+                      aria-required="true"
+                      aria-invalid={errors.vatContact || undefined}
+                      value={vat.contact}
+                      onChange={(event) => {
+                        changeVat({ contact: event.target.value });
+                        clearError("vatContact");
+                      }}
+                    />
+                  </Field>
+                </div>
+              </div>
             ) : null}
           </div>
-          <label className="cart-consent">
-            <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-            <span>{cart.consent}</span>
-          </label>
-          {(changes.length>0 || catalogError || checking) && <div className="cart-checkout-feedback">
-            {checking && <p role="status">{content.meta.lang==='uk'?'Перевіряємо актуальну ціну та доступність…':'Checking price and availability…'}</p>}
-            {(changes.length>0 || catalogError) && <div ref={changeNoticeRef} tabIndex={-1} role="alert" className="cart-change-notice" aria-labelledby="cart-change-title">
-              <h3 id="cart-change-title">{content.meta.lang==='uk'?(changes.length?'Перевірте зміни в замовленні':'Не вдалося перевірити замовлення'):(changes.length?'Review changes to your order':'Unable to check your order')}</h3>
-              {changes.map(c=>{
-                const key=lineKey(c,c.cableLengthM),line=pendingAdd?.key===key?pendingAdd.line:orderLines.find(l=>lineKey(l,l.cableLengthM)===key);
-                const name=order.items.find(i=>i.id===c.id)?.name||line?.name||c.id;
-                return <div className="cart-change-item" key={key}>
-                  <strong>{name}{c.cableLengthM?`, ${c.cableLengthM} ${cart.lengthUnit}`:''}</strong>
-                  {c.type==='unavailable'
-                    ? <p>{content.meta.lang==='uk'?'Цей товар більше недоступний для замовлення. Його потрібно прибрати з кошика.':'This product is no longer available and needs to be removed from the cart.'}</p>
-                    : <p>{content.meta.lang==='uk'?'Ціна змінилася: ':'The price changed: '}<s>{formatMoney(line?.unitPrice||0)}</s>{' → '}<strong>{formatMoney(c.priceMinor/100)}</strong></p>}
-                </div>;
+
+          {changes.length || checkFailed ? (
+            <div className="checkout-panel checkout-notice" role="alert" tabIndex={-1} ref={noticeRef}>
+              {changes.length ? <h2 className="checkout-h2">{copy.changes.title}</h2> : null}
+              {changes.map((change) => {
+                const key = lineKey(change, change.cableLengthM);
+                const line = cartLines.find((candidate) => candidate.key === key);
+                return (
+                  <div key={key}>
+                    <strong>{line?.name || describe(key).name}</strong>
+                    {change.type === "unavailable" ? (
+                      <p>{copy.changes.unavailable}</p>
+                    ) : (
+                      <p>
+                        {copy.changes.price} <s>{formatMoney(line?.unitPrice || 0, language)}</s> → <strong>{formatMoney(change.priceMinor / 100, language)}</strong>
+                      </p>
+                    )}
+                  </div>
+                );
               })}
-              {changes.length>0 && <p>{content.meta.lang==='uk'?'Якщо зміни вам підходять, підтвердьте їх і продовжіть оформлення. Контактні дані та коментар збережено.':'If these changes work for you, confirm them and continue checkout. Your contact details and comment are kept.'}</p>}
-              {catalogError && <p className="cart-error">{catalogError}</p>}
-              {changes.length>0 && <div className="cart-change-actions">
-                <button type="button" className="btn btn-primary" disabled={checking} onClick={confirmChanges}>{content.meta.lang==='uk'?(changes.some(c=>c.type==='unavailable')?'Прибрати недоступне та підтвердити зміни':'Підтвердити нову ціну'):'Confirm cart changes'}</button>
-                {pendingAdd && <button type="button" className="btn btn-secondary" onClick={()=>{setChanges([]);setPendingAdd(null);setQuantityRevision(x=>x+1);}}>{content.meta.lang==='uk'?'Скасувати':'Cancel'}</button>}
-              </div>}
-            </div>}
-          </div>}
-          {cartUpdated && !changes.length && <div ref={updatedNoticeRef} tabIndex={-1} role="status" className="cart-updated-notice">
-            <strong>{content.meta.lang==='uk'?(cartUpdated==='price'?'Ціни оновлено. ':'Кошик оновлено. '):(cartUpdated==='price'?'Prices updated. ':'Cart updated. ')}{cart.totalLabel}: {formatMoney(total)}</strong>
-            <p>{content.meta.lang==='uk'?(orderLines.length?'Тепер натисніть «Залишити заявку», щоб завершити замовлення.':'Кошик порожній. Оберіть інший товар у каталозі.'):(orderLines.length?'Now submit the order to complete checkout.':'Your cart is empty. Choose another product from the catalog.')}</p>
-          </div>}
-          {status === "error" ? <p className="cart-error" role="alert">{cart.errorMessage}</p> : null}
-          {ORDER_API_URL && TURNSTILE_SITEKEY ? <><CheckoutChallenge sitekey={TURNSTILE_SITEKEY} challengeRef={challengeRef} /><CheckoutChallenge sitekey={TURNSTILE_SITEKEY} challengeRef={sheetChallengeRef} /></> : null}
-          <button type="submit" className="btn btn-primary cart-submit-btn" disabled={status === "sending" || checking || changes.length > 0 || !orderLines.length}>
-            <span>{status === "sending" ? cart.sending : cart.submit}</span>
+              {changes.length ? <p>{copy.changes.text}</p> : null}
+              {checkFailed ? <p className="checkout-error">{copy.changes.failed}</p> : null}
+              {changes.length ? (
+                <button type="button" className="ds-button" disabled={checking} onClick={confirmChanges}>
+                  {changes.some((change) => change.type === "unavailable") ? copy.changes.confirmRemoval : copy.changes.confirmPrice}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+          {checking ? <p role="status">{copy.changes.checking}</p> : null}
+          {updated && !changes.length ? (
+            <div className="checkout-panel checkout-notice" role="status" tabIndex={-1} ref={updatedRef}>
+              <strong>
+                {updated === "price" ? copy.changes.updatedPrice : copy.changes.updatedCart} {copy.summary.total}: {formatMoney(total, language)}
+              </strong>
+              <p>{lines.length ? copy.changes.next : copy.changes.nowEmpty}</p>
+            </div>
+          ) : null}
+          {status === "error" ? (
+            <p className="checkout-error" role="alert">
+              {copy.error}
+            </p>
+          ) : null}
+          {ORDER_API_URL && TURNSTILE_SITEKEY ? (
+            <div className="checkout-challenges">
+              <CheckoutChallenge sitekey={TURNSTILE_SITEKEY} challengeRef={challengeRef} />
+              <CheckoutChallenge sitekey={TURNSTILE_SITEKEY} challengeRef={sheetChallengeRef} />
+            </div>
+          ) : null}
+          <button
+            type="submit"
+            className="ds-button checkout-submit"
+            disabled={status === "sending" || checking || changes.length > 0 || !lines.length}
+          >
+            {status === "sending" ? copy.sending : copy.submit}
           </button>
         </form>
-      </section>
+      </div>
 
-      {previewItem ? <ProductPreview item={previewItem} order={order} cart={cart} onClose={() => setPreviewId(null)} /> : null}
-
-      <FinalCTA content={content} />
+      {status === "placed" ? (
+        <SuccessDialog copy={copy.success} note={vat.requested ? copy.vat.sent : null} onClose={() => onNavigate(QUESTIONNAIRE_PATH)} />
+      ) : null}
     </main>
   );
 }
