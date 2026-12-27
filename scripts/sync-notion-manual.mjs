@@ -1,10 +1,13 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { collectRichTexts, richTextKey } from "../src/lib/manualText.js";
 
 const DEFAULT_NOTION_URL = "https://righteous-inch-4a5.notion.site/SDR-374874c8aa8d80d9a786f2adfeb50383";
 const OUTPUT_PATH = join(process.cwd(), "src/data/manual.generated.json");
 const TRANSLATION_PATH = join(process.cwd(), "src/data/manual.en.json");
+// Uploaded videos are copied here: Notion file links expire and the site's CSP only plays its own media.
+// The folder belongs to this script; files the manual no longer uses are removed.
+const VIDEO_DIR = join(process.cwd(), "public/manual-videos");
 const NOTION_VERSION = "2022-06-28";
 const MAX_PUBLIC_CHUNKS = 40;
 
@@ -149,6 +152,88 @@ function publicFileUrl(block) {
   return fileSource;
 }
 
+function publicVideo(block) {
+  const source = textValue(block.properties?.source);
+  const caption = oldRichText(block.properties?.caption);
+  if (!source.startsWith("attachment:")) return externalVideo(block.id, source, caption);
+
+  const { origin } = new URL(sourceUrl);
+  const params = new URLSearchParams({ table: "block", id: block.id, spaceId: block.space_id, cache: "v2" });
+  const thumbnail = block.format?.video_thumbnail;
+
+  return {
+    id: block.id,
+    type: "video",
+    download: {
+      video: `${origin}/signed/${encodeURIComponent(source)}?${params}`,
+      poster: thumbnail ? `${origin}/image/${encodeURIComponent(thumbnail)}?${params}&width=1000` : "",
+    },
+    caption,
+    richText: [],
+    children: [],
+  };
+}
+
+// Videos hosted elsewhere (YouTube etc.) are shown as a plain link.
+function externalVideo(id, url, caption) {
+  if (!url) return null;
+  return { id, type: "paragraph", richText: [{ text: plainRichText(caption) || url, href: url }], children: [] };
+}
+
+function collectVideos(blocks) {
+  return blocks.flatMap((block) => [...(block.type === "video" ? [block] : []), ...collectVideos(block.children || [])]);
+}
+
+// Named after the Notion file id, so a replaced video gets a new address and an unchanged one is not downloaded again.
+async function saveFile(url, extension, contentType) {
+  const fileId = decodeURIComponent(new URL(url).pathname).match(/[a-f0-9-]{36}(?=[:/][^/]*$)/i)?.[0];
+  if (!fileId) throw new Error(`No file id in the Notion file link: ${new URL(url).pathname}`);
+  const name = `${fileId}.${extension}`;
+  const path = join(VIDEO_DIR, name);
+  if (await access(path).then(() => true, () => false)) return name;
+
+  const response = await fetch(url);
+  const type = response.headers.get("content-type") || "";
+  if (!response.ok || !type.startsWith(contentType)) throw new Error(`Notion file download failed: ${response.status} ${type}`);
+  await writeFile(path, Buffer.from(await response.arrayBuffer()));
+  return name;
+}
+
+// Notion only stores the size of its own (often cropped) player, so the real shape is read from the cover image.
+function jpegSize(data) {
+  for (let at = 2; at + 9 < data.length && data[at] === 0xff; at += 2 + data.readUInt16BE(at + 2)) {
+    const marker = data[at + 1];
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+      return { height: data.readUInt16BE(at + 5), width: data.readUInt16BE(at + 7) };
+    }
+  }
+  return {};
+}
+
+async function saveVideos(blocks) {
+  const videos = collectVideos(blocks);
+  await mkdir(VIDEO_DIR, { recursive: true });
+
+  const saved = await Promise.all(
+    videos.map(async (block) => {
+      const { video, poster } = block.download;
+      delete block.download;
+      const files = await Promise.all([saveFile(video, "mp4", "video/"), poster ? saveFile(poster, "jpg", "image/") : ""]);
+      block.src = `/manual-videos/${files[0]}`;
+      if (files[1]) {
+        block.poster = `/manual-videos/${files[1]}`;
+        Object.assign(block, jpegSize(await readFile(join(VIDEO_DIR, files[1]))));
+      }
+      return files;
+    }),
+  );
+
+  const used = new Set(saved.flat());
+  for (const name of await readdir(VIDEO_DIR)) {
+    if (!used.has(name)) await rm(join(VIDEO_DIR, name));
+  }
+}
+
 function publicTableRows(block, blocks) {
   const columnOrder = block.format?.table_block_column_order || [];
 
@@ -169,7 +254,7 @@ function convertPublicBlock(block, blocks) {
   const children = (block.content || []).map((id) => convertPublicBlock(blocks[id], blocks)).filter(Boolean);
   const common = { id: block.id, richText: title, children };
 
-  if (!plainRichText(title) && !children.length && !["divider", "image", "table"].includes(block.type)) return null;
+  if (!plainRichText(title) && !children.length && !["divider", "image", "table", "video"].includes(block.type)) return null;
 
   switch (block.type) {
     case "page":
@@ -203,6 +288,8 @@ function convertPublicBlock(block, blocks) {
         richText: [],
         children: [],
       };
+    case "video":
+      return publicVideo(block);
     case "table":
       return {
         id: block.id,
@@ -306,6 +393,11 @@ async function convertApiBlock(block) {
         richText: [],
         children: [],
       };
+    case "video": {
+      const caption = apiRichText(value.caption || []);
+      if (!value.file?.url) return externalVideo(block.id, value.external?.url, caption);
+      return { id: block.id, type: "video", download: { video: value.file.url }, caption, richText: [], children: [] };
+    }
     case "table": {
       const rows = children
         .filter((child) => child.type === "table_row")
@@ -392,6 +484,7 @@ async function main() {
 
   try {
     manual = token ? await syncFromApi() : await syncFromPublicPage();
+    await saveVideos(manual.blocks);
   } catch (error) {
     if (process.env.NOTION_SYNC_STRICT === "1") throw error;
     console.warn(`Notion manual sync fell back to placeholder content: ${error.message}`);

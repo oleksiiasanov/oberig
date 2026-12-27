@@ -3,8 +3,47 @@
   "channelId": "UC61jQoJOY_oYMvudg1mR42w",
   "channelTitle": "D·Vision SDR",
   "handle": "@D·VisionSDR",
-  "syncedAt": "2026-12-12T17:15:24.891Z",
+  "syncedAt": "2026-12-27T09:20:33.596Z",
   "items": [
+    {
+      "id": "OgcNBx2HT34",
+      "title": "Детектор D·Vision SDR готовий до роботи одразу 'з коробки' - зарядіть і починайте сканування.",
+      "publishedAt": "2026-12-25T08:36:26Z",
+      "url": "https://www.youtube.com/shorts/OgcNBx2HT34",
+      "thumbnail": "https://i.ytimg.com/vi/OgcNBx2HT34/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/OgcNBx2HT34/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/OgcNBx2HT34/hq720.jpg",
+        "https://i.ytimg.com/vi/OgcNBx2HT34/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/OgcNBx2HT34"
+    },
+    {
+      "id": "9PdGy7QaqlU",
+      "title": "​Для користувачів D·Vision SDR доступна опція оцінки наближення та віддалення дронів Mavic.",
+      "publishedAt": "2026-12-21T11:53:41Z",
+      "url": "https://www.youtube.com/shorts/9PdGy7QaqlU",
+      "thumbnail": "https://i.ytimg.com/vi/9PdGy7QaqlU/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/9PdGy7QaqlU/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/9PdGy7QaqlU/hq720.jpg",
+        "https://i.ytimg.com/vi/9PdGy7QaqlU/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/9PdGy7QaqlU"
+    },
+    {
+      "id": "cCLAtAK_Ejg",
+      "title": "Перегляд виявленого дрона через інструмент Водоспад - і аналог, і цифра",
+      "publishedAt": "2026-12-18T11:22:05Z",
+      "url": "https://www.youtube.com/shorts/cCLAtAK_Ejg",
+      "thumbnail": "https://i.ytimg.com/vi/cCLAtAK_Ejg/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/cCLAtAK_Ejg/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/cCLAtAK_Ejg/hq720.jpg",
+        "https://i.ytimg.com/vi/cCLAtAK_Ejg/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/cCLAtAK_Ejg"
+    },
     {
       "id": "rtaqEIzfRsw",
       "title": "​Ми оновили процес підключення вашого D·Vision SDR до ПК для функції віддаленого керування.",
@@ -121,45 +160,6 @@
         "https://i.ytimg.com/vi/N2ekCBInMGE/hqdefault.jpg"
       ],
       "embedUrl": "https://www.youtube-nocookie.com/embed/N2ekCBInMGE"
-    },
-    {
-      "id": "G4NpKcNPwD4",
-      "title": "Кріплення на систему MOLLE для D·Vision SDR",
-      "publishedAt": "2026-10-10T12:25:02Z",
-      "url": "https://www.youtube.com/shorts/G4NpKcNPwD4",
-      "thumbnail": "https://i.ytimg.com/vi/G4NpKcNPwD4/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/G4NpKcNPwD4/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/G4NpKcNPwD4/hq720.jpg",
-        "https://i.ytimg.com/vi/G4NpKcNPwD4/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/G4NpKcNPwD4"
-    },
-    {
-      "id": "_DFyEEwfpjM",
-      "title": "Додаткові функції сканування D·Vision SDR: 'свій', моніторинг конкретної частоти, звуження діапазону",
-      "publishedAt": "2026-10-04T11:56:38Z",
-      "url": "https://www.youtube.com/shorts/_DFyEEwfpjM",
-      "thumbnail": "https://i.ytimg.com/vi/_DFyEEwfpjM/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/_DFyEEwfpjM/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/_DFyEEwfpjM/hq720.jpg",
-        "https://i.ytimg.com/vi/_DFyEEwfpjM/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/_DFyEEwfpjM"
-    },
-    {
-      "id": "3r4hfHI4p7I",
-      "title": "D·Vision SDR: Новий інструмент \"Пошук\"",
-      "publishedAt": "2026-09-30T06:58:32Z",
-      "url": "https://www.youtube.com/shorts/3r4hfHI4p7I",
-      "thumbnail": "https://i.ytimg.com/vi/3r4hfHI4p7I/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/3r4hfHI4p7I/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/3r4hfHI4p7I/hq720.jpg",
-        "https://i.ytimg.com/vi/3r4hfHI4p7I/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/3r4hfHI4p7I"
     }
   ]
 }
