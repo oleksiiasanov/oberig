@@ -3,8 +3,21 @@
   "channelId": "UC61jQoJOY_oYMvudg1mR42w",
   "channelTitle": "D·Vision SDR",
   "handle": "@D·VisionSDR",
-  "syncedAt": "2026-12-30T09:47:21.144Z",
+  "syncedAt": "2026-12-31T09:47:23.810Z",
   "items": [
+    {
+      "id": "21lDW-aTxkc",
+      "title": "2026. і це тільки початок",
+      "publishedAt": "2026-12-30T22:48:28Z",
+      "url": "https://www.youtube.com/shorts/21lDW-aTxkc",
+      "thumbnail": "https://i.ytimg.com/vi/21lDW-aTxkc/hqdefault.jpg",
+      "thumbnails": [
+        "https://i.ytimg.com/vi/21lDW-aTxkc/maxresdefault.jpg",
+        "https://i.ytimg.com/vi/21lDW-aTxkc/hq720.jpg",
+        "https://i.ytimg.com/vi/21lDW-aTxkc/hqdefault.jpg"
+      ],
+      "embedUrl": "https://www.youtube-nocookie.com/embed/21lDW-aTxkc"
+    },
     {
       "id": "OgcNBx2HT34",
       "title": "Детектор D·Vision SDR готовий до роботи одразу 'з коробки' - зарядіть і починайте сканування.",
@@ -147,19 +160,6 @@
         "https://i.ytimg.com/vi/ms02CE9y03c/hqdefault.jpg"
       ],
       "embedUrl": "https://www.youtube-nocookie.com/embed/ms02CE9y03c"
-    },
-    {
-      "id": "N2ekCBInMGE",
-      "title": "Оновлений нічний режим для D·Vision SDR",
-      "publishedAt": "2026-10-12T08:38:48Z",
-      "url": "https://www.youtube.com/shorts/N2ekCBInMGE",
-      "thumbnail": "https://i.ytimg.com/vi/N2ekCBInMGE/hqdefault.jpg",
-      "thumbnails": [
-        "https://i.ytimg.com/vi/N2ekCBInMGE/maxresdefault.jpg",
-        "https://i.ytimg.com/vi/N2ekCBInMGE/hq720.jpg",
-        "https://i.ytimg.com/vi/N2ekCBInMGE/hqdefault.jpg"
-      ],
-      "embedUrl": "https://www.youtube-nocookie.com/embed/N2ekCBInMGE"
     }
   ]
 }
