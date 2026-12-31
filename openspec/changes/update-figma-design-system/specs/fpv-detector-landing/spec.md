@@ -247,3 +247,15 @@ The `/service`, `/service-request`, `/payment-and-delivery`, `/news`, `/news/<id
 #### Scenario: Visitor opens payment and delivery directly
 - **WHEN** a visitor opens or reloads `/payment-and-delivery` by its address
 - **THEN** the page loads instead of a "not found" error
+
+## ADDED Requirements
+### Requirement: Managed storefront release
+The redesigned catalog SHALL consume live CRM variants, show approved prices consistently and preserve a buyer's selected price through checkout. The independent sheet copy SHALL retain a full name.
+
+#### Scenario: Edited variant
+- **WHEN** a customer selects a visible item and its price later changes
+- **THEN** checkout requests confirmation before sending the changed order
+
+#### Scenario: Pasting contact details
+- **WHEN** a full phone number is pasted over the Ukrainian prefix
+- **THEN** the form keeps one country code and rejects non-integer item quantities

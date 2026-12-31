@@ -5,7 +5,7 @@ import { SocialLinks } from "../design/SocialLinks.jsx";
 import { SdrDiagram } from "./SdrDiagram.jsx";
 import { useLocalize } from "../../lib/language.js";
 import { homeContent } from "../../data/home.js";
-import { findProduct, productHref } from "../../data/shop.js";
+import { productHref } from "../../data/shop.js";
 import { Price } from "../shop/Price.jsx";
 import { SOCIAL_LINKS } from "../../data/content.js";
 
@@ -129,7 +129,7 @@ function Accordion({ items }) {
 }
 
 /** The text over a photo of the detector; the photo is the background of the section (home.css). */
-function Hero({ copy, onNavigate }) {
+function Hero({ detector, copy, onNavigate }) {
   return (
     <section className="home-section home-hero" id="top">
       <div className="home-split home-split-text-first">
@@ -145,7 +145,7 @@ function Hero({ copy, onNavigate }) {
             </h1>
           </div>
           <Tags items={copy.tags} />
-          <OrderButton label={copy.cta} href={productHref("detector")} onNavigate={onNavigate} />
+          <OrderButton label={copy.cta} href={detector ? productHref(detector.id) : "/shop"} onNavigate={onNavigate} />
         </div>
       </div>
     </section>
@@ -304,7 +304,7 @@ function HowItWorks({ copy }) {
   );
 }
 
-function Tools({ copy, onNavigate }) {
+function Tools({ detector, copy, onNavigate }) {
   return (
     <section className="home-tools">
       {copy.items.map((tool, index) => (
@@ -330,7 +330,7 @@ function Tools({ copy, onNavigate }) {
                 </div>
                 {tool.note ? <p className="home-note">{tool.note}</p> : null}
               </div>
-              <OrderButton label={copy.cta} href={productHref("detector")} onNavigate={onNavigate} />
+              <OrderButton label={copy.cta} href={detector ? productHref(detector.id) : "/shop"} onNavigate={onNavigate} />
             </div>
           </div>
         </div>
@@ -426,8 +426,8 @@ function Videos({ copy, ui }) {
   );
 }
 
-function Compare({ copy }) {
-  const detector = findProduct("detector");
+function Compare({ copy, detector }) {
+  if(!detector)return null;
   return (
     <section className="home-section home-compare">
       <H2>{copy.title}</H2>
@@ -438,7 +438,7 @@ function Compare({ copy }) {
             <td />
             <th scope="col" role="columnheader" className="is-ours">
               <DesignSvg name="compare/dvision" className="compare-device compare-device-ours" />
-              <span className="compare-name">{copy.ours.name}</span>
+              <span className="compare-name">{detector.shortName}</span>
               <span className="compare-basis">{copy.ours.basis}</span>
             </th>
             <th scope="col" role="columnheader">
@@ -503,21 +503,23 @@ export function SiteFooter({ language }) {
   );
 }
 
-export function HomePage({ language, onNavigate }) {
+export function HomePage({ language, items, onNavigate }) {
+  const detector=items.find(x=>x.category==="detector"&&!x.soldOut);
+  const products=items.filter(x=>!x.soldOut).map(x=>({...x,name:x.shortName}));
   const copy = homeContent[language] || homeContent.uk;
   return (
     <main className="home">
-      <Hero copy={copy.hero} onNavigate={onNavigate} />
+      <Hero detector={detector} copy={copy.hero} onNavigate={onNavigate} />
       <Advantages copy={copy.advantages} />
       <About copy={copy.about} />
-      <Products copy={copy.products} ui={copy.ui} onNavigate={onNavigate} />
+      {products.length>0 && <Products copy={{...copy.products,items:products}} ui={copy.ui} onNavigate={onNavigate} />}
       <HowItWorks copy={copy.howItWorks} />
       <hr className="home-divider" />
-      <Tools copy={copy.tools} onNavigate={onNavigate} />
+      <Tools detector={detector} copy={copy.tools} onNavigate={onNavigate} />
       <SocialBanner copy={copy.socialBanner} />
       <Videos copy={copy.videos} ui={copy.ui} />
-      <Compare copy={copy.compare} />
-      <Faq copy={copy.faq} />
+      <Compare detector={detector} copy={copy.compare} />
+      {detector?.faq.length > 0 && <Faq copy={{...copy.faq,items:detector.faq}} />}
     </main>
   );
 }

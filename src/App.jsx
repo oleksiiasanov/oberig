@@ -1,4 +1,5 @@
 import { useCatalog } from "./lib/useCatalog.js";
+import { storefront } from "./lib/storefront.js";
 import { catalogItems } from "./lib/liveCatalog.js";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { Header } from "./components/Header.jsx";
@@ -8,7 +9,7 @@ import { KitBar, ProductPage } from "./components/shop/ProductPage.jsx";
 import { ManualPage } from "./components/ManualPage.jsx";
 import { CartPage } from "./components/CartPage.jsx";
 import { QuestionnairePage } from "./components/QuestionnairePage.jsx";
-import { OrderPage } from "./components/OrderPage.jsx";
+
 import { ServicePage } from "./components/ServicePage.jsx";
 import { ServiceRequestPage } from "./components/ServiceRequestPage.jsx";
 import { PaymentDeliveryPage } from "./components/PaymentDeliveryPage.jsx";
@@ -40,13 +41,16 @@ function readAddress(address = "/") {
 // Pages that open at the top at once; the others glide there.
 const INSTANT_PAGES = ["shop", "product", "questionnaire", "service-request", "news-post"];
 
-export default function App({ address }) {
+export default function App({ address, initialCatalog }) {
   const [location, setLocation] = useState(() => readAddress(address));
   const { language, path, search } = location;
   const { page, productId, postId } = useMemo(() => matchPage(path), [path]);
   // Dark is the default theme; the light theme is chosen from the header and remembered.
   const [theme, setTheme] = useState(getStoredTheme);
-  const catalog = useCatalog();
+  const catalog = useCatalog(initialCatalog);
+  const items=useMemo(()=>storefront(catalog.data,language),[catalog.data,language]);
+  const product=items.find(item=>item.id===productId);
+  const shopPage=page==="shop" || page==="product" || page==="order";
   const content = useMemo(() => {const base=landingContent[language] || landingContent.en;return {...base,order:{...base.order,additionalProductsTitle:language==='uk'?'Комплектуючі':'Accessories',items:catalogItems(catalog.data,language)}};}, [language,catalog.data]);
 
   useEffect(() => {
@@ -102,8 +106,8 @@ export default function App({ address }) {
   // Title, description and the other page details search engines and shared links read.
   useEffect(() => {
     document.documentElement.lang = LANGUAGES[language].locale;
-    applyHead(getPageMeta(path, language));
-  }, [path, language]);
+    applyHead(getPageMeta(path, language,items));
+  }, [path, language,items]);
 
   useEffect(() => {
     if (typeof window === "undefined" || typeof window.gtag !== "function") return;
@@ -158,18 +162,17 @@ export default function App({ address }) {
         onLanguageChange={handleLanguageChange}
         onNavigate={handleNavigate}
       />
-      {page === "order" && !catalog.data ? (
+      {(shopPage || page==="cart") && !catalog.data ? (
         <main className="order-page"><section className="section"><p role="status">{catalog.error ? (language==='uk'?'Не вдалося завантажити товари. Спробуйте ще раз.':'Unable to load products. Please retry.') : (language==='uk'?'Завантажуємо товари…':'Loading products…')}</p>{catalog.error && <button className="btn btn-primary" onClick={catalog.retry}>{language==='uk'?'Повторити':'Retry'}</button>}</section></main>
-      ) : page === "shop" ? (
-        <ShopPage language={language} onNavigate={handleNavigate} />
+      ) : page === "shop" || page==="order" || (page==="product" && !product) ? (
+        <ShopPage items={items} language={language} onNavigate={handleNavigate} />
       ) : page === "product" ? (
-        <ProductPage key={productId} id={productId} language={language} onNavigate={handleNavigate} />
+        <ProductPage items={items} key={productId} id={productId} language={language} onNavigate={handleNavigate} />
       ) : page === "manual" ? (
         <ManualPage content={content} language={language} address={address} onNavigate={handleNavigate} />
-      ) : page === "order" ? (
-        <OrderPage content={content} onNavigate={handleNavigate} />
+
       ) : page === "cart" ? (
-        <CartPage content={content} search={search} onNavigate={handleNavigate} />
+        <CartPage items={items} content={content} search={search} onNavigate={handleNavigate} />
       ) : page === "questionnaire" ? (
         <QuestionnairePage language={language} onNavigate={handleNavigate} />
       ) : page === "service" ? (
@@ -183,10 +186,10 @@ export default function App({ address }) {
       ) : page === "news-post" ? (
         <NewsPostPage content={content} language={language} postId={postId} onNavigate={handleNavigate} />
       ) : (
-        <HomePage language={language} onNavigate={handleNavigate} />
+        <HomePage items={items} language={language} onNavigate={handleNavigate} />
       )}
       {DESIGNED_PAGES.includes(page) ? <SiteFooter language={language} /> : null}
-      {page === "product" ? <KitBar id={productId} language={language} onNavigate={handleNavigate} /> : null}
+      {product ? <KitBar items={items} id={productId} language={language} onNavigate={handleNavigate} /> : null}
     </LanguageContext.Provider>
   );
 }

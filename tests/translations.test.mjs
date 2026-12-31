@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { homeContent } from "../src/data/home.js";
 import { shopContent, formatMoney } from "../src/data/shop.js";
 import { productContent } from "../src/data/products.js";
-import { productFaq } from "../src/data/productFaq.js";
 import { checkoutContent } from "../src/data/checkout.js";
 import { landingContent } from "../src/data/content.js";
 
@@ -19,7 +18,7 @@ function problems(uk, en, path) {
   return typeof en === "string" && CYRILLIC.test(en) ? [`${path}: ${en}`] : [];
 }
 
-for (const [name, content] of Object.entries({ homeContent, shopContent, productContent, productFaq, checkoutContent })) {
+for (const [name, content] of Object.entries({ homeContent, shopContent, productContent, checkoutContent })) {
   test(`${name}: every text has an English version`, () => {
     assert.deepEqual(problems(content.uk, content.en, name), []);
   });

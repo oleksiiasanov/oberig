@@ -26,7 +26,7 @@
 ## 3. Pages (in the order the owner sends the Figma links; checked at 375 / 768 / 1440 in both themes against the Figma frame)
 - [ ] 3.1 Home (Hero, ProductOverview, Tools, SocialReels, FAQ, FinalCTA)
 - [x] 3.2a Catalog page `/shop` from the Figma catalog frames, linked from the header
-- [ ] 3.2b Catalog prices and availability from the CRM (typed in from the live site on 2026-12-26 until then; before the 1 January 2027 release the CRM needs the new prices with VAT and the prices without VAT)
+- [x] 3.2b Live CRM catalog, variant content, VAT prices and stock. Publish the reviewed CRM catalog before deploying the site.
 - [x] 3.2c Product pages `/shop/<id>` with the order bar; point the home and catalog cards (`productHref` in `src/data/shop.js`) to them
 - [x] 3.3 Checkout `/cart` with the "order sent" pop-up (texts in `src/data/checkout.js`)
 - [x] 3.4a Service page `/service` (no Figma frame: built from the design system)
@@ -43,3 +43,7 @@
 - [ ] 4.4 Swap every placeholder (old) image for the new image once it is ready
 - [ ] 4.5 Keep `feat/figma-redesign` updated from `main` while the redesign is in progress
 - [ ] 4.6 Publish only when the owner decides the whole site is ready
+
+## Orders spreadsheet compatibility
+- [x] Read Ukrainian CRM variant labels in the standalone Orders script for new rows and notifications. Preserve stored order identity, historical rows and prices.
+- [ ] Prime labels and update the existing Apps Script deployment at release.

@@ -26,38 +26,7 @@ const uk = {
   suggested: {
     title: "Оберіть додаткове обладнання",
     add: "Додати до замовлення",
-    // Figma's four first; the next ones move up as the visitor adds these. Without a detector in the order it leads.
-    ids: [
-      "detector",
-      "car-holder-02",
-      "molle-mount",
-      "antenna-high",
-      "car-antenna",
-      "antenna-low",
-      "car-antenna-amp-5",
-      "car-antenna-amp-10",
-      "bunker-antenna",
-    ],
     limit: 4,
-  },
-  // Shorter names Figma uses in the accessory cards and in the summary.
-  shortNames: {
-    detector: "Детектор D·Vision SDR",
-    "car-holder-02": "Універсальний тримач",
-    "molle-mount": "Кріплення MOLLE",
-    "car-antenna": "Виносна антена, 2\u00a0м",
-  },
-  images: {
-    detector: "/design/product/option-detector-black.webp",
-    "antenna-low": "/design/product/option-spare-antenna-low.webp",
-    "antenna-high": "/design/product/option-spare-antenna-high.webp",
-    "molle-mount": "/design/product/option-molle-mount-black.webp",
-    "car-holder-02": "/design/product/option-car-holder-02-detector.webp",
-    "car-antenna": "/design/product/option-car-antenna-set.webp",
-    "car-antenna-amp-5": "/design/product/option-car-antenna-set.webp",
-    "car-antenna-amp-10": "/design/product/option-car-antenna-set.webp",
-    "car-holder": "/design/product/option-car-holder-detector.webp",
-    "bunker-antenna": "/design/product/option-bunker-antenna-set.webp",
   },
   contact: {
     title: "Контактні дані",

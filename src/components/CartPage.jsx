@@ -4,7 +4,7 @@ import { Price } from "./shop/Price.jsx";
 import { InternalLink } from "./InternalLink.jsx";
 import { CheckoutChallenge } from "./CheckoutChallenge.jsx";
 import { checkoutContent } from "../data/checkout.js";
-import { cartKey, findProduct, formatMoney, PLACEHOLDER, productHref, shopContent } from "../data/shop.js";
+import { cartKey, formatMoney, PLACEHOLDER, productHref, shopContent } from "../data/shop.js";
 import { lineKey, useCart } from "../lib/cartStore.js";
 import { clearAttempt, orderAttempt, readAttempt, saveAttempt, submitCheckout, submitVerifiedCrm } from "../lib/checkout.js";
 import { checkoutFailure, createCheckoutReporter, emitCheckout } from "../lib/checkout-diagnostics.js";
@@ -16,7 +16,7 @@ import { submitOrder } from "../lib/submitOrder.js";
 const ORDER_API_URL = import.meta.env.VITE_ORDER_API_URL || "https://api.dvision.com.ua/order";
 const TURNSTILE_SITEKEY = import.meta.env.VITE_TURNSTILE_SITEKEY || "";
 const PRICES_KEY = "dvision-cart-prices";
-const PHONE_PREFIX = "+380";
+
 const MAX_QUANTITY = 999;
 const reportCheckout = createCheckoutReporter(ORDER_API_URL);
 
@@ -41,17 +41,19 @@ const linesTotal = (lines, field) => lines.reduce((sum, line) => sum + line.quan
 // Keeps only "+" and digits so words and symbols can't be typed in; a local "050…" number gets the country code.
 function sanitizePhone(value) {
   const digits = value.replace(/\D/g, "");
+  if(!digits)return "";
   return `+${digits.startsWith("0") ? "38" : ""}${digits}`.slice(0, 16);
 }
 
 function isValidPhone(value) {
   const digits = value.replace(/\D/g, "");
+  if (!/^[1-9]/.test(digits)) return false;
   if (digits.startsWith("380")) return digits.length === 12;
   return digits.length >= 8 && digits.length <= 15;
 }
 
 // The CRM and the orders sheet ("ПІБ") hold one full name, surname first.
-const joinName = ({ surname, name }) => `${surname.trim()} ${name.trim()}`.trim();
+
 function splitName(fullName = "") {
   const words = fullName.trim().split(/\s+/);
   return { name: words.pop(), surname: words.join(" ") };
@@ -68,15 +70,21 @@ function QuantityControl({ value, name, copy, onChange }) {
       <input
         type="text"
         inputMode="numeric"
-        maxLength={3}
         aria-label={copy.quantity}
         value={draft}
         onChange={(event) => {
-          const digits = event.target.value.replace(/\D/g, "");
+          const digits = event.target.value;
+          if(!/^\d{0,3}$/.test(digits)) {
+            setDraft(digits);
+            event.target.setCustomValidity(copy.quantity+" (1–999)");
+            event.target.reportValidity();
+            return;
+          }
+          event.target.setCustomValidity("");
           setDraft(digits);
           if (Number(digits) >= 1) onChange(Number(digits));
         }}
-        onBlur={() => setDraft(String(value))}
+        onBlur={(event) => {event.target.setCustomValidity("");setDraft(String(value));}}
       />
       <button type="button" aria-label={copy.more} disabled={value >= MAX_QUANTITY} onClick={() => onChange(value + 1)}>
         +
@@ -192,10 +200,9 @@ function SuccessDialog({ copy, note, onClose }) {
 }
 
 /**
- * Checkout. Names, photos and typed-in prices come from src/data; as soon as the CRM catalog (`content.order.items`)
- * is loaded its prices and availability win, and every order is checked against the CRM before it is sent.
+ * Catalog snapshots preserve the price the buyer saw. Revalidate before checkout.
  */
-export function CartPage({ content, search, onNavigate }) {
+export function CartPage({ items, content, search, onNavigate }) {
   const language = content.meta.lang;
   const copy = checkoutContent[language] || checkoutContent.uk;
   const shop = shopContent[language] || shopContent.uk;
@@ -207,7 +214,7 @@ export function CartPage({ content, search, onNavigate }) {
   const { summaryRef, termsRef } = useSummaryAlignment(sideBySide);
   const [restored] = useState(() => readAttempt(tabStorage()));
   const saved = restored?.payload;
-  const [contact, setContact] = useState({ ...splitName(saved?.name), phone: saved?.phone || "" });
+  const [contact, setContact] = useState({ ...(saved?.surname ? {name:saved.name,surname:saved.surname}:splitName(saved?.name)), phone: saved?.phone || "" });
   const [comment, setComment] = useState(saved?.comment || "");
   const [consent, setConsent] = useState(saved?.whatsappConsent ?? true);
   const [vat, setVat] = useState({
@@ -234,9 +241,10 @@ export function CartPage({ content, search, onNavigate }) {
 
   // Old links: /cart?item=<id> puts that product in the order.
   useEffect(() => {
-    const item = findProduct(new URLSearchParams(search).get("item"));
+    const requested=new URLSearchParams(search).get("item");
+    const item = items.find(x=>x.id===requested)||items.find(x=>x.productId===requested&&!x.soldOut);
     if (!item) return;
-    if (!item.soldOut) setQuantities((current) => (current[cartKey(item)] > 0 ? current : { ...current, [cartKey(item)]: 1 }));
+    if (!item.soldOut) setQuantities((current) => (items.some(x=>(x.id===requested||x.productId===requested)&&current[cartKey(x)]>0) ? current : { ...current, [cartKey(item)]: 1 }));
     window.history.replaceState(window.history.state, "", localizePath("/cart", language));
     setPlaced(null);
     setStatus("idle");
@@ -257,13 +265,13 @@ export function CartPage({ content, search, onNavigate }) {
   const describe = (key) => {
     const [id, length] = key.split(":");
     const cableLengthM = length ? Number(length) : undefined;
-    const item = shop.items.find((candidate) => cartKey(candidate) === key);
+    const item = items.find((candidate) => cartKey(candidate) === key);
     const live = liveItems.find((candidate) => candidate.id === id);
     const variant = live?.variants.find((candidate) => candidate.cableLengthM === cableLengthM);
     const prior = snapshots[key] || saved?.items.find((line) => lineKey(line, line.cableLengthM) === key);
     const plainName = live?.name || prior?.name || id;
     const name = item?.name || (length ? `${plainName}, ${length}\u00a0${copy.meter}` : plainName);
-    const soldOut = liveItems.length ? !variant || live.available === false || variant.available === false : Boolean(item?.soldOut);
+    const soldOut = !variant || live.available === false || variant.available === false;
     return {
       key,
       id,
@@ -271,8 +279,8 @@ export function CartPage({ content, search, onNavigate }) {
       item,
       name,
       orderName: live?.name || item?.name || prior?.name || id,
-      shortName: copy.shortNames[item?.id] || name,
-      image: copy.images[item?.id] || (item ? PLACEHOLDER : live?.photo || PLACEHOLDER),
+      shortName: item?.shortName || name,
+      image: item?.image || live?.photo || PLACEHOLDER,
       soldOut,
       status: soldOut ? copy.order.soldOut : item && !item.soldOut ? item.badge : copy.order.inStock,
       currentPrice: variant ? itemPrice(live, cableLengthM) : item ? item.price : prior?.unitPrice || 0,
@@ -303,8 +311,9 @@ export function CartPage({ content, search, onNavigate }) {
     unitPrice,
   }));
 
-  const suggested = copy.suggested.ids
-    .map((id) => describe(cartKey(findProduct(id, language))))
+  const preferred=lines.flatMap(l=>l.item?.accessories||[]);
+  const suggested = [...new Set([...preferred,...items.map(cartKey)])]
+    .map(describe)
     .filter((option) => !option.soldOut && !lines.some((line) => line.key === option.key))
     .slice(0, copy.suggested.limit);
 
@@ -399,7 +408,8 @@ export function CartPage({ content, search, onNavigate }) {
     const data = {
       items: orderLines,
       total,
-      name: joinName(contact),
+      name: contact.name.trim(),
+      surname: contact.surname.trim(),
       phone: contact.phone.trim(),
       ...(vat.requested && { vatInvoiceRequest: { recipient: vat.recipient.trim(), contact: vat.contact.trim() } }),
       comment: comment.trim(),
@@ -436,7 +446,8 @@ export function CartPage({ content, search, onNavigate }) {
           } catch (error) {
             emitCheckout(reportCheckout, "sheet_verification", clientOrderId, { ...checkoutFailure(error), durationMs: Date.now() - started });
           }
-          return submitOrder({ ...payload, challengeToken });
+          const {surname,...sheet}=payload;
+          return submitOrder({ ...sheet, name:surname ? surname+" "+sheet.name : sheet.name, challengeToken });
         },
         submitCrm: () =>
           submitVerifiedCrm({
@@ -676,12 +687,6 @@ export function CartPage({ content, search, onNavigate }) {
                     aria-required="true"
                     aria-invalid={errors.phone || undefined}
                     value={contact.phone}
-                    onFocus={() => {
-                      if (!contact.phone) setContact({ ...contact, phone: PHONE_PREFIX });
-                    }}
-                    onBlur={() => {
-                      if (PHONE_PREFIX.startsWith(contact.phone)) setContact({ ...contact, phone: "" });
-                    }}
                     onChange={(event) => {
                       setContact({ ...contact, phone: sanitizePhone(event.target.value) });
                       clearError("phone");

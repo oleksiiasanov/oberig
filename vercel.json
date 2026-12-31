@@ -1,5 +1,7 @@
 {
   "redirects": [
+    {"source":"/order","destination":"/shop","permanent":false},
+    {"source":"/en/order","destination":"/en/shop","permanent":false},
     {
       "source": "/app-update",
       "destination": "/SDR-Network-Bridge.exe",
@@ -21,7 +23,7 @@
     },
     {
       "source": "/shop/:product",
-      "destination": "/shop/:product/index.html"
+      "destination": "/shop/index.html"
     },
     {
       "source": "/order",
@@ -73,7 +75,7 @@
     },
     {
       "source": "/en/shop/:product",
-      "destination": "/en/shop/:product/index.html"
+      "destination": "/en/shop/index.html"
     },
     {
       "source": "/en/order",
@@ -109,12 +111,14 @@
     }
   ],
   "headers": [
+    {"source":"/shop/:product","headers":[{"key":"Content-Type","value":"text/html; charset=utf-8"}]},
+    {"source":"/en/shop/:product","headers":[{"key":"Content-Type","value":"text/html; charset=utf-8"}]},
     {
       "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; base-uri 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://api.dvision.com.ua https://challenges.cloudflare.com; font-src 'self' data:; frame-ancestors 'none'; frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com; img-src 'self' data: https:; object-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
+          "value": "default-src 'self'; base-uri 'self'; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://script.google.com https://script.googleusercontent.com https://api.dvision.com.ua https://challenges.cloudflare.com; font-src 'self' data:; frame-ancestors 'none'; frame-src 'self' https://www.youtube-nocookie.com https://challenges.cloudflare.com; img-src 'self' data: https:; object-src 'none'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
         },
         {
           "key": "Permissions-Policy",

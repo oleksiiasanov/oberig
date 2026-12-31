@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { loadSite, writePages } from "../scripts/prerender.mjs";
 import { newsPosts } from "../src/data/news.js";
-import { productFaq } from "../src/data/productFaq.js";
+const productFaq={uk:{sample:[{question:"Питання",answer:{intro:"Відповідь"}}]},en:{sample:[{question:"Question",answer:{intro:"Answer"}}]}};
+const copy=lang=>({name:lang==="uk"?"Зразок":"Example",seoDescription:lang==="uk"?"Опис зразка":"Example description",faq:productFaq[lang].sample.map(x=>[x.question,x.answer.intro])});
+const catalog={version:2,items:[{id:"sample",content:{uk:{category:"detector",name:"Зразок"},en:{name:"Example"}},variants:[{priceMinor:12300,page:{uk:copy("uk"),en:copy("en")}}]}]};
 import { homeContent } from "../src/data/home.js";
 import { localizePath, splitAddress } from "../src/lib/locale.js";
 
@@ -24,7 +26,7 @@ const attribute = (html, pattern) => html.match(pattern)?.[1];
 before(async () => {
   dir = mkdtempSync(join(tmpdir(), "site-pages-"));
   copyFileSync("index.html", join(dir, "index.html"));
-  site = await loadSite({ workDir: resolve("node_modules/.cache/dvision-site-test") });
+  site = await loadSite({ catalog, workDir: resolve("node_modules/.cache/dvision-site-test") });
   writePages(site, dir);
   pages = site.sitePages().flatMap(({ path }) => LANGUAGES.map((language) => ({ path, language, address: localizePath(path, language) })));
 });
@@ -98,7 +100,7 @@ test("every FAQ answer is in the page", () => {
   const texts = (items) => items.flatMap(({ question, answer }) => [question, answer.intro, ...(answer.list || [])]);
   for (const language of LANGUAGES) {
     const home = read(localizePath("/", language));
-    for (const text of texts(homeContent[language].faq.items)) assert.ok(home.includes(text), text);
+    for (const text of texts(productFaq[language].sample)) assert.ok(home.includes(text), text);
     for (const [id, items] of Object.entries(productFaq[language])) {
       const html = read(localizePath(`/shop/${id}`, language));
       for (const text of texts(items)) assert.ok(html.includes(text), `${id}: ${text}`);
@@ -124,4 +126,19 @@ test("news articles carry their article data", () => {
       assert.ok(html.includes(post[language].title), post.id);
     }
   }
+});
+
+test("deployment has exact product HTML and a shop fallback for later CRM additions", () => {
+  const out = mkdtempSync(join(tmpdir(), "storefront-"));
+  try {
+    copyFileSync("index.html", join(out,"index.html"));
+    writePages(site, out, {exactProducts:true});
+    const { rewrites } = JSON.parse(readFileSync("vercel.json","utf8"));
+    for (const prefix of ["","/en"]) {
+      assert.match(readFileSync(join(out,prefix,"shop/sample"),"utf8"),/Question|Питання/);
+      const rule=rewrites.find(x=>x.source===prefix+"/shop/:product");
+      assert.equal(rule.destination,prefix+"/shop/index.html");
+      assert.ok(existsSync(join(out,rule.destination)));
+    }
+  } finally { rmSync(out,{recursive:true,force:true}); }
 });

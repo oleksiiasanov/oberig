@@ -36,48 +36,6 @@ export const seo = {
       title: "Інструкція користувача",
       description: "Інструкція до детектора дронів D·Vision SDR: підготовка до роботи, керування, меню, налаштування, інструменти, віддалений доступ і оновлення.",
     },
-    products: {
-      detector: {
-        title: "Детектор дронів D·Vision SDR, 500–8700 МГц",
-        description: "Портативний детектор БПЛА на SDR-платформі, 500–8700 МГц. Виявляє аналогові та цифрові відеосигнали. Характеристики, комплектація, ціна та відповіді на питання.",
-      },
-      "car-antenna": {
-        title: "Виносна антена для авто, 2 м",
-        description: "Двохантенна система на магнітному кріпленні з кабелем 2 м для детектора D·Vision SDR. Виносить точку прийому сигналу за межі автомобіля.",
-      },
-      "car-antenna-amp-5": {
-        title: "Виносна антена з підсиленням, 5 м",
-        description: "Антена з активним підсилювачем, магнітним кріпленням і кабелем 5 м для детектора D·Vision SDR. Підходить для звичайних і броньованих авто.",
-      },
-      "car-antenna-amp-10": {
-        title: "Виносна антена з підсиленням, 10 м",
-        description: "Антена з активним підсилювачем, магнітним кріпленням і кабелем 10 м для детектора D·Vision SDR. Підходить для звичайних і броньованих авто.",
-      },
-      "bunker-antenna": {
-        title: "Виносна антена для бліндажа, 14 м",
-        description: "Двохантенна система з підсилювачем і ВЧ-кабелем 14 м для детектора D·Vision SDR. Приймає сигнал зовні, поки ви в укритті.",
-      },
-      "car-holder-02": {
-        title: "Універсальний тримач детектора для авто",
-        description: "Універсальне кріплення на посиленій вакуумній присосці, яке фіксує детектор D·Vision SDR на панелі авто. Характеристики та ціна.",
-      },
-      "car-holder": {
-        title: "Автомобільний тримач детектора",
-        description: "Кріплення на вакуумній присосці для фіксації детектора D·Vision SDR на панелі авто. Характеристики та сумісність.",
-      },
-      "molle-mount": {
-        title: "Кріплення детектора на бронежилет (MOLLE)",
-        description: "Кріплення MOLLE надійно фіксує детектор D·Vision SDR на бронежилеті чи спорядженні та залишає руки вільними. Характеристики та ціна.",
-      },
-      "antenna-high": {
-        title: "Антена 2800–12000 МГц для детектора",
-        description: "Запасна антена верхнього діапазону 2800–12000 МГц для детектора дронів D·Vision SDR. Характеристики, сумісність і ціна.",
-      },
-      "antenna-low": {
-        title: "Антена 500–3000 МГц для детектора",
-        description: "Запасна антена нижнього діапазону 500–3000 МГц для детектора дронів D·Vision SDR. Характеристики, сумісність і ціна.",
-      },
-    },
     manualSections: {
       "technical-specifications": "Технічні характеристики детектора дронів D·Vision SDR: діапазон частот, типи сигналів, розміри, вага, живлення та роз'єми.",
       "package-contents": "Що входить у комплект детектора дронів D·Vision SDR і що потрібно придбати окремо.",
@@ -122,48 +80,6 @@ export const seo = {
     manual: {
       title: "User manual",
       description: "User manual for the D·Vision SDR drone detector: getting started, controls, menu, settings, tools, remote access and software updates.",
-    },
-    products: {
-      detector: {
-        title: "D·Vision SDR drone detector, 500–8700 MHz",
-        description: "Portable UAV detector on an SDR platform, 500–8700 MHz. Detects analog and digital video signals. Specifications, package contents, price and FAQ.",
-      },
-      "car-antenna": {
-        title: "External car antenna, 2 m",
-        description: "Two-antenna system with a magnetic mount and a 2 m cable for the D·Vision SDR detector. Moves signal reception outside the vehicle.",
-      },
-      "car-antenna-amp-5": {
-        title: "Amplified external car antenna, 5 m",
-        description: "Antenna with an active amplifier, magnetic mount and 5 m cable for the D·Vision SDR detector. Suits regular and armored vehicles.",
-      },
-      "car-antenna-amp-10": {
-        title: "Amplified external car antenna, 10 m",
-        description: "Antenna with an active amplifier, magnetic mount and 10 m cable for the D·Vision SDR detector. Suits regular and armored vehicles.",
-      },
-      "bunker-antenna": {
-        title: "External bunker antenna, 14 m",
-        description: "Two-antenna system with an amplifier and a 14 m RF cable for the D·Vision SDR detector. Receives the signal outside while you stay in the shelter.",
-      },
-      "car-holder-02": {
-        title: "Universal car mount for the detector",
-        description: "Universal mount with a reinforced suction cup that holds the D·Vision SDR detector on a vehicle dashboard. Specifications and price.",
-      },
-      "car-holder": {
-        title: "Car mount for the detector",
-        description: "Suction cup mount that holds the D·Vision SDR detector on a vehicle dashboard. Specifications and compatibility.",
-      },
-      "molle-mount": {
-        title: "Body armor mount for the detector (MOLLE)",
-        description: "MOLLE mount that holds the D·Vision SDR detector securely on body armor or gear and keeps your hands free. Specifications and price.",
-      },
-      "antenna-high": {
-        title: "2800–12000 MHz antenna for the detector",
-        description: "Spare high-band 2800–12000 MHz antenna for the D·Vision SDR drone detector. Specifications, compatibility and price.",
-      },
-      "antenna-low": {
-        title: "500–3000 MHz antenna for the detector",
-        description: "Spare low-band 500–3000 MHz antenna for the D·Vision SDR drone detector. Specifications, compatibility and price.",
-      },
     },
     manualSections: {
       "technical-specifications": "Technical specifications of the D·Vision SDR drone detector: frequency range, signal types, dimensions, weight, power and connectors.",
