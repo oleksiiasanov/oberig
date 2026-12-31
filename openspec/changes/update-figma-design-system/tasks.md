@@ -43,3 +43,7 @@
 - [ ] 4.4 Swap every placeholder (old) image for the new image once it is ready
 - [ ] 4.5 Keep `feat/figma-redesign` updated from `main` while the redesign is in progress
 - [ ] 4.6 Publish only when the owner decides the whole site is ready
+
+## Orders spreadsheet compatibility
+- [x] Read Ukrainian CRM variant labels in the standalone Orders script for new rows and notifications. Preserve stored order identity, historical rows and prices.
+- [ ] Prime labels and update the existing Apps Script deployment at release.

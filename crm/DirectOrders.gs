@@ -4,13 +4,43 @@ const DIRECT_TECH = ['clientOrderId','_crm_payload','_crm_received_at','_crm_syn
 const DIRECT_VAT_HEADER = 'ПДВ';
 const DIRECT_STATE_REVISION = '_crm_state_revision';
 const DIRECT_STATE_COLUMNS = {status:'Статус',payment:'Статус оплати',prepayment:'Передплата',received:'Отримано',problem:'Проблемні'};
-const DIRECT_NAMES = {
-  detector:'Детектор', 'car-antenna':'Виносна антена для авто, 2м',
-  'car-antenna-amp:5':'Виносна антена для авто, 5м', 'car-antenna-amp:10':'Виносна антена для авто, 10м',
-  'bunker-antenna:14':'Виносна антена для бліндажа, 14м', 'bunker-antenna:20':'Виносна антена для бліндажа, 20м',
-  'car-holder':'Автомобільний тримач', 'molle-mount':'Кріплення на бронежилет',
-  'antenna-high':'Антена 2.8 – 12 (більша)', 'antenna-low':'Антена 0.5 – 3 (менша)',
-};
+// Refresh outside the checkout path. Never trust customer-supplied item labels.
+function directNameKey(item) {
+  return 'ORDERS_LABEL_' + item.id + (item.cableLengthM ? ':' + item.cableLengthM : '');
+}
+function refreshDirectProductNames() {
+  const response = UrlFetchApp.fetch('https://api.dvision.com.ua/catalog', {
+    method:'get', headers:{Origin:'https://www.dvision.com.ua'}, followRedirects:false, muteHttpExceptions:true
+  });
+  if (response.getResponseCode() !== 200) throw new Error('catalog_unavailable');
+  const catalog = JSON.parse(response.getContentText());
+  if (catalog.version !== 2 || !Array.isArray(catalog.items) || !catalog.items.length) throw new Error('invalid_catalog');
+  const names = {};
+  for (const group of catalog.items) {
+    if (!/^[a-z0-9][a-z0-9-]{0,99}$/.test(group.id) || !Array.isArray(group.variants) || !group.variants.length) throw new Error('invalid_catalog');
+    for (const variant of group.variants) {
+      const length = variant.cableLengthM;
+      if (length !== undefined && (!Number.isInteger(length) || length < 1)) throw new Error('invalid_catalog');
+      const key = directNameKey({id:group.id,cableLengthM:length});
+      const specific = variant.page?.uk?.name;
+      const label = specific || group.content?.uk?.name;
+      if (names[key] || typeof label !== 'string' || !label.trim() || label.length > 500) throw new Error('invalid_catalog');
+      const name = label.trim().replace(/\s+/g,' ');
+      names[key] = length && !new RegExp('(?:^|[^0-9])'+length+' *(?:м|m)(?:$|[^а-яіїєa-z])','i').test(name)
+        ? name + ', ' + length + ' м' : name;
+    }
+  }
+  // Merge only label properties. Keep previous names for delayed orders and all private settings.
+  PropertiesService.getScriptProperties().setProperties(names, false);
+  return Object.keys(names).length;
+}
+function directItemName(item) {
+  try {
+    const name = PropertiesService.getScriptProperties().getProperty(directNameKey(item));
+    if (name) return name;
+  } catch (_) { console.error('ORDERS_LABEL_READ_FAILED'); }
+  return item.id + (item.cableLengthM ? ', ' + item.cableLengthM + ' м' : '');
+}
 function directEnabled() {
   const p=PropertiesService.getScriptProperties(),after=p.getProperty('ORDERS_CUTOVER_AT');
   return p.getProperty('DIRECT_ORDERS_ENABLED')==='true' && (!after || Date.now()>=Date.parse(after));
@@ -93,13 +123,13 @@ function directCanonical(raw) {
 }
 function directBusiness(o) { return JSON.stringify({items:o.items,total:o.total,name:o.name,phone:o.phone,comment:o.comment,vatInvoiceRequest:o.vatInvoiceRequest}); }
 function directText(value) { const s=String(value||''); return /^[=+\-@]/.test(s)?"'"+s:s; }
-function directItemName(i) { return DIRECT_NAMES[i.id+(i.cableLengthM?':'+i.cableLengthM:'')]||DIRECT_NAMES[i.id]||i.id+(i.cableLengthM?', '+i.cableLengthM+'м':''); }
 function directDate(iso) {
   const parts=Utilities.formatDate(new Date(iso),'Europe/Kyiv','yyyy-MM-dd').split('-').map(Number);
   return Date.UTC(parts[0],parts[1]-1,parts[2])/86400000+25569;
 }
 function directWrite(raw, verified) {
   const order=directCanonical(raw);
+  const labeled = order.items.map(i=>({...i,name:directItemName(i)}));
   return directLocked(()=>{
     const sheet=directBook(),layout=directLayout(sheet,false),found=directFind(sheet,layout,order.clientOrderId);
     if(found){
@@ -117,7 +147,7 @@ function directWrite(raw, verified) {
     set('Дата заявки',directDate(order.submittedAt));set('ПІБ',directText(order.name));set('Телефон',directText(order.phone));
     set('Кількість детекторів',detector.reduce((s,i)=>s+i.quantity,0)||'');
     set('Ціна детектора',detector[0]?.unitPrice||'');set('Ціна кріплення на бронежилет',mount?.unitPrice||'');
-    set('Додаткове обладнання',order.items.filter(i=>i.id!=='detector').map(i=>directItemName(i)+' x'+i.quantity).join('\n'));
+    set('Додаткове обладнання',directText(labeled.filter(i=>i.id!=='detector').map(i=>i.name+' x'+i.quantity).join('\n')));
     if(order.vatInvoiceRequest)set(DIRECT_VAT_HEADER,'Запит без ПДВ — перевірити');
     set('Сума замовлення',order.total);set('Коментар',directText(order.comment));
     set('clientOrderId',order.clientOrderId);set('_crm_payload',JSON.stringify(order));
@@ -132,7 +162,7 @@ function directWrite(raw, verified) {
         if(rule)sheet.getRange(row,layout.col(h)).setDataValidation(rule);
       }
     }
-    return {created:true,orderNumber:'',order};
+    return {created:true,orderNumber:'',order:{...order,items:labeled}};
   });
 }
 function directSnapshot(key) {
@@ -255,7 +285,7 @@ function syncDirectOrder(key, verificationCode) {
   }
 }
 function directNotify(order) {
-  try { const s=directBook();notify({...order,items:order.items.map(i=>({...i,name:directItemName(i)}))},s.getParent().getUrl()+'#gid='+s.getSheetId(),''); }
+  try { const s=directBook();notify(order,s.getParent().getUrl()+'#gid='+s.getSheetId(),''); }
   catch(_){console.error('ORDERS_NOTIFICATION_FAILED');}
 }
 function directSurvey(answer) {
@@ -352,6 +382,9 @@ function reconcileDirectOrders(full) {
     // More than one page of CRM-only rows is drained by short retries, not delayed another15 minutes.
     if((pending.keys||[]).length===20)scheduleDirectRetry();
     PropertiesService.getScriptProperties().setProperty('ORDERS_SYNC_LAST_OK',new Date().toISOString());
+    if (all) {
+      try { refreshDirectProductNames(); } catch (_) { console.error('ORDERS_LABEL_REFRESH_FAILED'); }
+    }
   }catch(_){console.error('ORDERS_RECONCILIATION_FAILED');scheduleDirectRetry();throw new Error('ORDERS_RECONCILIATION_FAILED');}
 }
 function installDirectOrders() {
