@@ -8,7 +8,7 @@ const {chromium}=await import(process.env.OMS_BROWSER_MODULE || 'playwright');
 const root=fileURLToPath(new URL('../',import.meta.url));
 const catalog={version:2,currency:'UAH',items:Array.from({length:8},(_,i)=>({id:i===0?'molle-mount':`product-${i}`,available:true,content:{uk:{name:i===0?'Кріплення на бронежилет (MOLLE)':`Тестовий товар ${i}`,short:'Опис товару для перевірки оформлення замовлення.',category:'accessory'},en:{name:`Test product ${i}`,category:'accessory'}},variants:[{sku:`QA-${i}`,priceMinor:i===0?50000:10000,...(i===0 && {netPriceMinor:40000}),available:true}]}))};
 const output=root+'artifacts/cart-price-consent';fs.mkdirSync(output,{recursive:true});
-const server=await createServer({root,configFile:false,plugins:[react()],define:{'import.meta.env.VITE_TURNSTILE_SITEKEY':JSON.stringify('synthetic-public-key')},server:{host:'127.0.0.1',port:5317,strictPort:true}});await server.listen();
+const server=await createServer({root,configFile:false,plugins:[react()],define:{'import.meta.env.VITE_ORDER_API_URL':JSON.stringify('https://api.dvision.com.ua/order'),'import.meta.env.VITE_ORDER_WEBHOOK_URL':JSON.stringify('https://script.google.com/macros/s/SYNTHETIC/exec'),'import.meta.env.VITE_TURNSTILE_SITEKEY':JSON.stringify('synthetic-public-key')},server:{host:'127.0.0.1',port:5317,strictPort:true}});await server.listen();
 const browser=await chromium.launch({headless:true});
 try{
  for(const width of [1440,390]){
@@ -51,14 +51,14 @@ try{
   await page.screenshot({path:`${output}/confirmed-${width}.png`});
   // A final atomic checkout conflict must reveal the same visible flow.
   race=true;await submit.click();await confirm.waitFor();assert.equal(await inView(),true);assert.match(await page.locator('.checkout-notice').innerText(),/650 грн.*700 грн/s);
-  await confirm.click();await page.getByText(/Ціни оновлено/).waitFor();await submit.click();await page.locator('.checkout-dialog').waitFor();assert.equal(submitted.length,1);assert.equal(submitted[0].items.find(i=>i.id==='molle-mount').unitPrice,700);assert.equal(submitted[0].total,1400);
+  await confirm.click();await page.getByText(/Ціни оновлено/).waitFor();await submit.click();await page.locator('.checkout-dialog').waitFor();assert.equal(submitted.length,1);assert.equal(submitted[0].surname,'Test');assert.equal(submitted[0].items.find(i=>i.id==='molle-mount').unitPrice,700);assert.equal(submitted[0].total,1400);
   assert.deepEqual(submitted[0].vatInvoiceRequest,{recipient:'Synthetic recipient',contact:'Synthetic contact'});
   // An old /cart?item= link adds the product; one that is no longer sold must be removed before ordering.
   await page.goto('http://127.0.0.1:5317/cart?item=molle-mount');await page.locator('.checkout-item').waitFor();
   await page.locator('input[name="name"]').fill('Synthetic buyer');await page.locator('input[name="surname"]').fill('Test');await page.locator('input[type="tel"]').fill('+380000000093');
   unavailable=true;await submit.click();const remove=page.getByRole('button',{name:'Прибрати недоступне та підтвердити зміни',exact:true});await remove.waitFor();
   assert.equal(await remove.evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight;}),true);
-  await remove.click();await page.getByText(/Кошик оновлено/).waitFor();await page.getByText('Кошик порожній. Оберіть інший товар у каталозі.',{exact:true}).waitFor();assert.equal(await submit.isDisabled(),true);assert.equal(submitted.length,1);
+  await remove.click();await page.getByText(/Кошик оновлено/).waitFor();await page.getByText('Кошик порожній. Оберіть інший товар у каталозі.',{exact:true}).waitFor();assert.equal(await submit.isDisabled(),true);assert.equal(submitted.length,1);assert.equal(submitted[0].surname,'Test');
   assert.deepEqual(pageErrors,[]);await context.close();console.log(`PASS ${width}: visible consent, repeat price change, retry, preserved input, updated total, final conflict and successful checkout`);
  }
 }finally{await browser.close();await server.close();}

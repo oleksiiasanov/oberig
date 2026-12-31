@@ -75,7 +75,7 @@ function sitemapXml(pages, site) {
 }
 
 /** Bundles the app for Node; `workDir` must be inside the project so that React is found. */
-export async function loadSite({ root = process.cwd(), mode = "production", workDir }) {
+export async function loadSite({ root = process.cwd(), mode = "production", catalog, workDir }) {
   await build({
     root,
     mode,
@@ -86,21 +86,22 @@ export async function loadSite({ root = process.cwd(), mode = "production", work
     build: { ssr: "src/entry-server.jsx", outDir: workDir, emptyOutDir: true, rollupOptions: { output: { entryFileNames: "site.mjs" } } },
   });
   try {
-    return await import(pathToFileURL(join(workDir, "site.mjs")).href);
+    return (await import(pathToFileURL(join(workDir, "site.mjs")).href)).withCatalog(catalog);
   } finally {
     rmSync(workDir, { recursive: true, force: true });
   }
 }
 
 /** Writes every page to outDir, which must already hold the built index.html. */
-export function writePages(site, outDir) {
+export function writePages(site, outDir, { exactProducts = false } = {}) {
   const template = readFileSync(join(outDir, "index.html"), "utf8");
   const pages = site.sitePages();
   let count = 0;
   for (const { path } of pages) {
     for (const language of LANGUAGES) {
       const address = site.localizePath(path, language);
-      const file = join(outDir, address, "index.html");
+      // Exact files win over the SPA rewrite. Products added after build use the shop shell.
+      const file = exactProducts && path.startsWith("/shop/") ? join(outDir, address) : join(outDir, address, "index.html");
       mkdirSync(dirname(file), { recursive: true });
       writeFileSync(file, pageHtml(template, site.getPageMeta(path, language), site.htmlLang(language), site.renderPage(address)));
       count += 1;
@@ -121,8 +122,17 @@ export function prerenderPlugin() {
       config = resolved;
     },
     async closeBundle() {
-      const site = await loadSite({ root: config.root, mode: config.mode, workDir: resolve(config.root, "node_modules/.cache/dvision-site") });
-      const count = writePages(site, resolve(config.root, config.build.outDir));
+      let catalog;
+      if(process.env.VERCEL_ENV==="production"){
+        const response=await fetch("https://api.dvision.com.ua/catalog",{headers:{Origin:"https://www.dvision.com.ua"},redirect:"error",signal:AbortSignal.timeout(15000)});
+        if(!response.ok) throw Error("CRM catalog not available");
+        catalog=await response.json();
+        if(catalog?.version!==2 || !catalog.items?.length || !catalog.items.some(i=>i.variants.some(v=>v.page)))throw Error("Publish the CRM storefront first");
+      }else if(process.env.CATALOG_SNAPSHOT){
+        catalog=JSON.parse(readFileSync(process.env.CATALOG_SNAPSHOT,"utf8"));
+      }
+      const site = await loadSite({ catalog, root: config.root, mode: config.mode, workDir: resolve(config.root, "node_modules/.cache/dvision-site") });
+      const count = writePages(site, resolve(config.root, config.build.outDir), { exactProducts: process.env.VERCEL === "1" });
       config.logger.info(`prerendered ${count} pages`);
     },
   };

@@ -17,12 +17,6 @@ export const checkoutEn = {
     soldOut: "Sold out",
   },
   suggested: { title: "Choose additional equipment", add: "Add to order" },
-  shortNames: {
-    detector: "D·Vision SDR detector",
-    "car-holder-02": "Universal mount",
-    "molle-mount": "MOLLE mount",
-    "car-antenna": "External antenna, 2\u00a0m",
-  },
   contact: {
     title: "Contact details",
     name: "First name *",

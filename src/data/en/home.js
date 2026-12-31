@@ -34,17 +34,6 @@ export const homeEn = {
   products: {
     title: "D·Vision products",
     cta: "Order",
-    items: {
-      detector: { name: "D·Vision SDR detector", badge: "Pre-order" },
-      "car-antenna": { name: "External antenna, 2\u00a0m", badge: inStock },
-      "molle-mount": { name: "Body armor mount", badge: inStock },
-      "car-holder-02": { name: "Universal car mount", badge: inStock },
-      "car-antenna-amp-5": { name: "Amplified antenna, 5\u00a0m", badge: inStock },
-      "car-antenna-amp-10": { name: "Amplified antenna, 10\u00a0m", badge: inStock },
-      "bunker-antenna": { name: "Bunker antenna, 14\u00a0m", badge: inStock },
-      "antenna-high": { name: "Antenna 2800 – 12000\u00a0MHz", badge: inStock },
-      "antenna-low": { name: "Antenna 500 – 3000\u00a0MHz", badge: inStock },
-    },
   },
   howItWorks: {
     title: ["How the", "SDR platform works"],
@@ -151,64 +140,6 @@ export const homeEn = {
   },
   faq: {
     title: "Frequently asked questions",
-    items: [
-      {
-        question: "How is D·Vision SDR different from a detector based on video receivers?",
-        answer: {
-          intro:
-            "Most classic analog detectors are built on standard video receivers with a fixed frequency grid. D·Vision SDR uses software-defined radio (SDR) technology. This gives two key technical advantages:",
-          list: [
-            "Continuous range with no blind spots: without classic video receivers in the design there are no gaps between bands, so the detector picks up even non-standard and shifted enemy frequencies.",
-            "Flexibility: support for new UAV types is added through firmware updates, with no need to change the hardware.",
-          ],
-        },
-      },
-      {
-        question: "How many scanning streams are there?",
-        answer: {
-          intro:
-            "D·Vision SDR is a single-stream SDR detector. During auto-scan the device steps through the whole range from 500 to 8700 MHz in about 9 seconds. If the operator stops on a specific channel to watch an FPV video feed in detail, scanning of the rest of the range is paused.",
-        },
-      },
-      {
-        question: "Is it true that D·Vision SDR covers a continuous range?",
-        answer: {
-          intro:
-            "Yes, that's true. Thanks to its SDR architecture, the device scans continuously within 500–8700 MHz, with no fixed channel grid and no blind spots between bands. This makes it possible to detect drones that work on non-standard, shifted or rare frequencies.",
-        },
-      },
-      {
-        question: "Why only 2 antennas?",
-        answer: {
-          intro:
-            "Thanks to the wide bandwidth and an efficient SDR module, two omnidirectional antennas are enough to cover the entire working range. The first antenna is optimized for the low and mid bands, and the second for high frequencies.",
-        },
-      },
-      {
-        question: "What frequencies do these antennas cover?",
-        answer: {
-          intro: "The stock antennas cover the detector's entire spectrum:",
-          list: ["Antenna 1 (Low Band): from 500 to 3000 MHz.", "Antenna 2 (High Band): from 3000 to 8700 MHz."],
-        },
-      },
-      {
-        question: "Can I connect external antennas?",
-        answer: {
-          intro: "Yes, D·Vision SDR supports external antennas. You can connect:",
-          list: [
-            "External car antennas (2–10 m cable): to move the reception point to the roof of the vehicle, so that its body does not shield the signal while driving.",
-            "Bunker / stationary antennas (14 m cable): to place amplified antennas on a mast or in open ground.",
-          ],
-        },
-      },
-      {
-        question: "Why is the device more affordable than similar ones?",
-        answer: {
-          intro:
-            "Thanks to an optimized SDR architecture and passive cooling (no fan or complex mechanical parts), we were able to simplify the hardware and lower the production cost without losing reliability. See the catalog for the current price.",
-        },
-      },
-    ],
   },
   footer: {
     copyright: "D·Vision SDR ™, 2026",

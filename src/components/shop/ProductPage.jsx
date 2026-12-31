@@ -5,8 +5,8 @@ import { InternalLink } from "../InternalLink.jsx";
 import { CarouselArrows, Faq, useCarousel } from "../home/HomePage.jsx";
 import { homeContent } from "../../data/home.js";
 import { productContent } from "../../data/products.js";
-import { productFaq } from "../../data/productFaq.js";
-import { cartKey, findProduct, PLACEHOLDER, productHref, shopContent } from "../../data/shop.js";
+
+import { cartKey, PLACEHOLDER, productHref, shopContent } from "../../data/shop.js";
 import { useCart } from "../../lib/cartStore.js";
 
 const count = (number, forms, language) => `${number} ${forms[new Intl.PluralRules(language).select(number)] || forms.many}`;
@@ -18,6 +18,12 @@ function useOrder() {
     has: (item) => quantities[cartKey(item)] > 0,
     toggle: (item) => {
       const key = cartKey(item);
+      try {
+        const prices=JSON.parse(sessionStorage.getItem("dvision-cart-prices")||"{}");
+        if(quantities[key]>0)delete prices[key];
+        else prices[key]={name:item.name,unitPrice:item.price};
+        sessionStorage.setItem("dvision-cart-prices",JSON.stringify(prices));
+      } catch { /* optional storage */ }
       setQuantities((current) => ({ ...current, [key]: current[key] > 0 ? 0 : 1 }));
     },
   };
@@ -155,33 +161,20 @@ function Related({ copy, items, ui, onNavigate }) {
   );
 }
 
-export function ProductPage({ id, language, onNavigate }) {
+export function ProductPage({ id, items, language, onNavigate }) {
   const copy = productContent[language] || productContent.uk;
-  const shop = shopContent[language] || shopContent.uk;
+  const shop=shopContent[language];
   const home = homeContent[language] || homeContent.uk;
-  const faq = productFaq[language] || productFaq.uk;
   const order = useOrder();
-  const item = findProduct(id, language);
-  const product = copy.items[id];
+  const item = items.find(x=>x.id===id);
+  const product = item.details;
   const title = product.title || item.name;
-  const isDetector = id === "detector";
+  const isDetector = item.category==="detector";
   const added = order.has(item);
-
-  const option = (entry) => {
-    const [optionId, name] = Array.isArray(entry) ? entry : [entry];
-    const optionItem = findProduct(optionId, language);
-    return { item: optionItem, name: name || copy.shortNames[optionId] || optionItem.name };
-  };
-  const detector = findProduct("detector", language);
-  // The accessories chosen for this product come first, then everything else that can be ordered.
-  const chosen = product.options.map(option);
-  const equipment = [...chosen, ...shop.items.filter((other) => !chosen.some((entry) => entry.item.id === other.id)).map((other) => option(other.id))].filter(
-    (entry) => entry.item.id !== id && entry.item.id !== "detector" && !entry.item.soldOut,
-  );
-  const relatedIds = [...new Set([...(product.related || []), ...copy.related, ...shop.items.map((other) => other.id)])];
-  const related = relatedIds
-    .map((otherId) => findProduct(otherId, language))
-    .filter((other) => other.id !== id && other.id !== "detector" && !other.soldOut);
+  const resolve=keys=>keys.map(k=>items.find(x=>cartKey(x)===k)).filter(x=>x&&!x.soldOut&&x.id!==id);
+  const detector=items.find(x=>x.category==="detector"&&!x.soldOut);
+  const equipment=resolve(item.accessories).filter(x=>x!==detector).map(item=>({item,name:item.shortName}));
+  const related=resolve(item.related);
 
   return (
     <main className={`product-page ${isDetector ? "is-detector" : ""}`}>
@@ -203,7 +196,7 @@ export function ProductPage({ id, language, onNavigate }) {
             <div className="product-top">
               <h1 className="ds-h2 ds-h2-left product-title">{title}</h1>
               <div className="product-hero">
-                <Gallery item={item} images={product.images || [PLACEHOLDER]} copy={copy.gallery} ui={home.ui} />
+                <Gallery key={product.images.join()} item={item} images={product.images || [PLACEHOLDER]} copy={copy.gallery} ui={home.ui} />
                 <div className="product-overview">
                   <div className="product-lead">
                     <p className="product-short">{product.short}</p>
@@ -254,10 +247,10 @@ export function ProductPage({ id, language, onNavigate }) {
             </div>
 
             <aside className="product-kit">
-              {isDetector ? null : (
+              {isDetector || !detector ? null : (
                 <KitGroup title={copy.compatible} options={[{ item: detector, name: detector.name }]} order={order} />
               )}
-              <KitGroup title={copy.equipment} options={equipment} order={order} scrolls />
+              {equipment.length>0 && <KitGroup title={copy.equipment} options={equipment} order={order} scrolls />}
             </aside>
 
             <div className="product-details">
@@ -293,34 +286,34 @@ export function ProductPage({ id, language, onNavigate }) {
             </div>
           </div>
 
-          <Related copy={copy} items={related} ui={home.ui} onNavigate={onNavigate} />
+          {related.length>0 && <Related copy={copy} items={related} ui={home.ui} onNavigate={onNavigate} />}
         </div>
       </div>
 
       {/* The FAQ section of the home page with this product's own questions. */}
       <div className="home product-faq">
-        <Faq copy={{ title: home.faq.title, items: faq[id] }} />
+        {item.faq.length>0 && <Faq copy={{ title: home.faq.title, items: item.faq }} />}
       </div>
     </main>
   );
 }
 
 /** Bar with the current order. It rests under the footer and sticks to the bottom of the screen above it. */
-export function KitBar({ id, language, onNavigate }) {
+export function KitBar({ id, items, language, onNavigate }) {
   const copy = productContent[language] || productContent.uk;
-  const shop = shopContent[language] || shopContent.uk;
+
   const [quantities] = useCart();
-  const lines = shop.items
+  const lines = items
     .map((item) => ({ item, quantity: Number(quantities[cartKey(item)]) || 0 }))
     .filter((line) => line.quantity > 0);
   if (!lines.length) return null;
 
   // The detector names the kit; without it, the product of this page, or the first one in the order.
-  const main = lines.find((line) => line.item.id === "detector") || lines.find((line) => line.item.id === id) || lines[0];
+  const main = lines.find((line) => line.item.category === "detector") || lines.find((line) => line.item.id === id) || lines[0];
   const goods = lines.reduce((sum, line) => sum + line.quantity, 0);
   const sum = (field) => lines.reduce((total, line) => total + line.quantity * line.item[field], 0);
   const accessories = goods - main.quantity;
-  const name = copy.shortNames[main.item.id] || main.item.name;
+  const name = main.item.shortName;
 
   return (
     <section className="kit-bar" aria-label={copy.kit.label}>
@@ -337,7 +330,7 @@ export function KitBar({ id, language, onNavigate }) {
         <div className="kit-bar-total">
           <p>{copy.kit.total}</p>
           <p className="kit-bar-sum">
-            <Price gross={sum("price")} net={sum("netPrice")} />
+            <Price gross={sum("price")} net={lines.every(l=>l.item.netPrice)?sum("netPrice"):0} />
           </p>
         </div>
         <InternalLink className="ds-button" href="/cart" onNavigate={onNavigate}>

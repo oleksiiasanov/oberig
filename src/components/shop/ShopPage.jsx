@@ -5,11 +5,11 @@ import { InternalLink } from "../InternalLink.jsx";
 import { HelpBanner } from "../info/HelpBanner.jsx";
 import { WHATSAPP_URL } from "../../data/content.js";
 
-export function ShopPage({ language, onNavigate }) {
+export function ShopPage({ items:products, language, onNavigate }) {
   const copy = shopContent[language] || shopContent.uk;
   const [filter, setFilter] = useState("all");
-  const filters = [{ id: "all", label: `${copy.all} (${copy.items.length})` }, ...copy.filters];
-  const items = soldOutLast(filter === "all" ? copy.items : copy.items.filter((item) => item.category === filter));
+  const filters = [{ id: "all", label: `${copy.all} (${products.length})` }, ...copy.filters];
+  const items = soldOutLast(filter === "all" ? products : products.filter((item) => item.category === filter));
 
   return (
     <main className="shop is-catalog">

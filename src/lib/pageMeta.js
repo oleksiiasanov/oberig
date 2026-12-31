@@ -2,7 +2,7 @@
 // Used by the app and by the build, which writes ready-made HTML for every page (scripts/prerender.mjs).
 import { landingContent } from "../data/content.js";
 import { seo } from "../data/seo.js";
-import { getProductIdFromPath, productHref, shopContent } from "../data/shop.js";
+import { getProductIdFromPath, productHref } from "../data/shop.js";
 import { localizePath } from "./locale.js";
 import { findManualSection, manualSections, sectionHref, sectionSummary, sectionTitle } from "./manualSections.js";
 import { DEFAULT_IMAGE, SITE_NAME, absoluteUrl, getPostIdFromPath, getSortedPosts, newsPostPath, postBreadcrumbs, postJsonLd } from "./newsMeta.js";
@@ -40,7 +40,7 @@ export function matchPage(path) {
 
 const fullTitle = (title) => (title.includes("D·Vision") ? title : `${title} | ${SITE_NAME}`);
 
-export function getPageMeta(path, language) {
+export function getPageMeta(path, language, items=[]) {
   const { page, productId, postId, section, unknown } = matchPage(path);
   const texts = seo[language];
   const base = {
@@ -69,7 +69,10 @@ export function getPageMeta(path, language) {
     };
   };
 
-  if (page === "product") return finish(texts.products[productId]);
+  if (page === "product") {
+    const item=items.find(x=>x.id===productId);
+    return finish(item?{title:item.seoTitle,description:item.seoDescription,image:absoluteUrl(item.image)}:{...texts.shop,noindex:true});
+  }
   if (page === "news-post") {
     const post = getSortedPosts(language).find((item) => item.id === postId);
     if (!post) return finish({ title: landingContent[language].news.notFoundTitle, description: texts.news.description, noindex: true });
@@ -93,10 +96,10 @@ export function getPageMeta(path, language) {
 }
 
 /** Every page of the site, without the language: the build writes each of them in Ukrainian and English. */
-export function sitePages() {
+export function sitePages(items=[]) {
   return [
     ...Object.keys(PAGES).map((path) => ({ path })),
-    ...shopContent.uk.items.map((item) => ({ path: productHref(item.id) })),
+    ...items.map((item) => ({ path: productHref(item.id) })),
     ...manualSections.map((section) => ({ path: sectionHref(section) })),
     ...getSortedPosts("uk").map((post) => ({ path: newsPostPath(post.id), lastmod: post.updated || post.date })),
   ];
