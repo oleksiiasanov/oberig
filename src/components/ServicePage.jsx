@@ -1,74 +1,59 @@
-import { CheckCircle2, XCircle } from "lucide-react";
-import { motion } from "framer-motion";
-import { FinalCTA } from "./FinalCTA.jsx";
+import { Check, Headset, X } from "lucide-react";
+import { InternalLink } from "./InternalLink.jsx";
+import { HelpBanner } from "./info/HelpBanner.jsx";
+import { PageIntro } from "./info/PageIntro.jsx";
 
-const SECTION_ICONS = {
-  check: CheckCircle2,
-  x: XCircle,
-};
+const SECTION_ICONS = { check: Check, x: X, support: Headset };
 
-function ServiceSection({ section }) {
-  const Icon = SECTION_ICONS[section.icon] || CheckCircle2;
+function ServiceCard({ section }) {
+  const Icon = SECTION_ICONS[section.icon] || Check;
 
   return (
-    <motion.article
-      className={`service-section service-section-${section.icon}`}
-      initial={{ opacity: 0, y: 22 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ type: "spring", stiffness: 90, damping: 18 }}
-    >
-      <div className="service-section-head">
+    <article className="info-card">
+      <span className={`info-card-icon ${section.icon === "x" ? "is-muted" : ""}`}>
         <Icon aria-hidden="true" />
-        <h2>{section.title}</h2>
+      </span>
+      <h2 className="info-card-title">{section.title}</h2>
+      <div className="info-card-text">
+        <p>{section.text}</p>
+        {section.listIntro ? <p>{section.listIntro}</p> : null}
+        {section.items?.length ? (
+          <ul>
+            {section.items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
-      <p>{section.text}</p>
-      {section.listIntro ? <p className="service-list-intro">{section.listIntro}</p> : null}
-      {section.items?.length ? (
-        <ul>
-          {section.items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      ) : null}
-      {section.note ? <p className="service-note">{section.note}</p> : null}
-    </motion.article>
+      {section.note ? <p className="info-note">{section.note}</p> : null}
+    </article>
   );
 }
 
 export function ServicePage({ content, onNavigate }) {
-  const { service } = content;
+  const { service, serviceRequest } = content;
 
   return (
-    <main className="service-page">
-      <section className="section service-hero">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08, type: "spring", stiffness: 90, damping: 18 }}>
-          <h1>{service.title}</h1>
-          <p className="service-lead">{service.lead}</p>
-          <div className="cta-row service-repair-cta">
-            <a
-              className="btn btn-primary"
-              href="/service-request"
-              onClick={(event) => {
-                event.preventDefault();
-                onNavigate("/service-request");
-              }}
-            >
-              <span>{service.repairAction}</span>
-            </a>
-          </div>
-        </motion.div>
-      </section>
+    <main className="shop info-page">
+      <PageIntro content={content} current={service.navLabel} title={service.title} lead={service.lead} onNavigate={onNavigate}>
+        <InternalLink className="ds-button" href="/service-request" onNavigate={onNavigate}>
+          {service.repairAction}
+        </InternalLink>
+      </PageIntro>
 
-      <section className="section service-list-section">
-        <div className="service-list">
+      <div className="shop-body">
+        <div className="info-cards">
           {service.sections.map((section) => (
-            <ServiceSection section={section} key={section.title} />
+            <ServiceCard section={section} key={section.title} />
           ))}
         </div>
-      </section>
 
-      <FinalCTA content={content} />
+        <HelpBanner title={serviceRequest.title} text={serviceRequest.lead}>
+          <InternalLink className="ds-button shop-help-button" href="/service-request" onNavigate={onNavigate}>
+            {service.repairAction}
+          </InternalLink>
+        </HelpBanner>
+      </div>
     </main>
   );
 }

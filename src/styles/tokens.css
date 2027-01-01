@@ -1,0 +1,126 @@
+/*
+ * Design tokens from the Figma design system ("Green" variables).
+ * Dark is the default theme; light is the secondary theme, switched from the header.
+ * Names follow the Figma variable paths: Green/text/primary → --text-primary.
+ */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-page: #10150f;
+  --text-primary: #f0f3e9;
+  --text-secondary: #bfc9b3;
+  --text-on-accent: #182010;
+  --text-on-badge: #182010;
+  --text-on-banner: #182010;
+  --accent-primary: #a4cc5b;
+  --accent-text: #cce68b;
+  --accent-text-end: #cce68b;
+  --border-subtle: #47533d;
+  --surface-tag: #2b2f2b;
+  --surface-subtle: #2c3823;
+  --surface-accent-subtle: #2c3823;
+  --surface-card: #222b1d;
+  --surface-product: #222b1d;
+  --surface-section: #182015;
+  --surface-badge: #f1f6e7;
+  --surface-banner: #b3db6a;
+  --controls-icon: #f4f4f4;
+  --controls-surface-inactive: #383127;
+  --controls-surface-active: #423a32;
+  --logo-badge-ink: #10150f;
+  --pattern-opacity: 1;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg-page: #fcfdf9;
+  --text-primary: #172211;
+  --text-secondary: #4c5944;
+  --text-on-accent: #182010;
+  --text-on-badge: #ffffff;
+  --text-on-banner: #182010;
+  --accent-primary: #acd464;
+  --accent-text: #5e7f2e;
+  --accent-text-end: #71923d;
+  --border-subtle: #cdd6c4;
+  --surface-tag: #eff1ec;
+  --surface-subtle: #e8efdb;
+  --surface-accent-subtle: #e6efda;
+  --surface-card: #ffffff;
+  --surface-product: #e8efdb;
+  --surface-section: #f0f4e9;
+  --surface-badge: #11160a;
+  --surface-banner: #acd464;
+  --controls-icon: #292929;
+  --controls-surface-inactive: #f0f0f0;
+  --controls-surface-active: #e4e4e4;
+  --logo-badge-ink: #172211;
+  --pattern-opacity: 0.55;
+}
+
+:root {
+  /* Spacing/*, Padding/*, Corner radius/* */
+  --space-4xs: 4px;
+  --space-3xs: 8px;
+  --space-2xs: 12px;
+  --space-xs: 16px;
+  --space-s: 24px;
+  --space-m: 32px;
+  --space-l: 48px;
+  --space-xl: 64px;
+  --pad-card: 24px;
+  --pad-gutter: 32px;
+  --pad-full: 40px;
+  --pad-container: 116px;
+  --pad-column-gutter: 110px;
+  --radius-m: 20px;
+  --radius-l: 28px;
+  --radius-card: 16px;
+  --radius-section: 40px;
+  --radius-pill: 999px;
+  --shadow-default: 0 4px 10px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 3px 30px rgba(0, 0, 0, 0.1);
+
+  /* Text sizes: phones first, larger screens below. Titles are 25-30% smaller than in Figma at the owner's request. */
+  --text-h1: 40px;
+  --text-h1-sub: 20px;
+  --text-h2: 26px;
+  --text-h3: 22px;
+  --text-block: 22px;
+  --text-title: 20px;
+  --text-sum: 24px;
+  --text-lead: 18px;
+  --text-body: 16px;
+  --text-button: 16px;
+  --text-card-name: min(15px, 4.3vw);
+  --text-tag: 10px;
+  --button-height: 52px;
+
+  --font-sans: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --page-max: 1600px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --space-s: 18px;
+    --space-m: 24px;
+    --space-l: 36px;
+    --space-xl: 48px;
+    --pad-card: 18px;
+    --pad-gutter: 24px;
+    --pad-column-gutter: 80px;
+
+    --text-h1: 44px;
+    --text-h3: 20px;
+    --text-block: 18px;
+    --text-title: 16px;
+    --text-sum: 18px;
+    --text-lead: 16px;
+    --text-body: 15px;
+    --text-button: 14px;
+    --text-card-name: 14px;
+    --button-height: 44px;
+  }
+}

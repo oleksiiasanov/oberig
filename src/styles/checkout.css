@@ -1,0 +1,842 @@
+/*
+ * Checkout page (/cart), from the Figma "Checkout" and "Order success" frames (1600px wide).
+ * Desktop values are the Figma values. Breadcrumbs come from shop.css, everything named .ds-* from site.css.
+ */
+
+.checkout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 32px 20px 64px;
+  /* "hidden" from the old styles would stop the summary from sticking. */
+  overflow: visible;
+}
+
+.checkout ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkout p {
+  margin: 0;
+}
+
+.checkout-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkout-heading h1 {
+  line-height: 1;
+  overflow-wrap: break-word;
+}
+
+.checkout-heading h1:focus {
+  outline: none;
+}
+
+.checkout-heading p {
+  color: var(--text-secondary);
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 25px;
+}
+
+.checkout-h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.checkout-panel {
+  padding: 24px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-section);
+}
+
+/* Phones: order, accessories, total, then the form. Desktop: the total moves to the right column. */
+.checkout-columns {
+  display: grid;
+  gap: 48px;
+}
+
+.checkout-columns > *,
+.checkout-form > * {
+  min-width: 0;
+}
+
+.checkout-goods,
+.checkout-form {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* ---------- Order ---------- */
+
+.checkout-order,
+.checkout-order ul,
+.checkout-suggested {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkout-order-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.checkout-order-heading p {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.checkout-item {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-section);
+}
+
+.checkout-item > img {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+
+.checkout-item-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.checkout-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 36px;
+}
+
+.checkout-item h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.checkout-item h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.checkout-item h3 a:hover {
+  text-decoration: underline;
+}
+
+.checkout-item-status {
+  color: var(--accent-text);
+  font-size: var(--text-tag);
+  font-weight: 700;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.checkout-item-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+}
+
+.checkout-item-price {
+  color: var(--text-primary);
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 28px;
+  white-space: nowrap;
+}
+
+/* A 40px touch target around the 20px Figma icon. */
+.checkout-item-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.checkout-item-remove:hover {
+  opacity: 0.7;
+}
+
+.checkout-quantity {
+  display: flex;
+  width: 120px;
+  height: 40px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+}
+
+.checkout-quantity > * {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: center;
+}
+
+.checkout-quantity button {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+  cursor: pointer;
+}
+
+.checkout-quantity button:disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+/* 16px on phones: iOS zooms the whole page into a field with smaller text. */
+.checkout-quantity input {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.checkout-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+  line-height: 22px;
+}
+
+/* ---------- Suggested equipment ---------- */
+
+.checkout-suggested ul {
+  display: grid;
+  gap: 16px 24px;
+}
+
+.checkout-suggested li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-section);
+}
+
+.checkout-suggested img {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+}
+
+/* Below this width the Figma sizes leave no room for the price next to the button. */
+@media (min-width: 360px) {
+  .checkout-suggested li {
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .checkout-suggested img {
+    width: 72px;
+    height: 72px;
+  }
+}
+
+.checkout-suggested-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.checkout-suggested h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+}
+
+.checkout-suggested p {
+  color: var(--text-primary);
+}
+
+.checkout-suggested button {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  padding: 16px;
+  border: 0;
+  background: var(--accent-primary);
+  cursor: pointer;
+}
+
+.checkout-suggested button:hover {
+  filter: brightness(1.08);
+}
+
+/* ---------- Summary ---------- */
+
+.checkout-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.checkout-summary-heading,
+.checkout-summary li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.checkout-summary-heading h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-sum);
+  font-weight: 800;
+  line-height: 34px;
+  text-transform: uppercase;
+}
+
+.checkout-summary-heading p {
+  color: var(--text-secondary);
+}
+
+.checkout-summary ul {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkout-summary li {
+  align-items: flex-start;
+  color: var(--text-primary);
+}
+
+.checkout-summary li > span {
+  flex: 1;
+  min-width: 0;
+}
+
+/* A 40px touch area around an 18px icon; the margins keep the rows as low as the text. */
+.checkout-summary-remove {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: -11px -11px -11px -15px;
+  padding: 11px;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.checkout-summary-remove:hover {
+  color: var(--accent-text);
+}
+
+.checkout-summary li strong {
+  flex: none;
+  text-align: right;
+  font-weight: 700;
+}
+
+.checkout-total {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.checkout-total-sum {
+  color: var(--text-primary);
+  font-size: var(--text-sum);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+/* ---------- Form ---------- */
+
+.checkout-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.checkout-required {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.checkout-fields {
+  display: grid;
+  gap: 16px 24px;
+  align-items: start;
+}
+
+.checkout-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+/* 16px text on phones keeps iOS from zooming into the field; Figma's 14px from 700px up. */
+.checkout-input {
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  background: var(--surface-section);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.checkout-input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.checkout-input:focus {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -1px;
+}
+
+.checkout-input[aria-invalid="true"] {
+  border-color: var(--checkout-error);
+}
+
+textarea.checkout-input {
+  display: block;
+  height: 120px;
+  padding: 16px;
+  resize: vertical;
+}
+
+.checkout {
+  --checkout-error: #ff9b8a;
+}
+
+:root[data-theme="light"] .checkout {
+  --checkout-error: #b3261e;
+}
+
+.checkout-error {
+  color: var(--checkout-error);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.checkout-terms {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkout-terms ul {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-left: 22.5px;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 21px;
+  list-style: disc;
+}
+
+.checkout-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkout-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.checkout-check input {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.checkout-check input[type="radio"] {
+  border-radius: 50%;
+}
+
+.checkout-check input:checked {
+  border-color: var(--accent-text);
+  background: var(--accent-text);
+}
+
+.checkout-check input:checked::after {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  width: 6px;
+  height: 11px;
+  border: solid var(--bg-page);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  content: "";
+}
+
+.checkout-vat,
+.checkout-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.checkout-notice {
+  border-color: var(--accent-primary);
+}
+
+.checkout-notice strong {
+  color: var(--text-primary);
+}
+
+.checkout-notice .ds-button {
+  height: auto;
+  min-height: var(--button-height);
+  padding: 12px 24px;
+  white-space: normal;
+}
+
+.checkout .ds-button {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.checkout .ds-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+
+.checkout .checkout-submit {
+  width: 100%;
+  max-width: 320px;
+  padding: 0 16px;
+}
+
+/* The invisible bot check must not add an empty gap above the button. */
+.checkout-challenges {
+  margin-bottom: -48px;
+}
+
+/* ---------- Order sent ---------- */
+
+.checkout-survey {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 840px;
+}
+
+.checkout-survey fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checkout-survey legend {
+  margin-bottom: 16px;
+  padding: 0;
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 22px;
+}
+
+/* Figma: the pop-up always uses the colours of the other theme, over the same dark backdrop. */
+.checkout-dialog {
+  --text-primary: #172211;
+  --text-secondary: #4c5944;
+  --accent-primary: #acd464;
+  --surface-section: #f0f4e9;
+  width: 560px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--surface-section);
+  box-shadow: 0 16px 32px -8px #182010;
+  color: var(--text-primary);
+}
+
+:root[data-theme="light"] .checkout-dialog {
+  --text-primary: #f0f3e9;
+  --text-secondary: #bfc9b3;
+  --accent-primary: #a4cc5b;
+  --surface-section: #182015;
+}
+
+.checkout-dialog::backdrop {
+  background: rgb(16 21 15 / 60%);
+}
+
+.checkout-dialog-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 40px 24px;
+  text-align: center;
+}
+
+.checkout-dialog-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--accent-primary);
+}
+
+.checkout-dialog-mark .design-svg {
+  width: 20px;
+  height: 20px;
+}
+
+.checkout-dialog h2 {
+  margin: 0;
+  font-size: min(32px, 7.4vw);
+  font-weight: 800;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.checkout-dialog p {
+  max-width: 440px;
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.checkout .checkout-dialog-ok {
+  align-self: stretch;
+  border: 1px solid var(--text-primary);
+  background: none;
+  color: var(--text-primary);
+}
+
+.checkout-dialog-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+@media (min-width: 700px) {
+  .checkout-quantity input {
+    font-size: 14px;
+  }
+
+  .checkout-item {
+    align-items: center;
+    gap: 24px;
+    padding: 20px;
+  }
+
+  .checkout-item > img {
+    width: 92px;
+    height: 92px;
+  }
+
+  .checkout-item-remove {
+    top: 15.6px;
+    right: 14px;
+  }
+
+  .checkout-suggested ul,
+  .checkout-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .checkout-input {
+    font-size: 14px;
+  }
+
+  textarea.checkout-input {
+    font-size: 14px;
+  }
+
+  .checkout-dialog-body {
+    padding: 40px;
+  }
+}
+
+/* Short states (empty order, order sent) keep the footer at the bottom: 65px header, 112px footer. */
+@media (min-width: 768px) {
+  .checkout-panel {
+    padding: 20px;
+  }
+
+  .checkout-columns,
+  .checkout-goods,
+  .checkout-form {
+    gap: 36px;
+  }
+
+  .checkout-contact {
+    gap: 24px;
+  }
+
+  .checkout-item-content {
+    gap: 16px;
+  }
+
+  .checkout-suggested button {
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+  }
+
+  .checkout-input {
+    height: 48px;
+  }
+
+  .checkout-challenges {
+    margin-bottom: -36px;
+  }
+
+  .checkout-dialog h2 {
+    font-size: 24px;
+  }
+}
+
+@media (min-width: 900px) {
+  .checkout {
+    min-height: calc(100vh - 149px);
+  }
+}
+
+@media (min-width: 1040px) {
+  /* Name, surname and phone on one row, so the form keeps its Figma height. */
+  .checkout-person {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .checkout {
+    gap: 36px;
+    padding: 36px 20px 72px;
+  }
+
+  .checkout-columns {
+    grid-template-columns: minmax(0, 840fr) minmax(320px, 400fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .checkout-summary {
+    position: sticky;
+    /* CartPage.jsx measures both: level with the order terms at the end of the page. */
+    top: var(--summary-top, 89px);
+    /* Level with the first product: the height of the "Ваше замовлення" line and its gap. */
+    margin-top: calc(var(--text-title) * 1.4 + 16px);
+    margin-bottom: var(--summary-stop, 0px);
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+  }
+
+  .checkout-form {
+    grid-column: 1;
+  }
+}

@@ -23,13 +23,17 @@ function sandbox() {
   const book={getSheets:()=>[sheet],getUrl:()=> 'https://sheets.test/synthetic'};
   const fakeCrm={resolve:()=>({ok:false,code:'pending'}),pending:()=>({ok:true,keys:[]}),inspect:q=>({ok:true,rows:q.keys.map(key=>({key,state:'MISSING'}))}),ack:()=>({ok:true}),conflict:()=>({ok:true})};
   const context=vm.createContext({console:{error(){},log(value){logs.push(JSON.parse(value));}},Date,Math,JSON,Object,Array,Set,Number,String,Error,
-    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v)})},
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props.get(k),setProperty:(k,v)=>props.set(k,v),setProperties:(values,clear)=>{assert.equal(clear,false);for(const [k,v] of Object.entries(values))props.set(k,v);}})},
     LockService:{getScriptLock:()=>({waitLock(){assert.equal(locked,false);locked=true;},releaseLock(){locked=false;}})},
     SpreadsheetApp:{openById:()=>book,DataValidationCriteria:{VALUE_IN_LIST:'VALUE_IN_LIST'}},
     ScriptApp:{getProjectTriggers:()=>triggers.slice(),deleteTrigger:t=>triggers.splice(triggers.indexOf(t),1),newTrigger(name){return {timeBased(){return this;},after(){return this;},everyMinutes(n){assert.equal(n,15);return this;},create(){const t={getHandlerFunction:()=>name,getUniqueId:()=>String(triggers.length)};triggers.push(t);return t;}};}},
     Utilities:{Charset:{UTF_8:'UTF-8'},formatDate(d,tz){const p=new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);return p;},computeHmacSha256Signature:(message,key,charset)=>{assert.equal(charset,'UTF-8','Apps Script must explicitly encode HMAC input as UTF-8');return [...createHmac('sha256',key).update(message,'utf8').digest()];}},
     ContentService:{MimeType:{JSON:'json'},createTextOutput:text=>({text,setMimeType(){return this;}})},
     UrlFetchApp:{fetch(url,opts){assert.equal(locked,false,'never hold a sheet lock over remote calls');
+      if(url==='https://api.dvision.com.ua/catalog'){
+        assert.equal(opts.method,'get');assert.equal(opts.followRedirects,false);
+        return {getResponseCode:()=>fakeCrm.catalog?200:503,getContentText:()=>JSON.stringify(fakeCrm.catalog)};
+      }
       if(url.includes('siteverify'))return {getResponseCode:()=>200,getContentText:()=>JSON.stringify({success:true,hostname:'dvision.com.ua',action:'checkout'})};
       assert.equal(opts.contentType,'text/plain; charset=utf-8');
       const envelope=JSON.parse(opts.payload),q=JSON.parse(envelope.body);requests.push(q);
@@ -56,6 +60,8 @@ test('Ukrainian names and emoji survive authenticated Google-to-CRM reconciliati
 
 test('direct mapping preserves all historical cells, appends hidden metadata and leaves business status blank',()=>{
   const s=sandbox(),o=order(),before=JSON.stringify(s.rows[1]);
+  s.fakeCrm.catalog={version:2,items:[['bunker-antenna','Виносна антена для бліндажа, 14м',14],['car-antenna','Виносна антена для авто, 2м'],['molle-mount','Кріплення на бронежилет']].map(([id,name,cableLengthM])=>({id,content:{uk:{name}},variants:[{cableLengthM}]}))};
+  s.context.refreshDirectProductNames();
   const result=s.context.directWrite(o,true);
   assert.equal(result.created,true);assert.equal(JSON.stringify(s.rows[1]),before);
   assert.equal(s.col('clientOrderId'),38);
@@ -226,4 +232,42 @@ test('visible VAT column shows a request before review and then the CRM decision
   s.context.directNumber(o.clientOrderId,'OMS-403',o,state({vat:'Без ПДВ — погоджено'}));
   assert.equal(s.value(o.clientOrderId,'ПДВ'),'Без ПДВ — погоджено');
   assert.equal(s.value(o.clientOrderId,'Сума замовлення'),o.total);
+});
+
+test('Orders and notifications use CRM labels for both current and redesigned products, without trusting browser names',()=>{
+  const s=sandbox();
+  s.props.set('NOTIFY_EMAILS','test@example.invalid');
+  const holder={id:'car-holder-02',content:{uk:{name:'Універсальний тримач для авто'}},variants:[{}]};
+  const antenna={id:'wire',content:{uk:{name:'Кабель'}},variants:[{cableLengthM:5},{cableLengthM:10,page:{uk:{name:'Посилений кабель, 10 м'}}}]};
+  s.fakeCrm.catalog={version:2,items:[holder,antenna]};
+  s.context.reconcileDirectOrders();
+  const o=order({items:[{id:holder.id,name:'Untrusted',quantity:2,unitPrice:600},
+    ...[5,10].map(cableLengthM=>({id:'wire',cableLengthM,quantity:1,unitPrice:100}))],total:1400});
+  const result=JSON.parse(s.context.directPost(o).text);
+  assert.equal(result.ok,true);
+  const expected='Універсальний тримач для авто x2\nКабель, 5 м x1\nПосилений кабель, 10 м x1';
+  assert.equal(s.value(o.clientOrderId,'Додаткове обладнання'),expected);
+  assert.match(s.mail[0].body,/Універсальний тримач для авто × 2/);
+  assert.match(s.mail[0].body,/Посилений кабель, 10 м × 1/);
+  assert.ok(!s.value(o.clientOrderId,'_crm_payload').includes('тримач'));
+  holder.variants[0].page={uk:{name:'Нова назва'}};
+  s.context.refreshDirectProductNames();
+  assert.equal(s.context.directWrite(o,true).created,false);
+  assert.equal(s.value(o.clientOrderId,'Додаткове обладнання'),expected);
+  s.fakeCrm.catalog=null;
+  assert.throws(()=>s.context.refreshDirectProductNames(),/catalog_unavailable/);
+  const recovered={...o,clientOrderId:randomUUID()};
+  s.fakeCrm.resolve=()=>({ok:true,number:'OMS-903',payload:recovered});
+  assert.equal(s.context.syncDirectOrder(recovered.clientOrderId).ok,true);
+  assert.match(s.value(recovered.clientOrderId,'Додаткове обладнання'),/^Нова назва x2/);
+});
+
+test('catalog labels cannot become spreadsheet formulas, failed refresh does not block capture',()=>{
+  const s=sandbox(),o=order({items:[{id:'new-product',quantity:1,unitPrice:500}],total:500});
+  s.fakeCrm.catalog={version:2,items:[{id:'new-product',content:{uk:{name:'=1+1'}},variants:[{}]}]};
+  s.context.refreshDirectProductNames();
+  s.fakeCrm.catalog={version:2,items:[]};
+  s.context.reconcileDirectOrders();
+  s.context.directWrite(o,true);
+  assert.equal(s.value(o.clientOrderId,'Додаткове обладнання'),"'=1+1 x1");
 });

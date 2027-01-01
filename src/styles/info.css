@@ -1,0 +1,750 @@
+/*
+ * Information pages without a Figma frame: /service, /payment-and-delivery, /news and news posts.
+ * Built from the design system: page width, breadcrumbs, heading and help banner come from shop.css,
+ * card shape and colours match .product-card, everything named .ds-* comes from site.css.
+ */
+
+/* Short pages (one news post) keep the footer at the bottom: 65px header, 84px footer. */
+@media (min-width: 900px) {
+  .shop.info-page {
+    min-height: calc(100vh - 149px);
+  }
+}
+
+.info-heading h1 {
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+
+.info-heading p {
+  max-width: 760px;
+}
+
+.info-heading .ds-button {
+  margin-top: 24px;
+}
+
+/* Long button labels wrap on narrow phones instead of running off the screen. */
+.info-page .ds-button {
+  height: auto;
+  min-height: var(--button-height);
+  padding: 12px 24px;
+  text-align: center;
+  white-space: normal;
+}
+
+/* ---------- Cards (service) ---------- */
+
+.info-cards {
+  display: grid;
+  gap: 20px;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+  padding: 32px 24px;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+}
+
+.info-card-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px 0 8px 0;
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+}
+
+.info-card-icon.is-muted {
+  background: var(--surface-badge);
+  color: var(--text-on-badge);
+}
+
+.info-card-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.info-card-title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: min(var(--text-block), 6vw);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-transform: uppercase;
+}
+
+.info-card-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.info-card-text p {
+  margin: 0;
+}
+
+.info-card-text ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.info-card-text li::marker,
+.news-post-body li::marker {
+  color: var(--accent-text);
+}
+
+.info-note {
+  margin: 0;
+  padding: 16px 20px;
+  border-left: 3px solid var(--accent-primary);
+  background: var(--bg-page);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.info-note strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* ---------- Sections with label and text rows (payment and delivery) ---------- */
+
+.info-sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.info-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-s);
+  padding: 32px 24px;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+}
+
+.info-section-body {
+  display: grid;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.info-rows {
+  display: grid;
+  margin: 0;
+}
+
+.info-rows > div {
+  display: grid;
+  gap: 8px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.info-rows > div:last-child {
+  padding-bottom: 0;
+}
+
+.info-rows dt {
+  color: var(--accent-text);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.info-rows dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+/* ---------- News: cards ---------- */
+
+.news-meta {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.news-pinned {
+  display: grid;
+  gap: 20px;
+}
+
+.news-card-button,
+.news-roadmap-card {
+  color: var(--text-primary);
+  text-decoration: none;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+}
+
+.news-card-button {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  height: 100%;
+  overflow: hidden;
+}
+
+.news-pinned-media {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.news-pinned-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.news-pinned-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+  padding: 32px 24px;
+}
+
+.news-pinned-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.news-pin {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--accent-text);
+}
+
+.news-card-button p,
+.news-roadmap-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+.news-read-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--accent-text);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.98px;
+  text-transform: uppercase;
+}
+
+.news-read-more svg {
+  width: 18px;
+  height: 18px;
+  transition: transform 160ms ease;
+}
+
+.news-card-button:hover .news-read-more svg,
+.news-roadmap-card:hover .news-read-more svg {
+  transform: translateX(4px);
+}
+
+/* ---------- News: list of updates by date ---------- */
+
+.news-roadmap {
+  display: grid;
+  gap: var(--space-m);
+  scroll-margin-top: 96px;
+}
+
+.news-roadmap-track {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.news-roadmap-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 16px;
+  padding-bottom: 20px;
+}
+
+.news-roadmap-item:last-child {
+  padding-bottom: 0;
+}
+
+/* Line between the dots: from this dot down to the next one. */
+.news-roadmap-item:not(:last-child)::before {
+  position: absolute;
+  top: 40px;
+  bottom: -40px;
+  left: 7px;
+  width: 2px;
+  background: var(--border-subtle);
+  content: "";
+}
+
+.news-roadmap-date {
+  display: none;
+}
+
+.news-roadmap-dot {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  margin-top: 34px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+}
+
+.news-roadmap-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+  padding: 32px 24px;
+}
+
+.news-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.news-page-step,
+.news-page-number {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 100px;
+  background: var(--surface-tag);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.news-page-step svg {
+  width: 20px;
+  height: 20px;
+}
+
+.news-page-step:hover:not(:disabled),
+.news-page-number:hover {
+  background: var(--surface-subtle);
+}
+
+.news-page-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.news-page-number.is-active {
+  background: var(--accent-primary);
+  color: var(--text-on-accent);
+  font-weight: 700;
+}
+
+/* ---------- News post ---------- */
+
+.shop.news-post-page {
+  max-width: 888px;
+}
+
+.news-post {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.news-post-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+}
+
+.news-post-body {
+  display: grid;
+  gap: 20px;
+  color: var(--text-primary);
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.news-post-body > * {
+  min-width: 0;
+}
+
+.news-post-body p {
+  margin: 0;
+}
+
+.news-post-body ul {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.news-post-body ul ul {
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.news-post-body a {
+  color: var(--accent-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.news-post-body a:hover {
+  color: var(--text-primary);
+}
+
+.news-post-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+}
+
+/* YouTube Shorts are vertical */
+.news-post-video.is-vertical {
+  width: min(100%, 360px);
+  aspect-ratio: 9 / 16;
+}
+
+.news-post-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Uploaded files keep their own shape (vertical phone videos included), capped to the screen height */
+.news-post-video.is-file {
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+}
+
+.news-post-video.is-file video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 80vh;
+}
+
+.news-more {
+  display: grid;
+  gap: var(--space-s);
+}
+
+.news-more-list {
+  display: grid;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Repair request form: the controls come from checkout.css ---------- */
+
+.repair-page {
+  --checkout-error: #ff9b8a;
+}
+
+:root[data-theme="light"] .repair-page {
+  --checkout-error: #b3261e;
+}
+
+.repair-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-l);
+}
+
+.repair-groups {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.repair-group,
+.repair-send {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+}
+
+.repair-required {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+
+.repair-terms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  min-width: 0;
+  padding: 32px 24px;
+  border-radius: var(--radius-card) 0 var(--radius-card) 0;
+  background: var(--surface-product);
+}
+
+.repair-terms h3 {
+  margin: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.repair-terms .info-card-text {
+  font-size: 15px;
+}
+
+.repair-send .checkout-error {
+  margin: 0;
+}
+
+.repair-page button.ds-button {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.repair-page button.ds-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+
+.repair-success p {
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: 1.4;
+}
+
+/* The open city list is drawn by the browser. Chrome and Edge 135+ let the page style it;
+   other browsers show their own list in the colours of the theme. */
+@supports (appearance: base-select) {
+  .repair-page select,
+  .repair-page select::picker(select) {
+    appearance: base-select;
+  }
+
+  .repair-page select {
+    display: flex;
+    align-items: center;
+  }
+
+  /* Always opens downwards; when space below is short, the list gets shorter and scrolls. */
+  .repair-page select::picker(select) {
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: none;
+    max-height: min(320px, calc(100% - 12px));
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  .repair-page select::picker-icon {
+    margin-left: auto;
+    color: var(--text-secondary);
+  }
+
+  .repair-page select option {
+    padding: 10px 12px;
+  }
+
+  .repair-page select option::checkmark {
+    display: none;
+  }
+
+  .repair-page select option:hover,
+  .repair-page select option:focus-visible {
+    outline: none;
+    background: var(--surface-subtle);
+  }
+
+  .repair-page select option:checked:not(:disabled) {
+    background: var(--accent-primary);
+    color: var(--text-on-accent);
+    font-weight: 700;
+  }
+
+  .repair-page select option:disabled {
+    color: var(--text-secondary);
+  }
+}
+
+/* ---------- Wider screens ---------- */
+
+@media (min-width: 768px) {
+  .info-card,
+  .info-section,
+  .news-roadmap-card {
+    padding: 24px;
+  }
+
+  .info-rows > div {
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: var(--space-s);
+  }
+
+  .info-rows > div:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .news-pinned {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* One pinned post: a full-width card with the image beside the text */
+  .news-pinned.is-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .news-pinned.is-single .news-card-button {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .news-pinned.is-single .news-pinned-media {
+    min-height: 100%;
+  }
+
+  .news-pinned.is-single .news-pinned-body {
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .news-roadmap-item {
+    grid-template-columns: 150px 16px minmax(0, 1fr);
+    column-gap: 20px;
+  }
+
+  .news-roadmap-date {
+    display: block;
+    margin-top: 24px;
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+  }
+
+  .news-roadmap-dot {
+    margin-top: 26px;
+  }
+
+  /* date column (150px) + gap (20px) + half the dot column, minus half the line */
+  .news-roadmap-item:not(:last-child)::before {
+    left: 177px;
+  }
+
+  .news-roadmap-card .news-meta {
+    display: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  .info-page .ds-button {
+    padding: 0 24px;
+    white-space: nowrap;
+  }
+
+  .info-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-m);
+  }
+
+  /* The odd card at the end takes the full row. */
+  .info-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
+  .info-sections,
+  .news-pinned {
+    gap: var(--space-m);
+  }
+
+  /* Same columns as the checkout page. */
+  .repair-form {
+    grid-template-columns: minmax(0, 840fr) minmax(320px, 400fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .repair-terms {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: start;
+    padding: 24px;
+  }
+
+  .repair-send {
+    grid-column: 1;
+  }
+
+  .info-section {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: var(--space-l);
+    padding: 28px 24px;
+  }
+
+  .news-pinned.is-single .news-pinned-body {
+    padding: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-read-more svg {
+    transition: none;
+  }
+}
+
+/* The light theme's green text is too faint on the green cards, so these use the main text colour. */
+:root[data-theme="light"] .info-rows dt,
+:root[data-theme="light"] .news-read-more {
+  color: var(--text-primary);
+}

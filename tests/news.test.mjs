@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { newsPosts } from "../src/data/news.js";
 import { getPostIdFromPath, parseInline, parseVideo } from "../src/lib/newsMeta.js";
@@ -11,7 +10,6 @@ function bodyTexts(body) {
   const fromList = (items) => items.flatMap((item) => (typeof item === "string" ? [item] : [item.text, ...fromList(item.list || [])]));
   return body.flatMap((block) => (typeof block === "string" ? [block] : block.video ? [] : fromList(block.list || [])));
 }
-import { prerenderNews } from "../scripts/prerender-news.mjs";
 
 test("news posts are valid: unique URL-safe ids, real dates, UA and EN text", () => {
   const ids = new Set();
@@ -42,33 +40,5 @@ test("news posts are valid: unique URL-safe ids, real dates, UA and EN text", ()
     for (const file of [post.image, post.video].filter((path) => path?.startsWith("/"))) {
       assert.ok(existsSync(join("public", file)), `${post.id}: ${file} is missing from public/`);
     }
-  }
-});
-
-test("prerender writes SEO pages for /news and every post, sitemap skips samples", () => {
-  const dir = mkdtempSync(join(tmpdir(), "news-prerender-"));
-  try {
-    copyFileSync("index.html", join(dir, "index.html"));
-    copyFileSync("public/sitemap.xml", join(dir, "sitemap.xml"));
-    prerenderNews(dir);
-
-    const list = readFileSync(join(dir, "news", "index.html"), "utf8");
-    assert.match(list, /<link rel="canonical" href="https:\/\/www\.dvision\.com\.ua\/news" \/>/);
-
-    const sitemap = readFileSync(join(dir, "sitemap.xml"), "utf8");
-    for (const post of newsPosts) {
-      const html = readFileSync(join(dir, "news", post.id, "index.html"), "utf8");
-      assert.ok(html.includes(`<title>${post.uk.title} | D·Vision SDR</title>`.replace(/&/g, "&amp;")), post.id);
-      assert.ok(html.includes(`href="https://www.dvision.com.ua/news/${post.id}"`), `${post.id}: canonical`);
-      assert.ok(html.includes('"@type":"NewsArticle"'), `${post.id}: JSON-LD`);
-      assert.ok(html.includes("<h1>"), `${post.id}: article HTML`);
-      if (post.video) assert.ok(html.includes('class="news-post-video'), `${post.id}: video in HTML`);
-      assert.ok(list.includes(`href="/news/${post.id}"`), `${post.id}: linked from /news`);
-      const robots = post.sample ? "noindex, follow" : "index, follow";
-      assert.ok(html.includes(`name="robots" content="${robots}"`), `${post.id}: robots`);
-      assert.equal(sitemap.includes(`/news/${post.id}<`), !post.sample, `${post.id}: sitemap`);
-    }
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
   }
 });

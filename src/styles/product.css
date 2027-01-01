@@ -1,0 +1,713 @@
+/*
+ * Product page (/shop/<id>), from the Figma "PDP" frames (1600px wide). Sizes are smaller than in Figma at the owner's request.
+ * Breadcrumbs come from shop.css, product cards and the FAQ from home.css, everything named .ds-* from site.css.
+ */
+
+.product-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 32px 20px 0;
+}
+
+.product-sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+/* On phones the accessories follow the order button; on desktop they form the right column. */
+.product-layout {
+  display: grid;
+  gap: var(--space-l);
+}
+
+.product-layout > * {
+  min-width: 0;
+}
+
+.product-top,
+.product-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.product-details {
+  gap: var(--space-l);
+}
+
+.product-title {
+  line-height: 1.1;
+  overflow-wrap: break-word;
+}
+
+.product-hero {
+  display: grid;
+  align-items: start;
+  gap: var(--space-m);
+}
+
+/* ---------- Gallery ---------- */
+
+.product-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.product-photo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  padding: 16px;
+  border-radius: 0 var(--radius-card) 0 var(--radius-card);
+  background: #ffffff;
+}
+
+.product-photo.has-controls {
+  border: 1px solid var(--border-subtle);
+  padding: 15px 15px 9px;
+}
+
+.product-photo-frame {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 1224 / 1188;
+}
+
+/* On the square photo the tag mirrors its card shape and matches the SDR badge of the logo: sharp in the photo's corner. */
+.product-photo-frame .ds-badge {
+  border-radius: 0 10px;
+}
+
+.product-photo-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.product-photo-frame img.is-placeholder {
+  object-fit: cover;
+}
+
+.product-photo-frame .product-photo-backdrop {
+  object-fit: cover;
+  filter: blur(14px);
+  transform: scale(1.1);
+}
+
+.product-photo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 440px;
+}
+
+/* The photo card is white in both themes, so its text and arrows keep the light colours. */
+.product-photo-controls {
+  --controls-surface-active: #e4e4e4;
+  --controls-surface-inactive: #f0f0f0;
+  --controls-icon: #172211;
+}
+
+.product-photo-controls p {
+  margin: 0;
+  color: #4c5944;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.product-photo-controls .ds-carousel-arrows {
+  gap: 10px;
+}
+
+/* About 30% smaller than the arrows of the page carousels, to leave the room to the photo. */
+.product-photo-controls .ds-arrow {
+  width: 40px;
+  height: 40px;
+  padding: 11px;
+}
+
+.product-photo-controls .ds-arrow .design-svg {
+  width: 18px;
+  height: 18px;
+}
+
+.product-thumbs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.product-thumbs button {
+  display: grid;
+  place-items: center;
+  height: 120px;
+  padding: 0;
+  border: 2px solid transparent;
+  background: var(--surface-section);
+  background-clip: border-box;
+  cursor: pointer;
+}
+
+.product-thumbs button[aria-pressed="true"] {
+  border-color: var(--accent-primary);
+  background: var(--surface-product);
+}
+
+.product-thumbs img {
+  width: 76px;
+  height: 76px;
+  object-fit: cover;
+}
+
+/* Four photos stay in one row. */
+.product-thumbs:has(> :nth-child(4)) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.product-thumbs:has(> :nth-child(4)) img {
+  width: min(76px, 100%);
+}
+
+/* ---------- Overview ---------- */
+
+.product-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.product-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.product-short,
+.product-model,
+.product-price {
+  margin: 0;
+}
+
+.product-short {
+  color: var(--text-primary);
+  font-size: var(--text-lead);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.product-model {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.product-key-specs,
+.product-price {
+  padding-top: 24px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.product-key-specs {
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.product-key-specs h2 {
+  margin: 0 0 16px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.product-key-specs dl {
+  margin: 0;
+  line-height: 20px;
+}
+
+.product-key-specs dt,
+.product-key-specs dd {
+  display: inline;
+  margin: 0;
+}
+
+.product-key-specs dd {
+  margin-left: 4px;
+  font-weight: 700;
+}
+
+.product-price {
+  color: var(--text-primary);
+  font-size: var(--text-sum);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.product-order {
+  gap: clamp(8px, 5vw, 20px);
+  width: 100%;
+  padding: 0 16px;
+  font-size: clamp(13px, 4.3vw, var(--text-button));
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.product-order.is-added {
+  border: 1px solid var(--accent-text);
+  background: none;
+  color: var(--accent-text);
+}
+
+.product-order .design-svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.product-order:disabled {
+  background: var(--surface-tag);
+  color: var(--text-secondary);
+  cursor: default;
+  filter: none;
+}
+
+/* ---------- Accessories ---------- */
+
+.product-kit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.kit-group h2 {
+  margin: 0 0 16px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  text-transform: uppercase;
+}
+
+.kit-group ul {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The whole list of equipment scrolls inside its own box, with four to five products in view. */
+.kit-group .kit-scroll {
+  overflow-y: auto;
+  max-height: 560px;
+  padding-right: 10px;
+  scrollbar-color: var(--border-subtle) transparent;
+  scrollbar-width: thin;
+}
+
+.kit-scroll .kit-option:focus-visible {
+  outline-offset: -3px;
+}
+
+.kit-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 118px;
+  padding: 16px;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kit-option:hover {
+  border-color: var(--accent-primary);
+}
+
+.kit-option[aria-pressed="true"] {
+  border-color: var(--accent-primary);
+  box-shadow: inset 0 0 0 1px var(--accent-primary);
+}
+
+.kit-option > img {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+}
+
+.kit-option-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.kit-option-status {
+  color: var(--accent-text);
+  font-size: var(--text-tag);
+  text-transform: uppercase;
+}
+
+.kit-option-name {
+  font-size: var(--text-card-name);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.kit-option-price {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.kit-option-check {
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  padding: 10px;
+  border-radius: 0 0 0 16px;
+  background: var(--accent-primary);
+}
+
+.kit-option-check .design-svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------- Description, specifications, lists ---------- */
+
+.product-details h2 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--text-h3);
+  font-weight: 800;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.product-description {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.product-description p,
+.product-list ul {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-body);
+  line-height: 22px;
+}
+
+.product-specs dl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+
+.product-specs dl > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 15px;
+  line-height: 21px;
+}
+
+.product-specs dt {
+  color: var(--text-secondary);
+  text-transform: uppercase;
+}
+
+.is-detector .product-specs dt {
+  text-transform: none;
+}
+
+.product-specs dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.product-list ul {
+  margin-top: 24px;
+  padding-left: 24px;
+}
+
+.is-detector .product-list ul {
+  padding-left: 14px;
+}
+
+/* ---------- Related products, FAQ ---------- */
+
+.product-related {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+}
+
+.product-related-heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.product-related-heading .ds-carousel-arrows {
+  flex: none;
+  justify-content: flex-start;
+  gap: var(--space-xs);
+}
+
+/* ---------- Order bar ---------- */
+
+.kit-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  background: var(--surface-card);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.kit-bar-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px 12px;
+  /* "Your kit", "Total" and the price share one line. */
+  align-items: baseline;
+  max-width: 1328px;
+  margin: 0 auto;
+  padding: 10px 20px;
+}
+
+.kit-bar p {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.kit-bar-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+/* Phones: the item names are left out to keep the bar low; the cart page lists them. */
+.kit-bar-summary p:not(.kit-bar-title) {
+  display: none;
+}
+
+.kit-bar .kit-bar-title,
+.kit-bar-total p {
+  color: var(--text-secondary);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.kit-bar-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.kit-bar-total .kit-bar-sum {
+  color: var(--accent-text);
+  font-size: 16px;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.kit-bar-sum .ds-price {
+  gap: 2px;
+}
+
+.kit-bar .ds-button {
+  grid-column: 1 / -1;
+  align-self: center;
+  height: 44px;
+  padding: 0 16px;
+}
+
+@media (min-width: 700px) {
+  .product-hero {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-specs dl > div {
+    flex-direction: row;
+    gap: 32px;
+    min-height: 46px;
+    padding: 12px 0 11px;
+  }
+
+  .product-specs dt {
+    flex: none;
+    width: 36%;
+  }
+
+  .product-specs dd {
+    flex: 1;
+  }
+
+  .product-related-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .product-related-heading .ds-carousel-arrows {
+    gap: var(--space-s);
+  }
+
+  .kit-bar p {
+    font-size: 13px;
+  }
+
+  .kit-bar-summary p:not(.kit-bar-title) {
+    display: block;
+  }
+
+  .kit-bar-inner {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 32px;
+  }
+
+  .kit-bar .ds-button {
+    grid-column: auto;
+    padding: 0 32px;
+  }
+}
+
+@media (min-width: 768px) {
+  .product-photo-controls .ds-arrow {
+    width: 31px;
+    height: 31px;
+    padding: 8px;
+  }
+
+  .product-photo-controls .ds-arrow .design-svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .product-thumbs button {
+    height: 92px;
+  }
+
+  .product-thumbs img {
+    width: 72px;
+    height: 72px;
+  }
+
+  .product-overview {
+    gap: 18px;
+  }
+
+  .product-lead {
+    gap: 12px;
+  }
+
+  .product-key-specs,
+  .product-price {
+    padding-top: 18px;
+  }
+
+  .kit-group ul {
+    gap: 12px;
+  }
+
+  .kit-option {
+    min-height: 92px;
+    padding: 12px;
+  }
+
+  .kit-option > img {
+    width: 68px;
+    height: 68px;
+  }
+
+  .kit-option-text {
+    gap: 6px;
+  }
+
+  .product-list ul {
+    margin-top: 18px;
+  }
+}
+
+@media (min-width: 1100px) {
+  .product-main {
+    gap: var(--space-l);
+    padding-top: 36px;
+  }
+
+  .product-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 31.7%, 408px);
+    grid-template-rows: auto 1fr;
+  }
+
+  .product-kit {
+    grid-row: 1 / 3;
+    grid-column: 2;
+  }
+
+  .product-details {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  .product-top {
+    gap: var(--space-l);
+  }
+
+  .product-title {
+    line-height: 1;
+  }
+
+  .product-related-heading .ds-h2 {
+    line-height: 1.2;
+  }
+
+  .product-faq .home-faq {
+    padding-top: 72px;
+  }
+}
+
+@media (min-width: 1360px) {
+  .product-specs dt {
+    width: 300px;
+  }
+}

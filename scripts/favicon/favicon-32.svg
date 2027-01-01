@@ -1,0 +1,5 @@
+<!-- Drawn on the pixel grid for 32px, the size most browser tabs use. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <path fill="#222b1d" d="M8 0H32V24A8 8 0 0 1 24 32H0V8A8 8 0 0 1 8 0Z"/>
+  <path fill="#a4cc5b" d="M6 8H23L26 11V21L23 24H6V15H9V21H21.8L23 19.8V12.2L21.8 11H8.5L6 8.5Z"/>
+</svg>

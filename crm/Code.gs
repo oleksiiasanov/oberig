@@ -23,10 +23,7 @@ function notify(order, sheetUrl, orderNumber) {
   if (!recipients.length) return;
 
   const money = (n) => Number(n || 0).toLocaleString("uk-UA") + " грн";
-  const lines = order.items.map((i) => {
-    const length = i.cableLengthM ? ", " + i.cableLengthM + " м" : "";
-    return "• " + i.name + length + " × " + i.quantity;
-  });
+  const lines = order.items.map(i => "• " + i.name + " × " + i.quantity);
   const body = [
     "Нове замовлення на dvision.com.ua",
     orderNumber ? "Номер замовлення: " + orderNumber : "",

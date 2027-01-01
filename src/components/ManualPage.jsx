@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -18,14 +18,13 @@ import {
   SlidersHorizontal,
   Wrench,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import manualData from "../data/manual.generated.json";
-import manualEn from "../data/manual.en.json";
+import { useLocalize } from "../lib/language.js";
+import { localizePath, splitAddress } from "../lib/locale.js";
+import { containsBlock, DICTIONARIES, findManualSection, HEADING_IDS, manualSections, sectionHref, stripNumber } from "../lib/manualSections.js";
 import { richTextKey, translateRichText } from "../lib/manualText.js";
-import { FinalCTA } from "./FinalCTA.jsx";
+import { PageIntro } from "./info/PageIntro.jsx";
 
-// The Notion source is Ukrainian; other languages read their translations from a dictionary.
-const DICTIONARIES = { en: manualEn };
 const DictionaryContext = createContext(null);
 
 function runKey(run, index) {
@@ -234,11 +233,38 @@ function ManualBlocks({ blocks = [] }) {
   return rendered;
 }
 
-function BackToTop() {
+// Only for sections taller than the screen, and only once the visitor has scrolled down.
+// Images load late, so the text's height is watched.
+function BackToTop({ contentRef }) {
+  const [isLong, setIsLong] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 0);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const content = contentRef.current;
+    const measure = () => setIsLong(content.offsetHeight > window.innerHeight);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [contentRef]);
+
+  if (!isLong) return null;
+
   return (
     <button
       type="button"
-      className="manual-back-to-top"
+      className={`manual-back-to-top${isScrolled ? " is-visible" : ""}`}
       aria-label="Scroll to top"
       onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
     >
@@ -247,95 +273,27 @@ function BackToTop() {
   );
 }
 
-// Splits the Notion page at its top-level headings: each heading_2 starts a section that runs until
-// the next one. Blocks before the first heading (the Notion intro) are not shown.
-function splitSections(blocks = []) {
-  const sections = [];
-
-  for (const block of blocks) {
-    if (block.type === "heading_2") sections.push({ id: block.id, heading: block, blocks: [] });
-    else if (block.type !== "child_page" && sections.length) sections.at(-1).blocks.push(block);
-  }
-
-  return { sections };
-}
-
-const SECTIONS = splitSections(manualData.blocks);
-
-function stripNumber(title) {
-  return title.replace(/^\d+(\.\d+)*\.?\s+/, "");
-}
-
-// Readable URLs: /manual/<section>#<sub-topic>, built from the English heading (the same in every
-// language), or from a Latin transliteration of the Ukrainian heading when it has no translation yet.
-const UKRAINIAN_LATIN = {
-  а: "a", б: "b", в: "v", г: "h", ґ: "g", д: "d", е: "e", є: "ie", ж: "zh", з: "z", и: "y", і: "i", ї: "i",
-  й: "i", к: "k", л: "l", м: "m", н: "n", о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh",
-  ц: "ts", ч: "ch", ш: "sh", щ: "shch", ь: "", ю: "iu", я: "ia", ы: "y", э: "e", ё: "io", ъ: "",
-};
-
-function slugify(text) {
-  return [...text.toLowerCase()]
-    .map((char) => UKRAINIAN_LATIN[char] ?? char)
-    .join("")
-    .replace(/['’ʼ`]/g, "")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80)
-    .replace(/-+$/, "");
-}
-
-function headingSlug(block, used) {
-  const ukrainian = richTextKey(block.richText);
-  const english = richTextKey(translateRichText(block.richText, manualEn));
-  const base = slugify(stripNumber(english)) || slugify(stripNumber(ukrainian)) || "section";
-  let slug = base;
-  for (let n = 2; used.has(slug); n += 1) slug = `${base}-${n}`;
-  used.add(slug);
-  return slug;
-}
-
-const usedSlugs = new Set();
-for (const section of SECTIONS.sections) {
-  section.slug = headingSlug(section.heading, usedSlugs);
-  section.subheadings = section.blocks.filter((block) => block.type === "heading_3");
-  const usedSubSlugs = new Set();
-  for (const block of section.subheadings) block.slug = headingSlug(block, usedSubSlugs);
-}
-
-// Sub-topic headings use their readable slug as the element id, so #<slug> links land on them.
-const HEADING_IDS = new Map(SECTIONS.sections.flatMap((section) => section.subheadings.map((block) => [block.id, block.slug])));
-
-function sectionHref(section, subheading) {
-  return `/manual/${section.slug}${subheading ? `#${subheading.slug}` : ""}`;
-}
-
-function containsBlock(section, id) {
-  return section.id === id || section.blocks.some((block) => block.id === id || block.rows?.some((row) => row.id === id));
-}
-
 // Reads the current URL: { index, targetId } where targetId is the element to scroll to, if any.
 // Old links (/manual#<notion-id>) are rewritten to the readable form.
-function readLocation() {
-  if (typeof window === "undefined") return { index: -1, targetId: "" };
-  const path = window.location.pathname.replace(/\/+$/, "");
-  const hash = decodeURIComponent(window.location.hash.slice(1));
-  const slug = path.startsWith("/manual/") ? decodeURIComponent(path.slice("/manual/".length)) : "";
+function readLocation(address) {
+  const { pathname, hash: rawHash } = typeof window === "undefined" ? { pathname: address, hash: "" } : window.location;
+  const { language, path } = splitAddress(decodeURIComponent(pathname));
+  const hash = decodeURIComponent(rawHash.slice(1));
 
-  if (slug) {
-    const index = SECTIONS.sections.findIndex((section) => section.slug === slug);
+  if (path.startsWith("/manual/")) {
+    const index = manualSections.indexOf(findManualSection(path));
     // Unknown or renamed section: show the overview at /manual.
-    if (index < 0) window.history.replaceState({}, "", "/manual");
+    if (index < 0 && typeof window !== "undefined") window.history.replaceState({}, "", localizePath("/manual", language));
     return { index, targetId: index >= 0 && hash ? hash : "" };
   }
 
   if (hash) {
-    const index = SECTIONS.sections.findIndex((section) => containsBlock(section, hash));
+    const index = manualSections.findIndex((section) => containsBlock(section, hash));
     if (index >= 0) {
-      const section = SECTIONS.sections[index];
+      const section = manualSections[index];
       const subheading = section.subheadings.find((block) => block.id === hash);
       const target = section.blocks.find((block) => block.id === hash);
-      const href = sectionHref(section, subheading);
+      const href = localizePath(sectionHref(section, subheading), language);
       window.history.replaceState({}, "", target && !subheading ? `${href}#${hash}` : href);
       return { index, targetId: subheading ? subheading.slug : target ? hash : "" };
     }
@@ -345,29 +303,79 @@ function readLocation() {
 }
 
 // Follows an in-manual link without reloading the page; modified clicks (new tab etc.) behave normally.
-function useManualLink(onNavigate) {
+function useManualLink() {
   return (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const href = event.currentTarget.getAttribute("href");
     if (href !== window.location.pathname + window.location.hash) window.history.pushState({}, "", href);
-    onNavigate();
+    // The manual and the app (title, description) both follow the address.
+    window.dispatchEvent(new PopStateEvent("popstate"));
   };
 }
 
-const ManualNavigationContext = createContext(() => {});
+const SIDEBAR_GAP = 24;
+
+// The open sub-topic, or the open section when no sub-topic is chosen.
+function currentLink(sidebar) {
+  return sidebar.querySelector(".is-current") || sidebar.querySelector(".is-active > a");
+}
+
+function isLinkVisible(sidebar) {
+  const list = sidebar.getBoundingClientRect();
+  const link = currentLink(sidebar).getBoundingClientRect();
+  return link.top >= list.top && link.bottom <= list.bottom;
+}
+
+// Scrolls only the contents list, never the page. One neighbour stays in view on either side.
+function revealCurrentLink(sidebar) {
+  const list = sidebar.getBoundingClientRect();
+  const link = currentLink(sidebar).getBoundingClientRect();
+  const room = link.height + 8;
+  if (link.top - room < list.top) sidebar.scrollTop += link.top - room - list.top;
+  else if (link.bottom + room > list.bottom) sidebar.scrollTop += link.bottom + room - list.bottom;
+}
+
+// The list ends at the bottom of the screen, also while the page title still pushes it down.
+function fitSidebar(sidebar) {
+  const top = Math.max(sidebar.getBoundingClientRect().top, parseFloat(getComputedStyle(sidebar).top) || 0);
+  sidebar.style.setProperty("--contents-height", `${Math.max(window.innerHeight - top - SIDEBAR_GAP, 240)}px`);
+}
 
 function ManualSidebar({ label, activeIndex, activeId }) {
+  const sidebarRef = useRef(null);
+
+  useEffect(() => {
+    const sidebar = sidebarRef.current;
+    const onMove = () => {
+      const wasVisible = isLinkVisible(sidebar);
+      fitSidebar(sidebar);
+      if (wasVisible && !isLinkVisible(sidebar)) revealCurrentLink(sidebar);
+    };
+    window.addEventListener("scroll", onMove, { passive: true });
+    window.addEventListener("resize", onMove);
+    return () => {
+      window.removeEventListener("scroll", onMove);
+      window.removeEventListener("resize", onMove);
+    };
+  }, []);
+
+  useEffect(() => {
+    fitSidebar(sidebarRef.current);
+    revealCurrentLink(sidebarRef.current);
+  }, [activeIndex, activeId]);
+
   const plainText = usePlainText();
   const [open, setOpen] = useState(false);
-  const follow = useManualLink(useContext(ManualNavigationContext));
+  const follow = useManualLink();
+  const localize = useLocalize();
   const onLinkClick = (event) => {
     setOpen(false);
     follow(event);
   };
 
   return (
-    <nav className={`manual-sidebar${open ? " is-open" : ""}`} aria-label={label}>
+    <nav ref={sidebarRef} className={`manual-sidebar${open ? " is-open" : ""}`} aria-label={label}>
       <button type="button" className="manual-sidebar-toggle" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
         <span>{label}</span>
         <ChevronDown aria-hidden="true" />
@@ -375,14 +383,14 @@ function ManualSidebar({ label, activeIndex, activeId }) {
       <div className="manual-sidebar-body">
         <span className="manual-sidebar-label">{label}</span>
         <ol>
-          {SECTIONS.sections.map((section, index) => {
+          {manualSections.map((section, index) => {
             const title = plainText(section.heading.richText);
             const isActive = index === activeIndex;
             const { subheadings } = section;
 
             return (
               <li key={section.id} className={isActive ? "is-active" : undefined}>
-                <a href={sectionHref(section)} onClick={onLinkClick} aria-current={isActive ? "page" : undefined}>
+                <a href={localize(sectionHref(section))} onClick={onLinkClick} aria-current={isActive ? "page" : undefined}>
                   {/* The arrow marks sections that have sub-topics; the rest keep its space so titles line up. */}
                   {subheadings.length ? <ChevronRight aria-hidden="true" /> : <span className="manual-sidebar-spacer" aria-hidden="true" />}
                   <span>{stripNumber(title)}</span>
@@ -392,7 +400,7 @@ function ManualSidebar({ label, activeIndex, activeId }) {
                   <ol>
                     {subheadings.map((block) => (
                       <li key={block.id}>
-                        <a href={sectionHref(section, block)} onClick={onLinkClick} className={block.slug === activeId ? "is-current" : undefined}>
+                        <a href={localize(sectionHref(section, block))} onClick={onLinkClick} className={block.slug === activeId ? "is-current" : undefined}>
                           {stripNumber(plainText(block.richText))}
                         </a>
                       </li>
@@ -452,11 +460,14 @@ function SectionCard({ section, labels }) {
   const plainText = usePlainText();
   const title = stripNumber(plainText(section.heading.richText));
   const Icon = sectionIcon(section);
-  const follow = useManualLink(useContext(ManualNavigationContext));
+  const follow = useManualLink();
+  const localize = useLocalize();
 
   return (
-    <a className="manual-card" href={sectionHref(section)} onClick={follow} aria-label={`${title} — ${labels.openSection}`}>
-      <Icon className="manual-card-icon" aria-hidden="true" strokeWidth={1.5} />
+    <a className="manual-card" href={localize(sectionHref(section))} onClick={follow} aria-label={`${title} — ${labels.openSection}`}>
+      <span className="info-card-icon">
+        <Icon aria-hidden="true" />
+      </span>
       <h2>{title}</h2>
     </a>
   );
@@ -484,6 +495,7 @@ async function copyText(text) {
 // Copies a link that opens the manual straight on this section.
 function CopyLinkButton({ section, labels }) {
   const [copied, setCopied] = useState(false);
+  const localize = useLocalize();
 
   useEffect(() => {
     if (!copied) return undefined;
@@ -498,7 +510,7 @@ function CopyLinkButton({ section, labels }) {
       aria-label={copied ? labels.linkCopied : labels.copyLink}
       title={copied ? labels.linkCopied : labels.copyLink}
       onClick={async () => {
-        const url = `${window.location.origin}${sectionHref(section)}`;
+        const url = `${window.location.origin}${localize(sectionHref(section))}`;
         if (await copyText(url)) setCopied(true);
       }}
     >
@@ -509,14 +521,15 @@ function CopyLinkButton({ section, labels }) {
 
 function SectionPager({ index, labels }) {
   const plainText = usePlainText();
-  const previous = SECTIONS.sections[index - 1];
-  const next = SECTIONS.sections[index + 1];
-  const follow = useManualLink(useContext(ManualNavigationContext));
+  const previous = manualSections[index - 1];
+  const next = manualSections[index + 1];
+  const follow = useManualLink();
+  const localize = useLocalize();
 
   return (
     <nav className="manual-pager" aria-label={labels.contentsLabel}>
       {previous ? (
-        <a href={sectionHref(previous)} onClick={follow}>
+        <a href={localize(sectionHref(previous))} onClick={follow}>
           <small>{labels.previousSection}</small>
           <span>
             <ArrowLeft aria-hidden="true" />
@@ -527,7 +540,7 @@ function SectionPager({ index, labels }) {
         <span />
       )}
       {next ? (
-        <a href={sectionHref(next)} onClick={follow} className="is-next">
+        <a href={localize(sectionHref(next))} onClick={follow} className="is-next">
           <small>{labels.nextSection}</small>
           <span>
             {stripNumber(plainText(next.heading.richText))}
@@ -539,14 +552,15 @@ function SectionPager({ index, labels }) {
   );
 }
 
-export function ManualPage({ content, language }) {
+export function ManualPage({ content, language, address, onNavigate }) {
   const manual = content.manual;
   const dictionary = DICTIONARIES[language] || null;
-  const hasBlocks = SECTIONS.sections.length > 0;
-  const [location, setLocation] = useState(readLocation);
+  const hasBlocks = manualSections.length > 0;
+  const [location, setLocation] = useState(() => readLocation(address));
   const { index: activeIndex, targetId } = location;
-  const activeSection = SECTIONS.sections[activeIndex];
+  const activeSection = manualSections[activeIndex];
   const layoutRef = useRef(null);
+  const articleRef = useRef(null);
   const update = () => setLocation(readLocation());
 
   useEffect(() => {
@@ -559,7 +573,8 @@ export function ManualPage({ content, language }) {
   }, []);
 
   // Opening a section starts at the top of the manual; a link to a sub-heading jumps to it.
-  useEffect(() => {
+  // A layout effect, so the page is in place before the contents list measures itself.
+  useLayoutEffect(() => {
     const target = targetId && document.getElementById(targetId);
     if (activeSection && target) {
       target.scrollIntoView({ behavior: "instant", block: "start" });
@@ -569,80 +584,66 @@ export function ManualPage({ content, language }) {
     if (top !== undefined && top < 0) window.scrollTo({ top: window.scrollY + top - 96, behavior: "instant" });
   }, [location, activeSection, targetId]);
 
-  const showOverview = () => {
-    window.history.pushState({}, "", "/manual");
-    update();
-  };
+  const sectionTitle = activeSection
+    ? stripNumber(richTextKey(translateRichText(activeSection.heading.richText, dictionary)))
+    : "";
+  const lastWordStart = sectionTitle.lastIndexOf(" ") + 1;
 
   return (
-    <main className="manual-page">
+    <main className="shop info-page manual-page" ref={layoutRef}>
       <DictionaryContext.Provider value={dictionary}>
-        <ManualNavigationContext.Provider value={update}>
-          <section className={`section manual-hub${activeSection ? "" : " is-overview"}`} ref={layoutRef}>
-            {activeSection ? (
-              <ManualSidebar label={manual.contentsLabel} activeIndex={activeIndex} activeId={targetId} />
-            ) : null}
+          {activeSection ? (
+            <PageIntro
+              content={content}
+              parents={[["/manual", manual.navLabel]]}
+              current={sectionTitle}
+              title={
+                <>
+                  {sectionTitle.slice(0, lastWordStart)}
+                  <span className="manual-title-end">
+                    {sectionTitle.slice(lastWordStart)}
+                    <CopyLinkButton section={activeSection} labels={manual} key={activeSection.id} />
+                  </span>
+                </>
+              }
+              onNavigate={onNavigate}
+            />
+          ) : (
+            <PageIntro
+              content={content}
+              current={manual.navLabel}
+              title={(manual.title || manualData.title).replace(/\s*\n\s*/g, " ")}
+              onNavigate={onNavigate}
+            />
+          )}
 
-            <div className="manual-hub-main">
-              {!hasBlocks ? (
-                <aside className="manual-empty">
-                  <BookOpen aria-hidden="true" />
-                  <h2>{manual.emptyTitle}</h2>
-                  <p>{manual.emptyText}</p>
-                </aside>
-              ) : activeSection ? (
-                <motion.article
-                  key={activeSection.id}
-                  className="manual-reader manual-section"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25 }}
-                >
-                  <a
-                    href="/manual"
-                    className="manual-breadcrumb"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      showOverview();
-                    }}
-                  >
-                    <ArrowLeft aria-hidden="true" />
-                    {manual.overviewLabel}
-                  </a>
-                  <header className="manual-section-head">
-                    <h1>
-                      {stripNumber(richTextKey(translateRichText(activeSection.heading.richText, dictionary)))}
-                      <CopyLinkButton section={activeSection} labels={manual} />
-                    </h1>
-                  </header>
+          {!hasBlocks ? (
+            <aside className="info-card">
+              <span className="info-card-icon">
+                <BookOpen aria-hidden="true" />
+              </span>
+              <h2 className="info-card-title">{manual.emptyTitle}</h2>
+              <p>{manual.emptyText}</p>
+            </aside>
+          ) : activeSection ? (
+            <div className="manual-hub">
+              <ManualSidebar label={manual.contentsLabel} activeIndex={activeIndex} activeId={targetId} />
+              <div className="manual-main" key={activeSection.id}>
+                <article className="manual-reader" ref={articleRef}>
                   <ManualBlocks blocks={activeSection.blocks} />
                   <SectionPager index={activeIndex} labels={manual} />
-                </motion.article>
-              ) : (
-                <>
-                  <motion.h1
-                    className="manual-hub-title"
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.08, type: "spring", stiffness: 90, damping: 18 }}
-                  >
-                    {(manual.title || manualData.title).replace(/\s*\n\s*/g, " ")}
-                  </motion.h1>
-                  <div className="manual-cards">
-                    {SECTIONS.sections.map((section) => (
-                      <SectionCard key={section.id} section={section} labels={manual} />
-                    ))}
-                  </div>
-                </>
-              )}
+                </article>
+                <BackToTop contentRef={articleRef} />
+              </div>
             </div>
-          </section>
-        </ManualNavigationContext.Provider>
+          ) : (
+            <div className="manual-cards">
+              {manualSections.map((section) => (
+                <SectionCard key={section.id} section={section} labels={manual} />
+              ))}
+            </div>
+          )}
       </DictionaryContext.Provider>
-
-      <BackToTop />
-
-      <FinalCTA content={content} />
     </main>
   );
 }

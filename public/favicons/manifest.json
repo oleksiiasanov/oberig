@@ -1,8 +1,8 @@
 {
  "name": "D·Vision SDR",
  "short_name": "D·Vision SDR",
- "theme_color": "#09111d",
- "background_color": "#09111d",
+ "theme_color": "#10150f",
+ "background_color": "#10150f",
  "display": "standalone",
  "icons": [
   {

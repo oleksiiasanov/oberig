@@ -3,6 +3,8 @@ import { useSyncExternalStore } from "react";
 // Cart quantities live in sessionStorage: they follow the visitor across pages and are gone once the tab is closed.
 const STORAGE_KEY = "dvision-cart";
 const listeners = new Set();
+// The ready-made pages of the build show an empty cart.
+const EMPTY = {};
 let snapshot;
 
 export const lineKey = (item, length) => (length ? `${item.id}:${length}` : item.id);
@@ -34,5 +36,5 @@ function subscribe(listener) {
 }
 
 export function useCart() {
-  return [useSyncExternalStore(subscribe, getCart), setCart];
+  return [useSyncExternalStore(subscribe, getCart, () => EMPTY), setCart];
 }

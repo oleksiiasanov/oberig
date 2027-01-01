@@ -1,9 +1,10 @@
 export const ORDER_URL = "https://forms.gle/xFcMaTWR1G5pR4qW6";
 export const WHATSAPP_URL = "https://wa.me/380954716680";
 
+// The order of the icons in the footer and the phone menu.
 export const SOCIAL_LINKS = [
-  ["TikTok", "TT", "https://www.tiktok.com/@dvision_sdr"],
   ["Instagram", "IG", "https://www.instagram.com/dvision_sdr"],
+  ["TikTok", "TT", "https://www.tiktok.com/@dvision_sdr"],
   ["Facebook", "FB", "https://www.facebook.com/dvision.sdr"],
   ["YouTube", "YT", "https://youtube.com/@d.visionsdr"],
 ];
@@ -32,13 +33,16 @@ export const landingContent = {
       ctaLabel: "Основні дії",
       menuLabel: "Меню",
       closeMenuLabel: "Закрити меню",
+      themeToLight: "Увімкнути світлу тему",
+      themeToDark: "Увімкнути темну тему",
     },
     nav: [
-      ["/order", "Каталог"],
+      ["/shop", "Каталог"],
       ["/manual", "Інструкція"],
       ["/news", "Новини"],
       ["/payment-and-delivery", "Оплата і доставка"],
       ["/service", "Гарантія та сервіс"],
+      [WHATSAPP_URL, "Контакти"],
     ],
     order: {
       navLabel: "Замовлення",
@@ -59,6 +63,7 @@ export const landingContent = {
       partsTitle: "Комплектуючі",
       items: [],
     },
+    breadcrumbs: { label: "Навігаційний ланцюжок", home: "Головна" },
     paymentDelivery: {
       navLabel: "Оплата і доставка",
       title: "Оплата і доставка",
@@ -69,7 +74,7 @@ export const landingContent = {
           items: [
             [
               "Термін очікування",
-              "Усі пристрої виготовляються під замовлення. Орієнтовний термін комплектації та відправки становить до 8 тижнів із моменту оформлення.",
+              "Усі пристрої виготовляються під замовлення. Орієнтовний термін виготовлення та відправки становить не менше 8 тижнів з моменту оформлення.",
             ],
           ],
         },
@@ -154,7 +159,7 @@ export const landingContent = {
       optionalLabel: "(опціонально)",
       termsTitle: "Умови замовлення",
       terms: [
-        "Очікування по передзамовленню: до 8 тижнів",
+        "Очікування по передзамовленню: не менше 8 тижнів",
         "При замовленні від 2од. необхідно внести передплату 50% від суми замовлення.",
         "Повна оплата здійснюється перед відправленням замовлення на розрахунковий рахунок. Післяплата наразі недоступна.",
       ],
@@ -189,7 +194,7 @@ export const landingContent = {
           note: "Примітка: у разі виникнення негарантійного випадку ми можемо запропонувати відновлення або ремонт за собівартістю запчастин (за умови технічної можливості).",
         },
         {
-          icon: "check",
+          icon: "support",
           title: "Пожиттєва консультаційна підтримка",
           text: "Навіть після закінчення 12 місяців гарантії ми залишаємося на зв'язку. Для всіх користувачів D·Vision SDR діє пожиттєвий консультаційний супровід:",
           items: [
@@ -498,13 +503,16 @@ export const landingContent = {
       ctaLabel: "Primary actions",
       menuLabel: "Menu",
       closeMenuLabel: "Close menu",
+      themeToLight: "Switch to light theme",
+      themeToDark: "Switch to dark theme",
     },
     nav: [
-      ["/order", "Catalog"],
+      ["/shop", "Catalog"],
       ["/manual", "Manual"],
       ["/news", "News"],
       ["/payment-and-delivery", "Payment & Delivery"],
       ["/service", "Service & Warranty"],
+      [WHATSAPP_URL, "Contacts"],
     ],
     order: {
       navLabel: "Order",
@@ -525,6 +533,7 @@ export const landingContent = {
       partsTitle: "Spare Parts",
       items: [],
     },
+    breadcrumbs: { label: "Breadcrumbs", home: "Home" },
     paymentDelivery: {
       navLabel: "Payment & Delivery",
       title: "Payment & Delivery",
@@ -535,7 +544,7 @@ export const landingContent = {
           items: [
             [
               "Lead time",
-              "All devices are made to order. The estimated time to assemble and ship your order is up to 8 weeks from the date you place it.",
+              "All devices are made to order. The estimated time to make and ship your order is at least 8 weeks from the date you place it.",
             ],
           ],
         },
@@ -617,7 +626,7 @@ export const landingContent = {
       optionalLabel: "optional",
       termsTitle: "Order terms",
       terms: [
-        "Pre-order lead time: up to 8 weeks",
+        "Pre-order lead time: at least 8 weeks",
         "For orders of 2 or more units, a 50% prepayment of the order total is required.",
         "Full payment is made to our bank account before the order is shipped. Cash on delivery is not available at the moment.",
       ],
@@ -626,7 +635,7 @@ export const landingContent = {
     },
     service: {
       navLabel: "Service & Warranty",
-      title: "Service & Warranty",
+      title: "Warranty service\nand support",
       lead: "We stand behind the reliability of our products and provide full support throughout the equipment's service life.",
       repairAction: "Request a repair",
       sections: [
@@ -652,7 +661,7 @@ export const landingContent = {
           note: "Note: for a case outside the warranty, we may offer restoration or repair at the cost of parts (where technically possible).",
         },
         {
-          icon: "check",
+          icon: "support",
           title: "Lifetime consultation support",
           text: "Even after the 12-month warranty ends, we stay in touch. Every D·Vision SDR user gets lifetime consultation support:",
           items: [
